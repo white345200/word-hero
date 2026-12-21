@@ -335,6 +335,39 @@ table.mini th,table.mini td{border-bottom:1px solid var(--border);padding:5px 4p
 #toTop.show{display:flex}
 @media (max-width:640px){#toTop{right:12px;bottom:14px;width:44px;height:44px;font-size:18px}}
 /* 數學 */
+.zh-chips{display:flex;flex-wrap:wrap;gap:6px}
+.zh-chip{font-size:30px;padding:6px 10px;background:var(--card);color:var(--text);border:2px solid var(--border);margin:0;font-family:"DFKai-SB","BiauKai","標楷體","Kaiti TC","STKaiti","TW-Kai",serif;font-weight:normal}
+.zh-chip small{display:block;font-size:11px}
+.zh-chip.lv3{border-color:var(--ok-text)}.zh-chip.lv1{border-color:var(--ng)}
+.zh-card{text-align:center;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin:10px 0}
+.zh-big{font-size:96px;line-height:1.25;font-family:"DFKai-SB","BiauKai","標楷體","Kaiti TC","STKaiti","TW-Kai",serif}
+.zh-big .zy .zr{font-size:.3em}
+.zh-words{margin:8px 0}
+.zh-words button{font-size:30px;background:var(--card2);color:var(--text);border:1px solid var(--border);font-family:"DFKai-SB","BiauKai","標楷體","Kaiti TC","STKaiti","TW-Kai",serif;font-weight:normal}
+.zh-read{display:inline-flex;align-items:center;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;line-height:1;vertical-align:middle}
+.zh-read .zs{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:-.05em;line-height:1}
+.zh-read .zt{display:inline-block;width:.6em;margin-top:-.2em}
+.zh-read-big{font-size:52px}
+.zh-a button{font-weight:normal}
+.zh-a .zh-read{font-size:28px}
+.zh-opt{font-size:46px;font-family:"DFKai-SB","BiauKai","標楷體","Kaiti TC","STKaiti","TW-Kai",serif}
+.zh-sym{font-size:38px;display:block;line-height:1.1}
+.zh-a small{font-size:13px}
+.zh-blank{display:inline-flex;align-items:center;justify-content:center;min-width:1.2em;height:1.3em;border:3px dashed var(--btn);border-radius:8px;margin:0 .1em;vertical-align:middle}
+.zh-blank .zh-read{font-size:.4em}
+.zh-wordq{font-size:56px;font-family:"DFKai-SB","BiauKai","標楷體","Kaiti TC","STKaiti","TW-Kai",serif}
+.zh-wordq .zy .zr{font-size:.32em}
+.zh-bpmf{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.zh-bpmf button{background:var(--card);color:var(--text);border:1px solid var(--border);margin:0;padding:8px 4px;font-weight:normal}
+.zh-bpmf b{font-size:36px;display:block}.zh-bpmf span{font-size:13px}
+.zh-grid{position:relative;width:240px;height:240px;margin:10px auto;border:3px solid #c0392b;background:#fff}
+.zh-grid::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed #e8a5a5}
+.zh-grid::after{content:"";position:absolute;top:50%;left:0;right:0;border-top:2px dashed #e8a5a5}
+.zh-ghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:196px;color:rgba(0,0,0,.14);font-family:"DFKai-SB","BiauKai","標楷體","Kaiti TC","STKaiti","TW-Kai",serif;line-height:1;pointer-events:none}
+.zh-grid canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:1}
+.zh-wtop{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;font-family:"DFKai-SB","BiauKai","標楷體","Kaiti TC","STKaiti","TW-Kai",serif}
+.zh-wc{font-size:44px}.zh-ww{font-size:28px}
+.unit-grid button .small{display:block;font-weight:normal}
 .unit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .unit-grid button{background:var(--card);color:var(--text);border:1px solid var(--border);margin:0;padding:10px 6px;text-align:center}
 .unit-grid button .ue{font-size:28px;display:block}
@@ -709,6 +742,8 @@ table.mini th,table.mini td{border-bottom:1px solid var(--border);padding:5px 4p
 <div id="catAcc"></div>
 <h3>🔢 數學各單元</h3>
 <div id="mathAcc"></div>
+<h3>📖 國語各課</h3>
+<div id="zhAcc"></div>
 <h3>🔥 最常答錯 Top 10</h3>
 <div id="topWrong"></div>
 </section>
@@ -901,6 +936,13 @@ table.mini th,table.mini td{border-bottom:1px solid var(--border);padding:5px 4p
 <div id="mathResult" class="hidden"></div>
 </section>
 
+<!-- 國語 -->
+<section class="panel" id="sec-zh">
+<h2>📕 國語(翰林一上)</h2>
+<p class="small">注音符號、翰林版一上 7 課生字(115 學年度)、自訂課程。答對一樣有金幣、零件、拼圖和寵物經驗。</p>
+<div id="zhBox"></div>
+</section>
+
 <!-- 勇者故事 -->
 <section class="panel" id="sec-story">
 <h2>📖 勇者故事</h2>
@@ -917,7 +959,7 @@ table.mini th,table.mini td{border-bottom:1px solid var(--border);padding:5px 4p
 
 <script>
 /* ==================== 帳號系統 ==================== */
-const PROFILE_KEYS=['wh_mem','wh_bank_v1','wh_focusLog','wh_focusCfg','wh_focusSeed','wh_today','wh_todayOnly','wh_zy','wh_words','wh_review','wh_unlocked','wh_score','wh_coins','wh_bestiary','wh_badges','wh_inv','wh_stats','wh_daily','wh_streak','wh_parts','wh_built','wh_puzzleGot','wh_puzzleDone','wh_pet','wh_grade1_seeded_v2','wh_rushRec','wh_mathRec','wh_avatar','wh_storyRead'];
+const PROFILE_KEYS=['wh_mem','wh_bank_v1','wh_zh','wh_focusLog','wh_focusCfg','wh_focusSeed','wh_today','wh_todayOnly','wh_zy','wh_words','wh_review','wh_unlocked','wh_score','wh_coins','wh_bestiary','wh_badges','wh_inv','wh_stats','wh_daily','wh_streak','wh_parts','wh_built','wh_puzzleGot','wh_puzzleDone','wh_pet','wh_grade1_seeded_v2','wh_rushRec','wh_mathRec','wh_avatar','wh_storyRead'];
 let profiles=JSON.parse(localStorage.getItem("wh_profiles")||'null');
 if(!profiles){profiles={list:[{id:"default",name:"小勇者",emoji:"🧒"}]};localStorage.setItem("wh_profiles",JSON.stringify(profiles));}
 let currentProfile=localStorage.getItem("wh_current_profile")||"default";
@@ -2000,6 +2042,7 @@ function render(){
  renderRushRecords();
  renderMathUnits();
  renderMathReport();
+ if(typeof renderZhReport==="function")renderZhReport();
  renderWardrobe();
  renderStoryList();
  renderToday();
@@ -2109,7 +2152,7 @@ function importWords(){
 }
 function exportBackup(){
   const curP=profiles.list.find(x=>x.id===currentProfile);
-  const backup={app:"Word Hero",version:3.6,exportedAt:new Date().toISOString(),profileName:curP?.name,profileEmoji:curP?.emoji,profileGender:curP?.gender,profileGrade:curP?.grade,words,review,unlocked,score,coins,bestiary,badges,inventory,stats,streakData,dailyTask,parts,built,puzzleGot,puzzleDone,pet,rushRec,mathRec,avatar,storyRead,todayData,todayOnly,mem,focusLog,focusCfg};
+  const backup={app:"Word Hero",version:3.7,zhData,exportedAt:new Date().toISOString(),profileName:curP?.name,profileEmoji:curP?.emoji,profileGender:curP?.gender,profileGrade:curP?.grade,words,review,unlocked,score,coins,bestiary,badges,inventory,stats,streakData,dailyTask,parts,built,puzzleGot,puzzleDone,pet,rushRec,mathRec,avatar,storyRead,todayData,todayOnly,mem,focusLog,focusCfg};
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;
   a.download="word-hero-backup-"+today()+".json";a.click();URL.revokeObjectURL(url);
@@ -2134,6 +2177,7 @@ function importBackup(event){
     if(d.pet)pet=d.pet;
     if(d.rushRec)rushRec=d.rushRec;
     if(d.mathRec)mathRec=d.mathRec;
+    if(d.zhData){zhData=d.zhData;saveZh();}
     if(d.avatar)avatar=d.avatar;
     if(d.profileGender){const cp=profiles.list.find(x=>x.id===currentProfile);if(cp&&!cp.gender){cp.gender=d.profileGender;if(d.profileGrade)cp.grade=d.profileGrade;localStorage.setItem("wh_profiles",JSON.stringify(profiles));}}
     if(Array.isArray(d.storyRead))storyRead=d.storyRead;
@@ -2680,6 +2724,8 @@ const BADGES=[
  {id:"rich",em:"🪙",nm:"小富翁",ds:"累積 500 金幣",chk:()=>coins>=500},
  {id:"math1",em:"🔢",nm:"數學新手",ds:"完成一個數學單元",chk:()=>Object.keys(mathRec).length>=1},
  {id:"math3",em:"🧮",nm:"三星算術王",ds:"任一數學單元拿到 3 顆星",chk:()=>Object.values(mathRec).some(v=>v>=3)},
+ {id:"zh1",em:"📖",nm:"國語小勇者",ds:"完成一課國語闖關",chk:()=>ZH_HANLIN.some(l=>(zhData.rec[l.id]||0)>=1)},
+ {id:"zhAll",em:"🏮",nm:"一上生字王",ds:"翰林一上 7 課都拿到星星",chk:()=>ZH_HANLIN.every(l=>(zhData.rec[l.id]||0)>=1)},
  {id:"mathAll",em:"🎓",nm:"數學小博士",ds:"所有數學單元都至少 1 顆星",chk:()=>MATH_UNITS.every(u=>(mathRec[u.id]||0)>=1)},
  {id:"fashion",em:"🧥",nm:"時尚勇者",ds:"擁有 6 件衣櫥物品",chk:()=>avatar.owned.length>=9},
  {id:"story",em:"📖",nm:"故事迷",ds:"讀完全部勇者故事",chk:()=>STORY.every(c=>storyRead.includes(c.id))}
@@ -4010,12 +4056,343 @@ async function checkShareHash(){
 }
 
 /* ==================== 導覽 ==================== */
+/* ==================== 📖 國語(翰林一上) ==================== */
+// 課次與生字:翰林版國小國語第一冊(一上)115 學年度。語詞是常用語詞,不一定和課本、習作完全相同。
+const ZH_HANLIN=[
+ {id:"h1",n:1,nm:"一起走",em:"🚶",d:"起ㄑㄧˇ:一起,起來|走ㄗㄡˇ:走路,走開|你ㄋㄧˇ:你好,你們|在ㄗㄞˋ:在家,現在|左ㄗㄨㄛˇ:左手,左邊|我ㄨㄛˇ:我們,我的|右ㄧㄡˋ:右手,右邊|和ㄏㄜˊ:和好,和平|向ㄒㄧㄤˋ:向前,方向|前ㄑㄧㄢˊ:前面,以前"},
+ {id:"h2",n:2,nm:"大風吹",em:"🌬️",d:"大ㄉㄚˋ:大人,大小|風ㄈㄥ:大風,風車|吹ㄔㄨㄟ:吹風,吹氣|們˙ㄇㄣ:我們,你們|來ㄌㄞˊ:來回,起來|玩ㄨㄢˊ:玩具,好玩|不ㄅㄨˋ:不要,不是|停ㄊㄧㄥˊ:停車,停下|的˙ㄉㄜ:我的,好的|跑ㄆㄠˇ:跑步,快跑"},
+ {id:"h3",n:3,nm:"火車過山洞",em:"🚂",d:"火ㄏㄨㄛˇ:火車,火山|車ㄔㄜ:車子,開車|山ㄕㄢ:山上,高山|洞ㄉㄨㄥˋ:山洞,洞口|個ㄍㄜˋ:一個,個子|又ㄧㄡˋ:又是,又來|出ㄔㄨ:出來,出去|小ㄒㄧㄠˇ:小心,大小|堆ㄉㄨㄟ:一堆,土堆|開ㄎㄞ:開心,開門|心ㄒㄧㄣ:開心,小心"},
+ {id:"h4",n:4,nm:"請問",em:"🙋",d:"請ㄑㄧㄥˇ:請問,請坐|問ㄨㄣˋ:問題,請問|草ㄘㄠˇ:小草,草地|天ㄊㄧㄢ:天空,今天|有ㄧㄡˇ:有人,沒有|多ㄉㄨㄛ:多少,很多|高ㄍㄠ:高山,長高|星ㄒㄧㄥ:星星,火星|少ㄕㄠˇ:多少,很少|太ㄊㄞˋ:太陽,太大|了˙ㄌㄜ:好了,來了|水ㄕㄨㄟˇ:水果,喝水|去ㄑㄩˋ:出去,去年"},
+ {id:"h5",n:5,nm:"七彩滑梯",em:"🛝",d:"彩ㄘㄞˇ:彩色,七彩|上ㄕㄤˋ:上面,上學|好ㄏㄠˇ:好人,你好|想ㄒㄧㄤˇ:想要,想想|爬ㄆㄚˊ:爬山,爬上|看ㄎㄢˋ:看書,好看|沒ㄇㄟˊ:沒有,沒人|棉ㄇㄧㄢˊ:棉花,棉被|花ㄏㄨㄚ:花朵,花草|下ㄒㄧㄚˋ:下面,下雨|泡ㄆㄠˋ:泡泡,泡水|池ㄔˊ:水池,池子"},
+ {id:"h6",n:6,nm:"秋千",em:"🍂",d:"秋ㄑㄧㄡ:秋天,秋千|千ㄑㄧㄢ:一千,千萬|子ㄗˇ:王子,子女|空ㄎㄨㄥ:天空,空中|說ㄕㄨㄛ:說話,說好|早ㄗㄠˇ:早上,早安|田ㄊㄧㄢˊ:田地,水田|是ㄕˋ:不是,是的|誰ㄕㄟˊ:是誰,誰的|陪ㄆㄟˊ:陪伴,陪你|他ㄊㄚ:他們,其他"},
+ {id:"h7",n:7,nm:"回音",em:"🏞️",d:"回ㄏㄨㄟˊ:回家,回來|音ㄧㄣ:音樂,回音|到ㄉㄠˋ:到了,看到|谷ㄍㄨˇ:山谷,谷口|叫ㄐㄧㄠˋ:大叫,叫人|人ㄖㄣˊ:大人,好人|嗎˙ㄇㄚ:好嗎,是嗎|也ㄧㄝˇ:也是,也有|笑ㄒㄧㄠˋ:大笑,笑話|哈ㄏㄚ:哈哈,哈欠"}
+];
+const ZH_EMO={火:"🔥",車:"🚗",山:"⛰️",洞:"🕳️",風:"🌬️",跑:"🏃",走:"🚶",草:"🌿",天:"🌤️",星:"⭐",水:"💧",太:"☀️",花:"🌸",棉:"☁️",泡:"🫧",爬:"🧗",看:"👀",彩:"🌈",秋:"🍂",空:"🌌",說:"💬",早:"🌅",田:"🌾",回:"↩️",音:"🎵",叫:"📢",人:"🧍",笑:"😄",哈:"😆",左:"⬅️",右:"➡️",前:"⬆️",心:"❤️",開:"🔓",大:"🐘",小:"🐭",玩:"🧸",停:"🛑",高:"🗼",下:"⬇️",上:"⬆️",池:"🏊",請:"🙏",問:"❓",我:"🙋",你:"👉",他:"👦",谷:"🏞️",陪:"🤝",吹:"🌬️",千:"🔢",多:"➕",少:"➖"};
+// 37 個注音符號:[符號, 名稱用字(唸符號用), 例詞, emoji, 類別]
+const ZH_BPMF=[
+ ["ㄅ","玻","爸爸","👨","聲"],["ㄆ","坡","葡萄","🍇","聲"],["ㄇ","摸","貓","🐱","聲"],["ㄈ","佛","飛機","✈️","聲"],
+ ["ㄉ","得","大象","🐘","聲"],["ㄊ","特","兔子","🐰","聲"],["ㄋ","訥","牛","🐮","聲"],["ㄌ","勒","老虎","🐯","聲"],
+ ["ㄍ","哥","狗","🐶","聲"],["ㄎ","科","褲子","👖","聲"],["ㄏ","喝","花","🌸","聲"],
+ ["ㄐ","基","雞","🐔","聲"],["ㄑ","欺","汽車","🚗","聲"],["ㄒ","希","西瓜","🍉","聲"],
+ ["ㄓ","知","豬","🐷","聲"],["ㄔ","吃","尺","📏","聲"],["ㄕ","詩","獅子","🦁","聲"],["ㄖ","日","日出","🌅","聲"],
+ ["ㄗ","資","嘴巴","👄","聲"],["ㄘ","雌","草","🌿","聲"],["ㄙ","思","傘","☂️","聲"],
+ ["ㄧ","衣","衣服","👕","介"],["ㄨ","烏","烏龜","🐢","介"],["ㄩ","迂","魚","🐟","介"],
+ ["ㄚ","啊","媽媽","👩","韻"],["ㄛ","喔","喔喔","🐓","韻"],["ㄜ","鵝","鵝","🦢","韻"],["ㄝ","耶","爺爺","👴","韻"],
+ ["ㄞ","哀","愛心","❤️","韻"],["ㄟ","欸","杯子","🥤","韻"],["ㄠ","凹","包子","🥟","韻"],["ㄡ","歐","猴子","🐒","韻"],
+ ["ㄢ","安","山","⛰️","韻"],["ㄣ","恩","門","🚪","韻"],["ㄤ","骯","糖果","🍬","韻"],["ㄥ","鞥","風","🌬️","韻"],["ㄦ","兒","耳朵","👂","韻"]
+];
+const ZH_TONES=[["","一聲","ˉ"],["ˊ","二聲","ˊ"],["ˇ","三聲","ˇ"],["ˋ","四聲","ˋ"],["˙","輕聲","˙"]];
+let zhData=JSON.parse(localStorage.getItem("wh_zh")||"null")||{stats:{},rec:{},custom:[],writes:{}};
+["stats","rec","writes"].forEach(k=>{if(!zhData[k])zhData[k]={};});if(!Array.isArray(zhData.custom))zhData.custom=[];
+function saveZh(){localStorage.setItem("wh_zh",JSON.stringify(zhData));}
+let zhView={page:"home"},zhQ=null;
+
+function zhParse(d,lesson){return d.split("|").map(x=>{const [h,w]=x.split(":");return {c:h[0],r:h.slice(1),w:(w||"").split(",").filter(Boolean),lesson};});}
+function zhLessons(){
+ return [...ZH_HANLIN.map(l=>({...l,chars:zhParse(l.d,l.id),title:`第${l.n}課 ${l.nm}`})),
+  ...zhData.custom.map(l=>({...l,em:"✍️",chars:l.chars.map(x=>({...x,lesson:l.id})),title:l.nm,custom:true}))];
+}
+function zhLesson(id){return zhLessons().find(l=>l.id===id);}
+function zhAllChars(){const m=new Map();zhLessons().forEach(l=>l.chars.forEach(c=>{if(!m.has(c.c))m.set(c.c,c);}));return [...m.values()];}
+function zhTone(r){if(r.startsWith("˙"))return "˙";const t=r.slice(-1);return "ˊˇˋ".includes(t)?t:"";}
+function zhBase(r){return r.replace(/^˙/,"").replace(/[ˊˇˋ]$/,"");}
+function zhRuby(c,r){ // 字 + 直式注音
+ if(!r)return escapeHtml(c);
+ const tone=/[ˊˇˋ]$/.test(r)?r.slice(-1):"",sym=tone?r.slice(0,-1):r;
+ return `<span class="zy">${escapeHtml(c)}<span class="zr" aria-hidden="true"><span class="zs">${sym}</span><span class="zt">${tone}</span></span></span>`;
+}
+function zhRead(r){ // 只有注音(直式)
+ const tone=/[ˊˇˋ]$/.test(r)?r.slice(-1):"",sym=tone?r.slice(0,-1):r;
+ return `<span class="zh-read"><span class="zs">${sym}</span><span class="zt">${tone}</span></span>`;
+}
+function zhWordRuby(w,hide){ // 語詞加注音;hide = 要挖空的字
+ const rd=zyReadings(w);
+ return [...w].map((ch,i)=>ch===hide?`<span class="zh-blank">${zhRead(zhCharReading(ch)||rd[i]||"")}</span>`:zhRuby(ch,zhCharReading(ch,w)||rd[i])).join("");
+}
+function zhCharReading(ch,word){ // 生字表裡的讀音優先;語詞中的「子、個」等用字典讀音
+ if(word&&word.indexOf(ch)>0&&/[子們的了嗎個]/.test(ch)){const rd=zyReadings(word);return rd[[...word].indexOf(ch)];}
+ const f=zhAllChars().find(x=>x.c===ch);return f?f.r:"";
+}
+function sayZh(t,rate){try{const u=new SpeechSynthesisUtterance(t);u.lang="zh-TW";u.rate=rate||.8;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function zhSayChar(o){sayZh(o.w.length?`${o.c},${o.w[0]}的${o.c}`:o.c);}
+function zhSt(c){return zhData.stats[c]||[0,0];}
+function zhLevel(c){const [ok,ng]=zhSt(c);return ok+ng===0?0:ok>=3&&ok>=ng*2?3:ng>ok?1:2;} // 0 沒練過 1 要加油 2 學習中 3 學會了
+const ZH_LV=["⚪","🔴","🟡","🟢"];
+
+/* ---------- 畫面 ---------- */
+function renderZh(){
+ const box=document.getElementById("zhBox");if(!box)return;
+ const p=zhView.page;
+ if(p==="home")return zhHome(box);
+ if(p==="lesson")return zhLessonPage(box);
+ if(p==="card")return zhCardPage(box);
+ if(p==="write")return zhWritePage(box);
+ if(p==="bpmf")return zhBpmfPage(box);
+ if(p==="custom")return zhCustomPage(box);
+}
+function zhGo(page,extra){zhView={page,...(extra||{})};zhQ=null;renderZh();document.getElementById("sec-zh").scrollIntoView({behavior:"smooth"});}
+function zhHome(box){
+ const ls=zhLessons();
+ const btn=l=>{const lv=l.chars.map(c=>zhLevel(c.c)),done=lv.filter(x=>x===3).length;
+  return `<button onclick="zhGo('lesson',{id:'${l.id}'})"><span class="ue">${l.em}</span>${escapeHtml(l.title)}<span class="us">${stars(zhData.rec[l.id]||0)}</span><span class="small">學會 ${done}/${l.chars.length} 字</span></button>`;};
+ const weak=zhAllChars().filter(c=>zhLevel(c.c)===1);
+ box.innerHTML=`
+ <h3>ㄅ 注音符號(首冊)</h3>
+ <div class="unit-grid">
+  <button onclick="zhGo('bpmf')"><span class="ue">🔤</span>37 個符號表<span class="small">點一下聽聲音</span></button>
+  <button onclick="zhStart('bpmf')"><span class="ue">👂</span>聽音找注音<span class="us">${stars(zhData.rec.bpmf||0)}</span></button>
+  <button onclick="zhStart('tone')"><span class="ue">🎵</span>聲調練習<span class="us">${stars(zhData.rec.tone||0)}</span></button>
+ </div>
+ <h3>📗 翰林一上 生字(115 學年度)</h3>
+ <div class="unit-grid">${ls.filter(l=>!l.custom).map(btn).join("")}</div>
+ <h3>✍️ 自訂課程 <span class="small">(一下、學校補充的生字都可以自己加)</span></h3>
+ <div class="unit-grid">${ls.filter(l=>l.custom).map(btn).join("")}<button onclick="zhGo('custom',{edit:null})"><span class="ue">➕</span>新增課程</button></div>
+ ${weak.length?`<h3>🔁 弱點複習</h3><p class="small">答錯比較多的字:${weak.slice(0,20).map(c=>zhRuby(c.c,c.r)).join(" ")}</p><button onclick="zhStart('weak')">🔁 練習這些字(10 題)</button>`:""}
+ <p class="small">⚪ 還沒練 🔴 要加油 🟡 學習中 🟢 學會了。課次和生字依翰林 115 學年度一上;語詞是常用語詞,和課本可能不完全一樣。</p>`;
+}
+function zhLessonPage(box){
+ const l=zhLesson(zhView.id);if(!l)return zhGo("home");
+ box.innerHTML=`<button onclick="zhGo('home')">⬅️ 回國語首頁</button>
+ <h3>${l.em} ${escapeHtml(l.title)} <span class="small">${l.chars.length} 個生字 ${stars(zhData.rec[l.id]||0)}</span></h3>
+ <div class="zh-chips nozy">${l.chars.map((c,i)=>`<button class="zh-chip lv${zhLevel(c.c)}" onclick="zhGo('card',{id:'${l.id}',i:${i}})">${zhRuby(c.c,c.r)}<small>${ZH_LV[zhLevel(c.c)]}</small></button>`).join("")}</div>
+ <div class="unit-grid" style="margin-top:10px">
+  <button onclick="zhGo('card',{id:'${l.id}',i:0})"><span class="ue">🃏</span>生字卡<span class="small">看字、聽音、讀語詞</span></button>
+  <button onclick="zhStart('${l.id}')"><span class="ue">🎮</span>闖關 10 題<span class="small">聽音選字、看注音選字…</span></button>
+  <button onclick="zhGo('write',{id:'${l.id}',i:0})"><span class="ue">✍️</span>寫寫看<span class="small">田字格描寫</span></button>
+  ${l.custom?`<button onclick="zhGo('custom',{edit:'${l.id}'})"><span class="ue">⚙️</span>編輯課程</button>`:""}
+ </div>`;
+}
+function zhCardPage(box){
+ const l=zhLesson(zhView.id);if(!l)return zhGo("home");
+ const i=Math.max(0,Math.min(l.chars.length-1,zhView.i||0)),c=l.chars[i];zhView.i=i;
+ box.innerHTML=`<button onclick="zhGo('lesson',{id:'${l.id}'})">⬅️ ${escapeHtml(l.title)}</button>
+ <div class="zh-card nozy">
+  <div class="small">${i+1} / ${l.chars.length} ${ZH_LV[zhLevel(c.c)]}</div>
+  <div class="zh-big">${zhRuby(c.c,c.r)}</div>
+  ${ZH_EMO[c.c]?`<div style="font-size:40px">${ZH_EMO[c.c]}</div>`:""}
+  <div class="zh-words">${c.w.map(w=>`<button onclick="sayZh('${w}')">${zhWordRuby(w)}</button>`).join("")}</div>
+  <div><button onclick="zhSayChar(zhLesson('${l.id}').chars[${i}])">🔊 唸給我聽</button>
+  <button onclick="zhGo('write',{id:'${l.id}',i:${i}})">✍️ 寫這個字</button></div>
+ </div>
+ <div style="display:flex;justify-content:space-between;gap:8px">
+  <button ${i===0?"disabled":""} onclick="zhView.i--;renderZh()">⬅️ 上一個</button>
+  ${i===l.chars.length-1?`<button onclick="zhStart('${l.id}')">🎮 去闖關!</button>`:`<button onclick="zhView.i++;renderZh()">下一個 ➡️</button>`}
+ </div>`;
+ zhSayChar(c);
+}
+function zhBpmfPage(box){
+ const grp=(t,nm)=>`<h3>${nm}</h3><div class="zh-bpmf">${ZH_BPMF.filter(b=>b[4]===t).map(b=>`<button onclick="zhBpmfSay('${b[0]}')"><b>${b[0]}</b><span>${b[3]} ${b[2]}</span></button>`).join("")}</div>`;
+ box.innerHTML=`<button onclick="zhGo('home')">⬅️ 回國語首頁</button>
+ <p class="small">點一下符號,會唸出符號和例詞。(唸符號用的是電腦語音,聲音可能和老師的唸法有一點不同。)</p>
+ <div class="nozy">${grp("聲","聲符(21 個)")}${grp("介","介符(3 個)")}${grp("韻","韻符(13 個)")}</div>
+ <button onclick="zhStart('bpmf')">👂 去玩「聽音找注音」</button>`;
+}
+function zhBpmfSay(s){const b=ZH_BPMF.find(x=>x[0]===s);if(b)sayZh(`${b[1]},${b[2]}`,.7);}
+
+/* ---------- 寫寫看(田字格描紅) ---------- */
+function zhWritePage(box){
+ const l=zhLesson(zhView.id);if(!l)return zhGo("home");
+ const i=Math.max(0,Math.min(l.chars.length-1,zhView.i||0)),c=l.chars[i];zhView.i=i;
+ const ghost=zhView.ghost!==false;
+ box.innerHTML=`<button onclick="zhGo('lesson',{id:'${l.id}'})">⬅️ ${escapeHtml(l.title)}</button>
+ <div class="zh-card nozy">
+  <div class="small">${i+1} / ${l.chars.length} 已練寫 ${zhData.writes[c.c]||0} 次</div>
+  <div class="zh-wtop"><span class="zh-wc">${zhRuby(c.c,c.r)}</span>${c.w.map(w=>`<span class="zh-ww">${zhWordRuby(w)}</span>`).join("")}</div>
+  <div class="zh-grid"><span class="zh-ghost" style="${ghost?"":"opacity:0"}">${escapeHtml(c.c)}</span><canvas id="zhCanvas" width="480" height="480"></canvas></div>
+  <div>
+   <button onclick="zhClearCanvas()">🧽 擦掉</button>
+   <button onclick="zhView.ghost=${!ghost};renderZh()">${ghost?"🙈 不看範字":"👀 看範字"}</button>
+   <button onclick="zhSayChar(zhLesson('${l.id}').chars[${i}])">🔊</button>
+  </div>
+  <div style="margin-top:6px"><button onclick="zhWriteDone(true)">⭐ 我寫好了</button></div>
+  <p class="small">筆順請以課本和老師教的為準,也可以查 <a href="https://stroke-order.learningweb.moe.edu.tw/" target="_blank" rel="noopener">教育部筆順學習網</a>。</p>
+ </div>
+ <div style="display:flex;justify-content:space-between;gap:8px">
+  <button ${i===0?"disabled":""} onclick="zhView.i--;renderZh()">⬅️ 上一個</button>
+  <button ${i===l.chars.length-1?"disabled":""} onclick="zhView.i++;renderZh()">下一個 ➡️</button>
+ </div>`;
+ zhInitCanvas();
+}
+function zhInitCanvas(){
+ const cv=document.getElementById("zhCanvas");if(!cv)return;
+ const ctx=cv.getContext("2d");ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=16;ctx.strokeStyle="#222";
+ let drawing=false,last=null;
+ const pos=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height};};
+ cv.onpointerdown=e=>{drawing=true;last=pos(e);cv.setPointerCapture(e.pointerId);ctx.beginPath();ctx.arc(last.x,last.y,8,0,7);ctx.fillStyle="#222";ctx.fill();};
+ cv.onpointermove=e=>{if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;};
+ cv.onpointerup=cv.onpointercancel=()=>{drawing=false;};
+}
+function zhClearCanvas(){const cv=document.getElementById("zhCanvas");if(cv)cv.getContext("2d").clearRect(0,0,cv.width,cv.height);}
+function zhWriteDone(){
+ const l=zhLesson(zhView.id),c=l.chars[zhView.i];
+ zhData.writes[c.c]=(zhData.writes[c.c]||0)+1;coins+=2;saveZh();save();
+ showDrop(`✍️ 「${c.c}」寫好了!+2 🪙`);
+ if(zhView.i<l.chars.length-1){zhView.i++;}else{zhClearCanvas();}
+ renderZh();
+}
+
+/* ---------- 自訂課程 ---------- */
+function zhCustomPage(box){
+ const ed=zhView.edit?zhData.custom.find(x=>x.id===zhView.edit):null;
+ const txt=ed?ed.chars.map(c=>[c.c,c.r,...c.w].join(" ")).join("\n"):"";
+ box.innerHTML=`<button onclick="zhGo('home')">⬅️ 回國語首頁</button>
+ <h3>${ed?"⚙️ 編輯課程":"➕ 新增課程"}</h3>
+ <label>課名</label><input id="zhcName" value="${ed?escapeHtml(ed.nm):""}" placeholder="例如:一下 第1課 春天">
+ <label>生字(每行一個字,後面可以加注音和語詞,用空白隔開)</label>
+ <textarea id="zhcText" rows="8" placeholder="春 ㄔㄨㄣ 春天 春風&#10;夏 夏天&#10;秋冬(只打字也可以,注音會自動帶入)">${escapeHtml(txt)}</textarea>
+ <p class="small">沒打注音的字會用內建字典自動帶入;破音字請自己打上正確的注音。</p>
+ <div id="zhcMsg" class="small" style="color:var(--ng)"></div>
+ <button onclick="zhCustomSave()">✅ 儲存</button>
+ ${ed?`<button style="background:var(--btn2);color:var(--btn2-text)" onclick="zhCustomDel('${ed.id}')">🗑️ 刪除這課</button>`:""}`;
+}
+function zhParseCustom(text){
+ const out=[],seen=new Set(),isZy=t=>/^[˙ㄅ-ㄩㄚ-ㄦˊˇˋ]+$/.test(t);
+ text.split(/\n/).forEach(line=>{
+  const toks=line.trim().split(/[\s,,、]+/).filter(Boolean);if(!toks.length)return;
+  const head=toks[0].replace(/[^\u3400-\u9fff]/g,"");
+  if(!head)return;
+  if(toks.length===1||[...head].length>1&&!toks.slice(1).some(isZy)){ // 一串字:每個字各一個
+   [...head].forEach(ch=>{if(!seen.has(ch)){seen.add(ch);out.push({c:ch,r:zyReadings(ch)[0]||"",w:toks.slice(1).filter(t=>t.includes(ch))});}});
+   return;
+  }
+  const ch=[...head][0];if(seen.has(ch))return;seen.add(ch);
+  const r=toks.slice(1).find(isZy)||zyReadings(ch)[0]||"";
+  out.push({c:ch,r,w:toks.slice(1).filter(t=>!isZy(t)&&/[\u3400-\u9fff]/.test(t))});
+ });
+ return out;
+}
+function zhCustomSave(){
+ const nm=document.getElementById("zhcName").value.trim(),chars=zhParseCustom(document.getElementById("zhcText").value),msg=document.getElementById("zhcMsg");
+ if(!nm){msg.textContent="請輸入課名。";return;}
+ if(!chars.length){msg.textContent="請輸入至少一個國字。";return;}
+ const noR=chars.filter(c=>!c.r).map(c=>c.c);
+ if(zhView.edit){const ed=zhData.custom.find(x=>x.id===zhView.edit);ed.nm=nm;ed.chars=chars;}
+ else{const id="c"+Date.now();zhData.custom.push({id,nm,chars});zhView.edit=id;}
+ saveZh();
+ if(noR.length)showDrop(`⚠️ 找不到注音:${noR.join("、")},請在字後面補上`);
+ zhGo("lesson",{id:zhView.edit});
+}
+function zhCustomDel(id){
+ if(!confirm("確定刪除這一課?(練習紀錄會保留)"))return;
+ zhData.custom=zhData.custom.filter(x=>x.id!==id);delete zhData.rec[id];saveZh();zhGo("home");
+}
+
+/* ---------- 闖關 ---------- */
+function zhPickItems(src,n){ // 弱的字比較常出現
+ const w=src.map(c=>{const [ok,ng]=zhSt(c.c);return {c,wt:1+ng*2+(ok===0?1:0)-Math.min(ok,3)*0.2};});
+ const out=[];
+ for(let k=0;k<n&&w.length;k++){const tot=w.reduce((a,b)=>a+Math.max(.3,b.wt),0);let r=Math.random()*tot,j=0;for(;j<w.length-1;j++){r-=Math.max(.3,w[j].wt);if(r<=0)break;}out.push(w[j].c);if(w.length>n/2)w.splice(j,1);}
+ return out;
+}
+function zhStart(id){
+ let items,kind=id,title;
+ const all=zhAllChars().filter(c=>c.r);
+ if(id==="bpmf"){items=shuffle(ZH_BPMF.slice()).slice(0,10);title="👂 聽音找注音";}
+ else if(id==="tone"){items=zhPickItems(all.filter(c=>zhLevel(c.c)>0).length>=10?all.filter(c=>zhLevel(c.c)>0):all,10);title="🎵 聲調練習";}
+ else if(id==="weak"){const wk=all.filter(c=>zhLevel(c.c)===1);items=zhPickItems(wk.length>=4?wk:all,10);title="🔁 弱點複習";kind="weak";}
+ else{const l=zhLesson(id);if(!l)return;items=zhPickItems(l.chars.filter(c=>c.r),10);title=l.em+" "+l.title;}
+ {const L=items.length;for(let k=0;L&&items.length<10;k++)items.push(items[k%L]);}
+ zhQ={id,kind,title,items,i:0,ok:0,q:null,answered:false,first:true};
+ zhView={page:"quiz"};
+ zhNext();
+ document.getElementById("sec-zh").scrollIntoView({behavior:"smooth"});
+}
+function zhMakeQ(item){
+ const pool=zhAllChars().filter(c=>c.r);
+ if(zhQ.kind==="bpmf"){
+  const b=item,typ=b[4],word=b[2],rd=zyReadings(word).join("");
+  const others=shuffle(ZH_BPMF.filter(x=>x[0]!==b[0]&&!rd.includes(x[0])&&(typ==="聲"?x[4]==="聲":x[4]!=="聲"))).slice(0,3);
+  return {html:`<div style="font-size:60px">${b[3]}</div><div>🔊 聽一聽:「${escapeHtml(word)}」裡面有哪一個注音?</div>`,
+   opts:shuffle([b[0],...others.map(x=>x[0])]).map(v=>({v,label:`<span class="zh-sym">${v}</span>`})),ans:b[0],say:word,key:null};
+ }
+ if(zhQ.kind==="tone"){
+  const c=item,t=zhTone(c.r);
+  return {html:`<div class="zh-big">${escapeHtml(c.c)} <span class="zh-read-big">${zhRead(zhBase(c.r))}</span></div><div>🔊 聽一聽「${escapeHtml(c.w[0]||c.c)}」,「${escapeHtml(c.c)}」是第幾聲?</div>`,
+   opts:ZH_TONES.map(([v,nm,s])=>({v,label:`<span class="zh-sym">${s}</span><small>${nm}</small>`})),ans:t,say:c.w[0]||c.c,key:c.c,cols:5};
+ }
+ const c=item,types=["listen","zy2char","char2zy"];if(c.w.length)types.push("blank");
+ const typ=pick(types);
+ const dChars=shuffle(pool.filter(x=>x.c!==c.c&&x.r!==c.r)).slice(0,3);
+ const charOpts=shuffle([c,...dChars]).map(x=>({v:x.c,label:`<span class="zh-opt">${escapeHtml(x.c)}</span>`}));
+ if(typ==="listen")return {html:`<div style="font-size:50px">👂</div><div>🔊 聽一聽,是哪一個字?</div>`,opts:charOpts,ans:c.c,say:c.w.length?`${c.c},${c.w[0]}的${c.c}`:c.c,key:c.c};
+ if(typ==="zy2char")return {html:`<div class="zh-read-big">${zhRead(c.r)}</div><div>看注音,選出正確的字</div>`,opts:charOpts,ans:c.c,say:null,key:c.c};
+ if(typ==="blank"){const w=pick(c.w);return {html:`<div class="zh-wordq">${zhWordRuby(w,c.c)}</div><div>空格裡要填哪一個字?</div>`,opts:charOpts,ans:c.c,say:null,sayAfter:w,key:c.c};}
+ // char2zy:看字選注音
+ const base=zhBase(c.r),t=zhTone(c.r);
+ const toneVar=["","ˊ","ˇ","ˋ"].filter(x=>x!==t).map(x=>base+x);
+ const other=shuffle(pool.filter(x=>x.r!==c.r).map(x=>x.r));
+ const dz=[...new Set([...shuffle(toneVar).slice(0,2),...other])].filter(r=>r!==c.r).slice(0,3);
+ return {html:`<div class="zh-big">${escapeHtml(c.c)}</div><div>這個字的注音是哪一個?</div>`,opts:shuffle([c.r,...dz]).map(v=>({v,label:zhRead(v)})),ans:c.r,say:null,sayAfter:c.w[0]||c.c,key:c.c};
+}
+function zhNext(){
+ const box=document.getElementById("zhBox");
+ if(zhQ.i>=zhQ.items.length)return zhEnd();
+ const q=zhMakeQ(zhQ.items[zhQ.i]);zhQ.q=q;zhQ.answered=false;zhQ.first=true;zhQ.i++;
+ box.innerHTML=`<div class="stats"><div class="stat">📖<b>${escapeHtml(zhQ.title)}</b></div><div class="stat">📝 題目<b>${zhQ.i}/${zhQ.items.length}</b></div><div class="stat">✅ 答對<b>${zhQ.ok}</b></div></div>
+ <div class="math-q nozy">${q.html}</div>
+ ${q.say?`<div style="text-align:center"><button onclick="sayZh(zhQ.q.say)">🔊 再聽一次</button></div>`:""}
+ <div class="math-a nozy zh-a" style="${q.cols?`grid-template-columns:repeat(${q.cols},1fr)`:""}">${q.opts.map((o,i)=>`<button data-i="${i}" onclick="zhPick(this)">${o.label}</button>`).join("")}</div>
+ <div id="zhFb" class="math-fb"></div>
+ <div style="text-align:center"><button id="zhNextBtn" class="hidden" onclick="zhNext()">下一題 ➜</button> <button onclick="zhQuit()">⏹️ 回國語首頁</button></div>`;
+ if(q.say)setTimeout(()=>sayZh(q.say),250);
+}
+function zhPick(btn){
+ if(!zhQ||zhQ.answered)return;
+ const q=zhQ.q,v=q.opts[Number(btn.dataset.i)].v,ok=v===q.ans,fb=document.getElementById("zhFb");
+ const d=today();if(!stats.daily[d])stats.daily[d]={correct:0,wrong:0};
+ if(zhQ.first&&q.key){const s=zhSt(q.key);ok?s[0]++:s[1]++;zhData.stats[q.key]=s;}
+ if(ok){
+  zhQ.answered=true;btn.style.background="var(--ok)";
+  if(zhQ.first){zhQ.ok++;stats.daily[d].correct++;stats.totalCorrect++;score+=10;coins+=5;dailyTask.done++;tryDrop();petOnCorrect();fb.innerHTML=`<span class="okt">🎉 答對了!+10 分</span>`;}
+  else fb.innerHTML=`<span class="okt">👍 對了!這次記住囉~</span>`;
+  if(q.sayAfter)sayZh(q.sayAfter);
+  document.getElementById("zhNextBtn").textContent=zhQ.i>=zhQ.items.length?"看結果 🏁":"下一題 ➜";
+  document.getElementById("zhNextBtn").classList.remove("hidden");
+ }else{
+  if(zhQ.first){stats.daily[d].wrong++;stats.totalWrong++;}
+  zhQ.first=false;btn.style.background="var(--ng)";btn.disabled=true;
+  if(gentleOn()){fb.innerHTML=`<span class="ngt">🤔 差一點!再想想看~</span>`;if(q.say)sayZh(q.say);}
+  else{
+   zhQ.answered=true;
+   const right=q.opts.find(o=>o.v===q.ans);
+   fb.innerHTML=`<span class="ngt">💪 再想想!正確答案是:<b>${right.label}</b></span>`;
+   document.querySelectorAll(".zh-a button").forEach(b=>{if(q.opts[Number(b.dataset.i)].v===q.ans)b.style.outline="3px solid var(--ok-text)";});
+   document.getElementById("zhNextBtn").textContent=zhQ.i>=zhQ.items.length?"看結果 🏁":"下一題 ➜";
+   document.getElementById("zhNextBtn").classList.remove("hidden");
+  }
+ }
+ saveZh();save();
+}
+function zhEnd(){
+ const {id,ok,items,title}=zhQ,total=items.length;
+ const st=ok>=9?3:ok>=7?2:ok>=5?1:0,prev=zhData.rec[id]||0;
+ if(st>prev&&id!=="weak")zhData.rec[id]=st;
+ const bonus=st*5;coins+=bonus;saveZh();checkBadges();save();
+ document.getElementById("zhBox").innerHTML=`<div class="hero-card"><h3>${escapeHtml(title)} 完成!</h3>
+ <div style="font-size:40px">${stars(st)}</div>
+ <p>第一次就答對 <b>${ok}</b> / ${total} 題${bonus?`,星星獎勵 +${bonus} 🪙`:""}</p>
+ ${st>prev&&id!=="weak"?`<p class="tip"><b>🏆 新紀錄!</b></p>`:""}
+ <button onclick="zhStart('${id}')">🔄 再玩一次</button>
+ ${zhLesson(id)?`<button onclick="zhGo('lesson',{id:'${id}'})">📗 回這一課</button>`:""}
+ <button onclick="zhGo('home')">📖 回國語首頁</button></div>`;
+ zhQ=null;
+}
+function zhQuit(){zhGo("home");}
+function renderZhReport(){
+ const el=document.getElementById("zhAcc");if(!el)return;
+ const ls=zhLessons();
+ const rows=ls.map(l=>{let ok=0,ng=0;l.chars.forEach(c=>{const s=zhSt(c.c);ok+=s[0];ng+=s[1];});const t=ok+ng;
+  return t?`<div class="wordrow"><span>${l.em} ${escapeHtml(l.title)} ${stars(zhData.rec[l.id]||0)}</span><span>答對率 <b>${Math.round(ok/t*100)}%</b>(${t} 題)・學會 ${l.chars.filter(c=>zhLevel(c.c)===3).length}/${l.chars.length}</span></div>`:"";}).join("");
+ const weak=zhAllChars().filter(c=>zhSt(c.c)[1]>0).sort((a,b)=>zhSt(b.c)[1]-zhSt(a.c)[1]).slice(0,12);
+ el.innerHTML=(rows||'<p class="small">還沒有國語練習紀錄。</p>')+(weak.length?`<p class="small">常錯的字:${weak.map(c=>`${c.c}(✗${zhSt(c.c)[1]})`).join("、")}</p>`:"");
+}
+
 const NAV=[
  {id:"sec-dash",t:"🏆 狀態"},{id:"sec-focus",t:"🌟 專注學習"},{id:"sec-today",t:"📝 今日單字"},{id:"sec-pet",t:"🐾 寵物"},{id:"sec-daily",t:"📅 每日"},{id:"sec-learn",t:"📚 學習"},
  {id:"sec-map",t:"🗺️ 地圖"},{id:"sec-rush",t:"⏱️ 限時"},{id:"sec-workshop",t:"🔧 工作室"},{id:"sec-puzzle",t:"🧩 拼圖"},
  {id:"sec-bestiary",t:"👾 圖鑑"},{id:"sec-badge",t:"🏅 成就"},
  {id:"sec-shop",t:"🛒 商店"},{id:"sec-report",t:"📊 報表"},{id:"sec-admin",t:"👨‍🏫 管理"},{id:"sec-game",t:"⚔️ 冒險"},
- {id:"sec-math",t:"🔢 數學"},{id:"sec-story",t:"📖 故事"},{id:"sec-wardrobe",t:"🧥 衣櫥"}
+ {id:"sec-math",t:"🔢 數學"},{id:"sec-zh",t:"📕 國語"},{id:"sec-story",t:"📖 故事"},{id:"sec-wardrobe",t:"🧥 衣櫥"}
 ];
 document.getElementById("mainNav").innerHTML=NAV.map(n=>`<button data-nav="${n.id}" onclick="openAndScroll('${n.id}')">${n.t}</button>`).join("");
 
@@ -4043,8 +4420,8 @@ function openAndScroll(id){
 }
 
 /* 主題 */
-const ZY_DATA={"˙ㄅㄚ":"吧","˙ㄅㄛ":"卜","˙ㄇㄚ":"嗎嘛","˙ㄇㄜ":"么麼","˙ㄇㄣ":"們","˙ㄉㄜ":"得的","˙ㄋㄜ":"呢","˙ㄌㄚ":"啦","˙ㄌㄜ":"了","˙ㄒㄩ":"蓿","˙ㄓㄜ":"著","˙ㄕ":"匙","˙ㄕㄤ":"裳","˙ㄗ":"子","˙ㄙㄨㄛ":"嗦","˙ㄚ":"啊","˙ㄧㄚ":"呀","˙ㄨㄚ":"哇","ㄅㄚ":"八叭巴扒捌疤笆芭","ㄅㄚˇ":"把靶","ㄅㄚˊ":"拔跋","ㄅㄚˋ":"壩灞爸罷耙霸","ㄅㄛ":"剝啵撥波玻缽菠","ㄅㄛˇ":"簸跛","ㄅㄛˊ":"亳伯勃博帛搏渤箔脖膊舶蔔鈸鉑駁","ㄅㄛˋ":"播檗蘗","ㄅㄞ":"擘","ㄅㄞˇ":"佰擺柏百襬","ㄅㄞˊ":"白","ㄅㄞˋ":"拜敗","ㄅㄟ":"卑悲揹杯盃碑陂","ㄅㄟˇ":"北","ㄅㄟˋ":"倍備孛悖憊焙狽背蓓被貝輩邶鋇","ㄅㄠ":"包胞苞褒","ㄅㄠˇ":"保堡寶葆褓飽","ㄅㄠˊ":"薄雹","ㄅㄠˋ":"報抱暴爆豹鉋鑤鮑","ㄅㄢ":"扳搬斑班瘢般頒","ㄅㄢˇ":"板版舨鈑闆阪","ㄅㄢˋ":"伴半姅扮拌瓣絆辦","ㄅㄣ":"奔","ㄅㄣˇ":"本畚苯","ㄅㄣˋ":"笨","ㄅㄤ":"幫梆邦","ㄅㄤˇ":"榜綁膀","ㄅㄤˋ":"傍棒磅蚌謗鎊","ㄅㄥ":"崩","ㄅㄥˇ":"繃","ㄅㄥˊ":"甭","ㄅㄥˋ":"泵蹦迸","ㄅㄧ":"逼","ㄅㄧˇ":"俾匕妣彼比沘筆箄鄙","ㄅㄧˊ":"荸鼻","ㄅㄧˋ":"嗶壁婢幣庇弊弼必愎敝斃璧畢痺碧篦臂蔽薜裨襞詖賁蹕避鉍閉陛","ㄅㄧㄝ":"鱉","ㄅㄧㄝˇ":"癟","ㄅㄧㄝˊ":"別","ㄅㄧㄝˋ":"彆","ㄅㄧㄠ":"彪杓標膘鏢鑣驃","ㄅㄧㄠˇ":"婊表錶","ㄅㄧㄠˋ":"鰾","ㄅㄧㄢ":"砭編蝙邊鞭","ㄅㄧㄢˇ":"匾扁褊貶","ㄅㄧㄢˋ":"便卞弁汴變辨辮辯遍釆","ㄅㄧㄣ":"儐彬檳濱瀕繽豳賓","ㄅㄧㄣˋ":"殯臏鬢","ㄅㄧㄥ":"兵冰","ㄅㄧㄥˇ":"丙摒柄炳秉稟鉼餅","ㄅㄧㄥˋ":"並併并病","ㄅㄨ":"誧鈽","ㄅㄨˇ":"哺捕補","ㄅㄨˋ":"不佈埠布怖步簿部","ㄆㄚ":"啪葩趴","ㄆㄚˊ":"杷爬琶","ㄆㄚˋ":"帕怕","ㄆㄛ":"坡泊潑頗","ㄆㄛˇ":"叵","ㄆㄛˊ":"婆鄱","ㄆㄛˋ":"珀破粕迫釙魄","ㄆㄞ":"拍","ㄆㄞˊ":"俳徘排牌","ㄆㄞˋ":"派湃","ㄆㄟ":"呸胚","ㄆㄟˊ":"培裴賠陪","ㄆㄟˋ":"佩沛珮轡配","ㄆㄠ":"拋","ㄆㄠˇ":"跑","ㄆㄠˊ":"刨匏咆庖袍","ㄆㄠˋ":"泡炮皰砲","ㄆㄡ":"剖","ㄆㄡˊ":"裒","ㄆㄢ":"攀潘","ㄆㄢˊ":"槃盤磐蟠蹣","ㄆㄢˋ":"判叛拚畔盼","ㄆㄣ":"噴","ㄆㄣˊ":"盆","ㄆㄤ":"乓滂","ㄆㄤˊ":"彷徬旁螃龐","ㄆㄤˋ":"胖","ㄆㄥ":"抨澎烹砰","ㄆㄥˇ":"捧","ㄆㄥˊ":"彭朋棚硼篷膨蓬鵬","ㄆㄥˋ":"碰踫","ㄆㄧ":"丕劈批披紕鈹霹","ㄆㄧˇ":"仳匹疋痞癖","ㄆㄧˊ":"啤埤枇毗琵疲皮脾陴鼙","ㄆㄧˋ":"僻媲屁睥譬辟闢","ㄆㄧㄝ":"撇瞥","ㄆㄧㄠ":"剽漂飄","ㄆㄧㄠˇ":"瞟縹","ㄆㄧㄠˊ":"嫖瓢","ㄆㄧㄠˋ":"票","ㄆㄧㄢ":"偏篇翩","ㄆㄧㄢˊ":"胼駢","ㄆㄧㄢˋ":"片騙","ㄆㄧㄣ":"姘拼","ㄆㄧㄣˇ":"品","ㄆㄧㄣˊ":"嬪貧頻顰","ㄆㄧㄣˋ":"牝聘","ㄆㄧㄥ":"乒娉","ㄆㄧㄥˊ":"坪屏平憑枰瓶萍蘋評","ㄆㄨ":"仆噗扑撲","ㄆㄨˇ":"圃埔普朴樸浦溥譜蹼","ㄆㄨˊ":"僕匍濮璞脯莆菩葡蒲","ㄆㄨˋ":"曝瀑鋪","ㄇㄚ":"媽嬤","ㄇㄚˇ":"瑪碼螞馬","ㄇㄚˊ":"痲蟆麻","ㄇㄚˋ":"罵","ㄇㄛ":"摸","ㄇㄛˇ":"抹","ㄇㄛˊ":"摩摹模磨糢膜蘑謨魔","ㄇㄛˋ":"墨寞末歿沫漠秣茉莫貊陌驀默","ㄇㄞˇ":"買","ㄇㄞˊ":"埋霾","ㄇㄞˋ":"脈賣邁麥","ㄇㄟˇ":"每美鎂","ㄇㄟˊ":"媒枚梅楣沒湄煤玫眉莓霉黴","ㄇㄟˋ":"妹媚寐昧沬袂魅","ㄇㄠ":"貓","ㄇㄠˇ":"卯泖鉚","ㄇㄠˊ":"毛犛矛茅茆錨髦","ㄇㄠˋ":"冒帽懋瑁耄茂貌貿","ㄇㄡ":"哞","ㄇㄡˇ":"某","ㄇㄡˊ":"牟眸繆謀","ㄇㄢˇ":"屘滿","ㄇㄢˊ":"瞞蠻饅鰻","ㄇㄢˋ":"幔慢曼漫縵蔓鏝","ㄇㄣˊ":"捫門","ㄇㄣˋ":"悶懣燜","ㄇㄤˇ":"莽蟒","ㄇㄤˊ":"忙杗氓盲芒茫","ㄇㄥˇ":"懵猛艋蜢錳","ㄇㄥˊ":"朦檬濛甍盟矇萌蒙虻","ㄇㄥˋ":"夢孟","ㄇㄧ":"咪瞇","ㄇㄧˇ":"弭敉米羋","ㄇㄧˊ":"彌瀰糜謎迷靡麋","ㄇㄧˋ":"冪密汨泌祕秘糸蜜覓謐","ㄇㄧㄝ":"咩","ㄇㄧㄝˋ":"滅篾蔑","ㄇㄧㄠ":"喵","ㄇㄧㄠˇ":"杪渺眇秒緲藐邈","ㄇㄧㄠˊ":"描瞄苗","ㄇㄧㄠˋ":"妙廟","ㄇㄧㄡˋ":"謬","ㄇㄧㄢˇ":"偭免冕勉娩沔湎澠緬","ㄇㄧㄢˊ":"棉眠綿","ㄇㄧㄢˋ":"面麵","ㄇㄧㄣˇ":"愍憫抿敏泯湣皿閔閩","ㄇㄧㄣˊ":"岷民","ㄇㄧㄥˇ":"酩","ㄇㄧㄥˊ":"冥名明暝瞑茗螟銘鳴","ㄇㄧㄥˋ":"命","ㄇㄨˇ":"姆拇母牡畝","ㄇㄨˋ":"募墓幕慕暮木沐牧目睦穆苜","ㄈㄚ":"發醱","ㄈㄚˇ":"法髮","ㄈㄚˊ":"乏伐砝筏罰閥","ㄈㄚˋ":"琺","ㄈㄟ":"啡妃扉菲霏非飛","ㄈㄟˇ":"匪斐翡誹","ㄈㄟˊ":"肥腓","ㄈㄟˋ":"吠屝廢沸痱肺芾費","ㄈㄡˇ":"否缶","ㄈㄢ":"幡番繙翻蕃藩","ㄈㄢˇ":"反返釩","ㄈㄢˊ":"凡墦帆樊煩礬繁","ㄈㄢˋ":"梵氾汎泛犯範范販飯","ㄈㄣ":"分吩棻氛紛芬","ㄈㄣˇ":"粉","ㄈㄣˊ":"墳汾焚","ㄈㄣˋ":"份奮忿憤糞","ㄈㄤ":"坊方枋芳","ㄈㄤˇ":"仿倣紡舫訪","ㄈㄤˊ":"妨房肪防","ㄈㄤˋ":"放","ㄈㄥ":"丰封峰楓烽瘋蜂豐鋒風","ㄈㄥˇ":"諷","ㄈㄥˊ":"逢馮","ㄈㄥˋ":"俸奉縫鳳","ㄈㄨ":"伕夫孵敷膚趺鈇麩","ㄈㄨˇ":"俯府撫斧甫腐腑輔釜頫","ㄈㄨˊ":"伏佛俘匐孚幅弗彿怫扶拂服氟浮涪福符紱紼芙芣菔蝠袱輻","ㄈㄨˋ":"付傅副咐婦富復父縛腹複覆訃負賦賻赴阜附馥駙","ㄉㄚ":"搭瘩褡","ㄉㄚˇ":"打","ㄉㄚˊ":"怛答躂達靼韃","ㄉㄚˋ":"大","ㄉㄜˊ":"德","ㄉㄞ":"呆","ㄉㄞˇ":"歹逮","ㄉㄞˋ":"代岱帶待怠戴殆玳袋貸迨黛","ㄉㄠ":"刀叨","ㄉㄠˇ":"導島搗禱蹈","ㄉㄠˋ":"倒到悼燾盜稻道","ㄉㄡ":"兜都","ㄉㄡˇ":"抖枓蚪陡","ㄉㄡˋ":"斗痘竇脰豆逗鬥","ㄉㄢ":"丹單擔簞耽","ㄉㄢˇ":"撢疸膽","ㄉㄢˋ":"但啖啗彈憚旦氮淡澹蛋誕","ㄉㄤ":"噹當襠鐺","ㄉㄤˇ":"擋讜黨","ㄉㄤˋ":"儅檔盪蕩","ㄉㄥ":"燈登蹬","ㄉㄥˇ":"等","ㄉㄥˋ":"凳嶝瞪磴鄧","ㄉㄧ":"低堤氐滴隄","ㄉㄧˇ":"底抵柢牴砥詆邸","ㄉㄧˊ":"嘀嫡敵滌狄笛翟荻迪鏑","ㄉㄧˋ":"地娣帝弟棣第締蒂諦遞","ㄉㄧㄝ":"爹","ㄉㄧㄝˊ":"喋牒疊碟絰耋蝶諜跌迭","ㄉㄧㄠ":"凋刁叼彫碉貂雕鯛","ㄉㄧㄠˋ":"吊弔掉調釣","ㄉㄧㄡ":"丟","ㄉㄧㄢ":"巔滇甸癲顛","ㄉㄧㄢˇ":"典碘點","ㄉㄧㄢˋ":"佃墊奠店惦殿澱玷電靛","ㄉㄧㄥ":"丁仃叮盯酊釘","ㄉㄧㄥˇ":"頂鼎","ㄉㄧㄥˋ":"定訂錠","ㄉㄨ":"嘟督","ㄉㄨˇ":"堵睹篤賭","ㄉㄨˊ":"櫝毒瀆牘犢獨讀髑黷","ㄉㄨˋ":"妒度杜渡肚蠹鍍","ㄉㄨㄛ":"咄多","ㄉㄨㄛˇ":"朵綞躲","ㄉㄨㄛˊ":"奪踱鐸","ㄉㄨㄛˋ":"剁墮惰舵跺","ㄉㄨㄟ":"堆","ㄉㄨㄟˋ":"兌對碓隊","ㄉㄨㄢ":"端耑","ㄉㄨㄢˇ":"短","ㄉㄨㄢˋ":"斷段緞鍛","ㄉㄨㄣ":"噸墩惇敦蹲","ㄉㄨㄣˇ":"盹躉","ㄉㄨㄣˋ":"囤沌燉盾遁鈍頓","ㄉㄨㄥ":"冬咚東鼕","ㄉㄨㄥˇ":"懂董","ㄉㄨㄥˋ":"凍動峒恫棟洞湩胴","ㄊㄚ":"他塌她它牠","ㄊㄚˇ":"塔獺","ㄊㄚˋ":"撻榻踏蹋遝遢","ㄊㄜˋ":"慝特","ㄊㄞ":"胎","ㄊㄞˊ":"台抬檯臺苔薹跆颱","ㄊㄞˋ":"太態汰泰","ㄊㄠ":"掏滔濤絛韜饕","ㄊㄠˇ":"討","ㄊㄠˊ":"啕桃檮洮淘萄逃陶","ㄊㄠˋ":"套","ㄊㄡ":"偷","ㄊㄡˊ":"投頭骰","ㄊㄡˋ":"透","ㄊㄢ":"坍攤灘癱貪","ㄊㄢˇ":"坦毯袒","ㄊㄢˊ":"壇曇檀潭痰罈覃談譚","ㄊㄢˋ":"嘆探歎炭碳","ㄊㄤ":"湯鏜","ㄊㄤˇ":"倘儻帑淌躺","ㄊㄤˊ":"唐堂塘搪棠瑭糖膛螳醣","ㄊㄤˋ":"燙趟","ㄊㄥˊ":"滕疼籐藤謄騰","ㄊㄧ":"剔梯踢","ㄊㄧˇ":"體","ㄊㄧˊ":"啼提緹蹄銻題","ㄊㄧˋ":"剃嚏屜悌惕替涕逖","ㄊㄧㄝ":"帖貼","ㄊㄧㄝˇ":"鐵","ㄊㄧㄝˋ":"餮","ㄊㄧㄠ":"佻挑","ㄊㄧㄠˇ":"窕","ㄊㄧㄠˊ":"條蜩迢鯈","ㄊㄧㄠˋ":"眺覜跳","ㄊㄧㄢ":"天添","ㄊㄧㄢˇ":"忝腆舔靦","ㄊㄧㄢˊ":"填恬甜田畋鈿闐","ㄊㄧㄥ":"听廳汀聽","ㄊㄧㄥˇ":"挺梃艇","ㄊㄧㄥˊ":"亭停婷庭廷蜓霆","ㄊㄨ":"凸禿突","ㄊㄨˇ":"吐土","ㄊㄨˊ":"圖塗屠徒荼菟途酴","ㄊㄨˋ":"兔","ㄊㄨㄛ":"托拖脫託","ㄊㄨㄛˇ":"妥橢","ㄊㄨㄛˊ":"佗沱跎陀馱駝鴕","ㄊㄨㄛˋ":"唾拓柝","ㄊㄨㄟ":"推","ㄊㄨㄟˇ":"腿","ㄊㄨㄟˊ":"頹","ㄊㄨㄟˋ":"蛻褪退","ㄊㄨㄢ":"湍","ㄊㄨㄢˊ":"團糰","ㄊㄨㄣ":"吞","ㄊㄨㄣˊ":"屯臀豚飩","ㄊㄨㄥ":"通","ㄊㄨㄥˇ":"桶筒統","ㄊㄨㄥˊ":"僮同彤桐潼瞳童銅","ㄊㄨㄥˋ":"慟痛","ㄋㄚˇ":"哪","ㄋㄚˊ":"拿","ㄋㄚˋ":"吶娜捺納那鈉","ㄋㄜˋ":"訥","ㄋㄞˇ":"乃奶氖迺","ㄋㄞˋ":"奈耐","ㄋㄟˇ":"餒","ㄋㄟˋ":"內","ㄋㄠˇ":"惱瑙腦","ㄋㄠˊ":"呶撓蟯鐃","ㄋㄠˋ":"鬧","ㄋㄡˋ":"耨","ㄋㄢˇ":"赧","ㄋㄢˊ":"南喃楠男難","ㄋㄣˋ":"嫩","ㄋㄤˇ":"曩","ㄋㄤˊ":"囊","ㄋㄥˊ":"能","ㄋㄧ":"妮","ㄋㄧˇ":"你妳擬旎","ㄋㄧˊ":"倪尼怩泥霓","ㄋㄧˋ":"匿暱溺睨膩逆","ㄋㄧㄝ":"捏","ㄋㄧㄝˋ":"囁孽涅聶臬躡鎳鑷齧","ㄋㄧㄠˇ":"嬝裊鳥","ㄋㄧㄠˋ":"尿","ㄋㄧㄡ":"妞","ㄋㄧㄡˇ":"忸扭紐鈕","ㄋㄧㄡˊ":"牛","ㄋㄧㄢ":"拈","ㄋㄧㄢˇ":"捻撚攆涊碾輦","ㄋㄧㄢˊ":"年黏","ㄋㄧㄢˋ":"唸廿念","ㄋㄧㄣˊ":"您","ㄋㄧㄤˊ":"娘孃","ㄋㄧㄤˋ":"釀","ㄋㄧㄥˊ":"凝嚀寧擰檸獰苧","ㄋㄧㄥˋ":"佞濘","ㄋㄨˇ":"努弩","ㄋㄨˊ":"奴駑","ㄋㄨˋ":"怒","ㄋㄨㄛˊ":"挪","ㄋㄨㄛˋ":"懦糯諾","ㄋㄨㄢˇ":"暖煖","ㄋㄨㄥˊ":"儂噥濃穠膿農","ㄋㄨㄥˋ":"弄","ㄋㄩˇ":"女","ㄋㄩㄝˋ":"瘧虐","ㄌㄚ":"拉邋","ㄌㄚˇ":"喇","ㄌㄚˊ":"剌","ㄌㄚˋ":"臘蠟辣","ㄌㄜ":"肋","ㄌㄜˋ":"叻垃樂","ㄌㄞˊ":"來徠萊","ㄌㄞˋ":"瀨癩睞籟賴","ㄌㄟ":"勒","ㄌㄟˇ":"儡壘磊耒蕾","ㄌㄟˊ":"嫘擂縲羸鐳雷","ㄌㄟˋ":"淚累類","ㄌㄠ":"撈","ㄌㄠˇ":"佬姥潦老","ㄌㄠˊ":"勞嘮牢癆","ㄌㄠˋ":"烙酪","ㄌㄡˇ":"摟簍","ㄌㄡˊ":"嘍婁樓螻髏","ㄌㄡˋ":"漏瘺鏤陋","ㄌㄢˇ":"懶攬欖纜覽","ㄌㄢˊ":"婪嵐攔斕欄瀾籃籣藍蘭襤闌","ㄌㄢˋ":"濫爛","ㄌㄤˇ":"朗","ㄌㄤˊ":"廊榔狼琅瑯螂郎","ㄌㄤˋ":"浪","ㄌㄥˇ":"冷","ㄌㄥˊ":"楞稜","ㄌㄥˋ":"愣","ㄌㄧ":"哩","ㄌㄧˇ":"俚娌李浬澧理禮裡邐醴里鋰鯉","ㄌㄧˊ":"喱梨漓犁狸琍璃籬罹蜊蠡貍釐離驪黎","ㄌㄧˋ":"例俐儷利力勵厲吏唳壢慄戾曆栗欐歷溧瀝痢癘礪礫立笠粒荔莉蒞蠣酈鎘隸靂麗","ㄌㄧㄚˇ":"倆","ㄌㄧㄝˇ":"咧","ㄌㄧㄝˋ":"冽列劣捩洌烈獵裂鬣","ㄌㄧㄠ":"撩","ㄌㄧㄠˇ":"瞭","ㄌㄧㄠˊ":"僚嘹寥寮暸燎療繚聊遼","ㄌㄧㄠˋ":"廖料","ㄌㄧㄡ":"溜","ㄌㄧㄡˇ":"柳","ㄌㄧㄡˊ":"劉榴流瀏琉留瘤硫遛","ㄌㄧㄡˋ":"六霤餾","ㄌㄧㄢˇ":"斂臉","ㄌㄧㄢˊ":"奩帘廉憐漣濂簾聯蓮連鐮鰱","ㄌㄧㄢˋ":"戀楝殮瀲煉練鍊鏈","ㄌㄧㄣ":"拎","ㄌㄧㄣˇ":"凜懍","ㄌㄧㄣˊ":"林淋燐琳璘痳磷臨轔遴鄰霖鱗麟","ㄌㄧㄣˋ":"吝藺賃躪","ㄌㄧㄤˇ":"兩魎","ㄌㄧㄤˊ":"梁樑涼粱糧良","ㄌㄧㄤˋ":"亮晾諒輛量","ㄌㄧㄥˇ":"嶺領","ㄌㄧㄥˊ":"伶凌昤櫺泠玲綾羚翎聆苓菱蔆蛉鈴陵零靈鴒齡","ㄌㄧㄥˋ":"令另","ㄌㄨˇ":"嚕擄櫓滷虜魯鹵","ㄌㄨˊ":"廬瀘爐盧臚蘆鑪顱鱸","ㄌㄨˋ":"僇戮碌祿穋賂路錄陸露鷺鹿麓","ㄌㄨㄛ":"囉","ㄌㄨㄛˇ":"裸","ㄌㄨㄛˊ":"儸玀籮羅蘿螺邏鏍鑼騾","ㄌㄨㄛˋ":"洛漯犖珞絡落雒駱","ㄌㄨㄢˇ":"卵","ㄌㄨㄢˊ":"孿巒攣灤鑾鸞","ㄌㄨㄢˋ":"亂","ㄌㄨㄣ":"掄","ㄌㄨㄣˊ":"侖倫崙淪綸輪","ㄌㄨㄣˋ":"論","ㄌㄨㄥˇ":"壟攏隴","ㄌㄨㄥˊ":"嚨朧瓏矓窿籠聾隆龍","ㄌㄩˇ":"侶呂屢履旅縷膂褸鋁","ㄌㄩˊ":"櫚閭驢","ㄌㄩˋ":"律慮氯濾率綠","ㄌㄩㄝˋ":"掠略","ㄍㄚ":"伽呷嘎","ㄍㄚˊ":"噶","ㄍㄚˋ":"尬","ㄍㄜ":"割咯哥戈擱歌疙胳鴿","ㄍㄜˊ":"格膈葛閣閤隔革骼鬲","ㄍㄜˋ":"個各箇鉻","ㄍㄞ":"垓該賅","ㄍㄞˇ":"改","ㄍㄞˋ":"丐概溉蓋鈣","ㄍㄟˇ":"給","ㄍㄠ":"皋篙糕羔膏高","ㄍㄠˇ":"搞杲槁稿縞","ㄍㄠˋ":"告誥","ㄍㄡ":"佝勾溝鉤","ㄍㄡˇ":"枸狗苟","ㄍㄡˋ":"垢夠媾搆構詬購遘雊","ㄍㄢ":"坩尷杆柑甘疳竿肝","ㄍㄢˇ":"感敢桿橄稈趕","ㄍㄢˋ":"干幹榦淦贛","ㄍㄣ":"根跟","ㄍㄣˇ":"艮","ㄍㄣˋ":"亙","ㄍㄤ":"剛岡杠綱缸肛釭鋼","ㄍㄤˇ":"崗港","ㄍㄤˋ":"槓","ㄍㄥ":"庚羹耕賡","ㄍㄥˇ":"哽埂梗耿","ㄍㄥˋ":"更","ㄍㄨ":"估呱咕姑孤沽菰蛄辜鴣","ㄍㄨˇ":"古牯瞽穀罟股蠱詁谷轂鈷骨鼓","ㄍㄨˋ":"僱固故錮雇顧","ㄍㄨㄚ":"刮瓜聒颳","ㄍㄨㄚˇ":"寡","ㄍㄨㄚˋ":"卦挂掛褂","ㄍㄨㄛ":"堝蟈郭鍋","ㄍㄨㄛˇ":"果槨猓裹","ㄍㄨㄛˊ":"國幗","ㄍㄨㄛˋ":"過","ㄍㄨㄞ":"乖摑","ㄍㄨㄞˇ":"拐枴","ㄍㄨㄞˋ":"怪","ㄍㄨㄟ":"傀圭歸珪瑰皈規閨鮭龜","ㄍㄨㄟˇ":"晷癸詭軌鬼","ㄍㄨㄟˋ":"劊匱桂檜櫃貴跪鱖","ㄍㄨㄢ":"倌冠官棺觀關鰥","ㄍㄨㄢˇ":"琯管莞館","ㄍㄨㄢˋ":"慣灌盥罐貫鸛","ㄍㄨㄣˇ":"滾袞輥鯀","ㄍㄨㄣˋ":"棍","ㄍㄨㄤ":"光洸胱","ㄍㄨㄤˇ":"廣獷","ㄍㄨㄤˋ":"逛","ㄍㄨㄥ":"供公功宮工弓恭攻肱蚣躬龔","ㄍㄨㄥˇ":"廾拱汞鞏","ㄍㄨㄥˋ":"共貢","ㄎㄚ":"咖喀","ㄎㄚˇ":"卡","ㄎㄜ":"嗑柯棵瞌磕科稞窠苛蝌軻顆髁","ㄎㄜˇ":"可坷渴","ㄎㄜˊ":"咳殼","ㄎㄜˋ":"克刻剋客恪溘緙課","ㄎㄞ":"揩開","ㄎㄞˇ":"凱剴愷慨楷","ㄎㄞˋ":"愒愾","ㄎㄠˇ":"拷烤考","ㄎㄠˋ":"犒銬靠","ㄎㄡˇ":"口","ㄎㄡˋ":"叩寇扣釦","ㄎㄢ":"刊勘堪戡","ㄎㄢˇ":"侃坎檻砍","ㄎㄢˋ":"崁看瞰","ㄎㄣˇ":"啃墾懇肯齦","ㄎㄤ":"康慷糠","ㄎㄤˊ":"扛","ㄎㄤˋ":"亢伉抗炕","ㄎㄥ":"吭坑鏗阬","ㄎㄨ":"哭枯窟骷","ㄎㄨˇ":"苦","ㄎㄨˋ":"庫褲酷","ㄎㄨㄚ":"夸誇","ㄎㄨㄚˇ":"垮","ㄎㄨㄚˋ":"胯跨","ㄎㄨㄛˋ":"廓括擴蛞闊","ㄎㄨㄞˋ":"儈塊快筷膾","ㄎㄨㄟ":"盔窺虧","ㄎㄨㄟˊ":"夔奎揆睽葵逵魁","ㄎㄨㄟˋ":"喟愧潰簣餽","ㄎㄨㄢ":"寬髖","ㄎㄨㄢˇ":"款","ㄎㄨㄣ":"坤崑昆焜琨錕髡","ㄎㄨㄣˇ":"捆梱綑","ㄎㄨㄣˋ":"困睏","ㄎㄨㄤ":"劻匡框筐","ㄎㄨㄤˊ":"狂誑","ㄎㄨㄤˋ":"壙曠況眶礦","ㄎㄨㄥ":"倥崆硿空","ㄎㄨㄥˇ":"孔恐","ㄎㄨㄥˋ":"控","ㄏㄚ":"哈","ㄏㄚˊ":"蛤","ㄏㄜ":"呵喝訶","ㄏㄜˊ":"何劾合和曷核河涸盍盒禾紇翮荷蚵郃闔頜","ㄏㄜˋ":"壑褐賀赫鶴","ㄏㄞ":"嗨","ㄏㄞˇ":"海","ㄏㄞˊ":"孩還骸","ㄏㄞˋ":"亥害氦駭","ㄏㄟ":"嘿黑","ㄏㄠ":"蒿","ㄏㄠˇ":"好郝","ㄏㄠˊ":"嗥嚎壕毫濠蠔豪貉","ㄏㄠˋ":"昊浩皓耗號鄗鎬顥","ㄏㄡˇ":"吼","ㄏㄡˊ":"侯喉猴篌","ㄏㄡˋ":"候厚后堠後逅鱟","ㄏㄢ":"蚶酣鼾","ㄏㄢˇ":"喊罕","ㄏㄢˊ":"函含寒涵韓","ㄏㄢˋ":"悍憾捍撼旱汗漢瀚焊翰銲頷","ㄏㄣˇ":"很狠","ㄏㄣˊ":"痕","ㄏㄣˋ":"恨","ㄏㄤˊ":"杭航","ㄏㄤˋ":"沆","ㄏㄥ":"亨哼","ㄏㄥˊ":"恆桁橫衡","ㄏㄨ":"乎呼忽惚","ㄏㄨˇ":"唬琥虎","ㄏㄨˊ":"囫壺弧斛湖狐瑚糊胡葫蝴鬍鵠","ㄏㄨˋ":"互戶扈楛沍滬瓠護","ㄏㄨㄚ":"嘩花","ㄏㄨㄚˊ":"滑猾華譁","ㄏㄨㄚˋ":"划劃化樺畫話","ㄏㄨㄛ":"豁","ㄏㄨㄛˇ":"伙夥火","ㄏㄨㄛˊ":"活","ㄏㄨㄛˋ":"惑或濩獲禍穫貨霍","ㄏㄨㄞˊ":"徊懷槐淮踝","ㄏㄨㄞˋ":"坏壞","ㄏㄨㄟ":"徽恢揮暉灰虺詼輝麾","ㄏㄨㄟˇ":"悔毀燬","ㄏㄨㄟˊ":"回茴蛔迴","ㄏㄨㄟˋ":"匯卉喙彗彙惠慧晦會燴穢繪蕙誨諱賄","ㄏㄨㄢ":"歡","ㄏㄨㄢˇ":"緩","ㄏㄨㄢˊ":"寰桓洹澴環鍰","ㄏㄨㄢˋ":"喚奐宦幻患換渙煥瘓豢","ㄏㄨㄣ":"婚昏葷","ㄏㄨㄣˊ":"梡渾琿餛魂","ㄏㄨㄣˋ":"混","ㄏㄨㄤ":"慌肓荒","ㄏㄨㄤˇ":"幌恍晃謊","ㄏㄨㄤˊ":"凰徨惶湟煌璜皇磺篁簧蝗遑隍韹黃","ㄏㄨㄥ":"烘薨轟","ㄏㄨㄥˇ":"哄","ㄏㄨㄥˊ":"宏弘泓洪紅虹閎鴻黌","ㄏㄨㄥˋ":"訌鬨","ㄐㄧ":"乩勣唧嘰基姬屐嵇機激犄璣畸畿磯稽積箕緝績羈肌譏跡蹟躋雞飢饑","ㄐㄧˇ":"几己幾戟擠麂","ㄐㄧˊ":"亟伋即及吉嫉岌急戢擊棘楫極汲疾瘠籍級脊藉輯集","ㄐㄧˋ":"冀劑妓季寂寄忌悸技既暨洎濟祭稷紀繼芰薊薺覬計記際霽驥髻","ㄐㄧㄚ":"佳傢加嘉夾家浹痂茄葭袈豭迦","ㄐㄧㄚˇ":"假甲胛賈鉀","ㄐㄧㄚˊ":"戛莢頰","ㄐㄧㄚˋ":"價嫁架稼駕","ㄐㄧㄝ":"嗟接揭皆街階","ㄐㄧㄝˇ":"姐解","ㄐㄧㄝˊ":"傑劫孑截拮捷杰桀潔睫碣竭節結羯訐詰","ㄐㄧㄝˋ":"介借屆戒界疥芥誡","ㄐㄧㄠ":"交姣嬌椒澆焦礁膠蕉蛟跤郊驕鮫","ㄐㄧㄠˇ":"僥剿攪狡皎矯絞繳腳角鉸餃","ㄐㄧㄠˋ":"叫教窖較轎酵醮","ㄐㄧㄡ":"啾揪糾赳鳩","ㄐㄧㄡˇ":"久九灸玖酒韭","ㄐㄧㄡˋ":"咎就廄救柩疚究臼舅舊","ㄐㄧㄢ":"兼堅奸姦尖殲湔煎監箋緘縑肩艱菅間韉","ㄐㄧㄢˇ":"儉剪囝揀撿柬檢減瞼筧簡繭鹼","ㄐㄧㄢˋ":"件健僭劍建毽漸澗濺箭腱艦荐薦見諫賤踐鍵鑑鑒餞","ㄐㄧㄣ":"今巾斤津矜筋襟觔金","ㄐㄧㄣˇ":"僅儘瑾盡緊謹錦饉","ㄐㄧㄣˋ":"勁噤晉浸燼禁縉覲近進","ㄐㄧㄤ":"僵姜將江漿疆薑韁","ㄐㄧㄤˇ":"槳獎蔣講","ㄐㄧㄤˋ":"匠彊絳醬降","ㄐㄧㄥ":"京兢旌晶涇睛粳精經荊莖菁驚鯨","ㄐㄧㄥˇ":"井憬景璟警阱頸","ㄐㄧㄥˋ":"境徑敬淨痙竟競逕鏡靖靜","ㄐㄩ":"居拘掬狙疽砠鞠駒","ㄐㄩˇ":"咀沮矩舉莒齟","ㄐㄩˊ":"侷局桔橘菊跼","ㄐㄩˋ":"俱倨具劇句屨巨懼拒據炬聚苣距踞遽鉅鋸颶","ㄐㄩㄝˊ":"倔劂厥噱嚼孓崛抉掘攫決爵獗玨絕蕨覺觼訣譎蹶鴃","ㄐㄩㄢ":"娟捐涓鐫鵑","ㄐㄩㄢˇ":"卷捲","ㄐㄩㄢˋ":"倦狷眷絹雋","ㄐㄩㄣ":"君均菌軍鈞","ㄐㄩㄣˋ":"俊峻浚濬竣郡駿","ㄐㄩㄥˇ":"炯窘迥","ㄑㄧ":"七妻悽慼戚柒棲槭欺淒漆萋蹊","ㄑㄧˇ":"乞啟杞綺豈起","ㄑㄧˊ":"俟其圻奇岐崎旗期棋歧淇琦琪畦祁祇祈祺耆臍錡騎鰭麒齊","ㄑㄧˋ":"企器契憩棄氣汽泣砌磧訖迄","ㄑㄧㄚˋ":"恰洽","ㄑㄧㄝˇ":"且","ㄑㄧㄝˋ":"切妾怯愜挈竊鍥","ㄑㄧㄠ":"悄敲橇蹺鍬","ㄑㄧㄠˇ":"巧愀","ㄑㄧㄠˊ":"僑喬憔樵橋瞧","ㄑㄧㄠˋ":"俏峭撬竅翹誚譙鞘","ㄑㄧㄡ":"丘秋蚯邱鞦鰍","ㄑㄧㄡˊ":"囚梂毬求泅球裘酋","ㄑㄧㄢ":"仟千愆搴牽簽籤謙遷鉛阡韆騫","ㄑㄧㄢˇ":"淺譴遣","ㄑㄧㄢˊ":"乾前潛箝虔鈐鉗錢黔","ㄑㄧㄢˋ":"倩塹嵌欠歉縴","ㄑㄧㄣ":"侵嶔欽親","ㄑㄧㄣˇ":"寢","ㄑㄧㄣˊ":"勤噙擒琴禽秦芹","ㄑㄧㄣˋ":"撳沁","ㄑㄧㄤ":"嗆戕槍羌腔鎗鏘","ㄑㄧㄤˇ":"搶繈","ㄑㄧㄤˊ":"強檣牆薔","ㄑㄧㄥ":"傾卿氫清蜻輕青","ㄑㄧㄥˇ":"請頃","ㄑㄧㄥˊ":"情擎晴檠","ㄑㄧㄥˋ":"慶磬罄","ㄑㄩ":"區屈嶇曲蛆蛐趨軀驅麴","ㄑㄩˇ":"取娶齲","ㄑㄩˊ":"劬渠璩瞿衢","ㄑㄩˋ":"去趣","ㄑㄩㄝ":"缺","ㄑㄩㄝˊ":"瘸","ㄑㄩㄝˋ":"卻榷確闋闕雀鵲","ㄑㄩㄢ":"圈","ㄑㄩㄢˇ":"犬畎","ㄑㄩㄢˊ":"佺全拳權泉痊荃蜷詮踡銓","ㄑㄩㄢˋ":"券勸","ㄑㄩㄣˊ":"群裙","ㄑㄩㄥˊ":"瓊穹窮","ㄒㄧ":"僖兮吸唏嘻奚嬉希悉晞晰曦析汐淅溪烯熄熙熹犀犧稀羲翕膝蜥蟋西譆谿錫","ㄒㄧˇ":"喜徙洗璽禧","ㄒㄧˊ":"媳席息惜昔檄習蓆襲","ㄒㄧˋ":"係夕戲潟矽系細繫隙","ㄒㄧㄚ":"煆瞎蝦","ㄒㄧㄚˊ":"俠匣峽暇柙狎狹瑕轄遐霞黠","ㄒㄧㄚˋ":"下嚇夏","ㄒㄧㄝ":"些楔歇蠍","ㄒㄧㄝˇ":"寫","ㄒㄧㄝˊ":"偕勰協挾擷攜斜脅諧邪鞋頡","ㄒㄧㄝˋ":"卸屑懈械榭泄洩瀉燮紲蟹褻謝邂","ㄒㄧㄠ":"哮嘐囂宵梟消瀟硝簫蕭逍銷霄驍","ㄒㄧㄠˇ":"小曉篠","ㄒㄧㄠˊ":"崤淆","ㄒㄧㄠˋ":"傚嘯孝效校笑肖詨","ㄒㄧㄡ":"休修咻羞脩","ㄒㄧㄡˇ":"朽","ㄒㄧㄡˋ":"嗅岫溴秀繡袖鏽","ㄒㄧㄢ":"仙先掀暹祆秈纖鮮","ㄒㄧㄢˇ":"蘚銑險顯","ㄒㄧㄢˊ":"咸啣嫌嫻弦涎絃舷賢銜閑閒鹹","ㄒㄧㄢˋ":"僩峴憲獻現線縣羨腺莧蜆限陷霰餡","ㄒㄧㄣ":"心新昕欣芯薪訢辛鋅馨","ㄒㄧㄣˋ":"信釁","ㄒㄧㄤ":"廂湘瓖相箱襄鄉鑲香","ㄒㄧㄤˇ":"享想響餉饗","ㄒㄧㄤˊ":"庠祥翔詳","ㄒㄧㄤˋ":"像向嚮巷橡象項","ㄒㄧㄥ":"惺星猩腥","ㄒㄧㄥˇ":"醒","ㄒㄧㄥˊ":"刑型形硎行邢陘","ㄒㄧㄥˋ":"倖姓幸性悻杏興","ㄒㄩ":"吁噓墟戌胥虛訏需須頊鬚","ㄒㄩˇ":"栩許","ㄒㄩˊ":"徐","ㄒㄩˋ":"勗卹婿序恤敘旭洫煦絮緒續蓄酗","ㄒㄩㄝ":"削薛靴","ㄒㄩㄝˇ":"雪","ㄒㄩㄝˊ":"學","ㄒㄩㄝˋ":"穴血","ㄒㄩㄢ":"喧宣暄萱諼軒","ㄒㄩㄢˇ":"晅癬選","ㄒㄩㄢˊ":"懸旋漩玄璿","ㄒㄩㄢˋ":"渲炫眩絢鉉","ㄒㄩㄣ":"勛勳壎燻薰醺","ㄒㄩㄣˊ":"尋巡循旬洵潯荀詢馴","ㄒㄩㄣˋ":"巽徇殉汛潠蕈訊訓迅遜","ㄒㄩㄥ":"兄兇凶匈洶胸","ㄒㄩㄥˊ":"熊雄","ㄓ":"之卮吱支枝梔汁泜知祗織肢胝脂芝蜘隻","ㄓˇ":"只咫址指旨止祉紙芷衹趾","ㄓˊ":"值執姪摭植殖直職躑","ㄓˋ":"制峙幟志摯擲智櫛治滯炙痔痣秩稚窒緻置至致蛭製誌質躓輊雉","ㄓㄚ":"吒喳扎渣","ㄓㄚˇ":"眨砟","ㄓㄚˊ":"札閘","ㄓㄚˋ":"乍搾柞榨炸蚱詐","ㄓㄜ":"蜇遮","ㄓㄜˇ":"者褶赭","ㄓㄜˊ":"哲折摺謫輒轍","ㄓㄜˋ":"浙蔗這鷓","ㄓㄞ":"摘齋","ㄓㄞˇ":"窄","ㄓㄞˊ":"宅","ㄓㄞˋ":"債寨","ㄓㄠ":"啁招昭釗","ㄓㄠˇ":"找沼爪","ㄓㄠˋ":"兆召棹櫂炤照罩肇詔趙","ㄓㄡ":"周州洲粥舟週","ㄓㄡˇ":"帚肘","ㄓㄡˊ":"妯軸","ㄓㄡˋ":"冑咒宙晝皺籀紂縐胄驟","ㄓㄢ":"氈沾瞻詹譫霑","ㄓㄢˇ":"展嶄斬盞輾","ㄓㄢˋ":"佔占戰暫棧湛站綻蘸","ㄓㄣ":"偵斟楨榛珍甄真砧禎箴臻貞針","ㄓㄣˇ":"枕疹診","ㄓㄣˋ":"圳振朕甽賑鎮陣震鴆","ㄓㄤ":"張彰樟漳獐璋章蟑","ㄓㄤˇ":"掌漲","ㄓㄤˋ":"丈仗帳幛杖瘴脹賬障","ㄓㄥ":"崢征徵怔掙爭猙癥睜箏蒸錚鯖","ㄓㄥˇ":"拯整","ㄓㄥˋ":"幀政正症証諍證鄭","ㄓㄨ":"侏朱株珠硃茱蛛誅諸豬跦銖","ㄓㄨˇ":"主囑拄渚煮矚","ㄓㄨˊ":"燭竹竺躅逐","ㄓㄨˋ":"佇住助杼柱注祝筑箸築蛀註貯鑄駐","ㄓㄨㄚ":"抓","ㄓㄨㄛ":"拙捉桌涿","ㄓㄨㄛˊ":"卓啄擢斫濁濯灼茁酌鐲","ㄓㄨㄞ":"拽","ㄓㄨㄟ":"追錐隹","ㄓㄨㄟˋ":"墜惴綴贅","ㄓㄨㄢ":"專磚顓","ㄓㄨㄢˇ":"轉","ㄓㄨㄢˋ":"僎囀撰篆賺","ㄓㄨㄣ":"肫諄","ㄓㄨㄣˇ":"准準","ㄓㄨㄤ":"妝樁莊裝","ㄓㄨㄤˋ":"壯撞狀","ㄓㄨㄥ":"中忠盅終衷鍾鐘","ㄓㄨㄥˇ":"冢塚種腫踵","ㄓㄨㄥˋ":"仲眾重","ㄔ":"吃喫嗤痴癡笞蚩魑","ㄔˇ":"侈呎尺恥褫齒","ㄔˊ":"墀弛持池踟遲馳","ㄔˋ":"叱啻敕斥熾翅赤飭","ㄔㄚ":"叉插","ㄔㄚˊ":"察搽查茶","ㄔㄚˋ":"岔差詫","ㄔㄜ":"車","ㄔㄜˇ":"扯","ㄔㄜˋ":"坼徹掣撤澈","ㄔㄞ":"拆釵","ㄔㄞˊ":"儕柴豺齜","ㄔㄠ":"勦抄超鈔","ㄔㄠˇ":"吵炒","ㄔㄠˊ":"嘲巢晁朝潮","ㄔㄡ":"抽","ㄔㄡˇ":"丑醜","ㄔㄡˊ":"仇儔惆愁疇稠籌綢裯躊酬","ㄔㄡˋ":"臭","ㄔㄢ":"攙","ㄔㄢˇ":"剷產諂鏟闡","ㄔㄢˊ":"儳嬋巉毚潺澶禪纏蟬蟾讒饞","ㄔㄢˋ":"懺羼顫","ㄔㄣ":"琛瞋縝","ㄔㄣˊ":"塵宸忱晨沉臣諶辰陳","ㄔㄣˋ":"櫬疢襯讖趁","ㄔㄤ":"倀娼昌猖鯧","ㄔㄤˇ":"場廠敞氅","ㄔㄤˊ":"償嘗嚐嫦常徜腸萇長","ㄔㄤˋ":"倡唱悵暢","ㄔㄥ":"撐瞠稱","ㄔㄥˇ":"逞騁","ㄔㄥˊ":"丞乘呈城懲成承橙澄程誠","ㄔㄥˋ":"秤","ㄔㄨ":"出初齣","ㄔㄨˇ":"儲杵楚楮礎褚","ㄔㄨˊ":"廚櫥芻躇鋤除雛","ㄔㄨˋ":"怵歜畜矗絀處觸黜","ㄔㄨㄛ":"戳","ㄔㄨㄛˋ":"綽輟齪","ㄔㄨㄞ":"揣","ㄔㄨㄞˋ":"啜踹","ㄔㄨㄟ":"吹炊","ㄔㄨㄟˊ":"垂捶椎槌箠錘鎚陲","ㄔㄨㄢ":"川穿","ㄔㄨㄢˇ":"喘舛","ㄔㄨㄢˊ":"傳船","ㄔㄨㄢˋ":"串釧","ㄔㄨㄣ":"春","ㄔㄨㄣˇ":"蠢","ㄔㄨㄣˊ":"唇淳純脣醇鶉","ㄔㄨㄤ":"瘡窗","ㄔㄨㄤˇ":"闖","ㄔㄨㄤˊ":"幢床","ㄔㄨㄤˋ":"創愴","ㄔㄨㄥ":"充憧沖舂衝","ㄔㄨㄥˇ":"寵","ㄔㄨㄥˊ":"崇虫蟲","ㄕ":"失尸屍師施溼濕獅虱蝨詩","ㄕˇ":"使史始屎矢豕駛","ㄕˊ":"十塒實拾時石蝕食","ㄕˋ":"世事仕似侍勢嗜噬士奭室市式弒恃拭是柿氏示筮舐螫視試誓識豉軾逝適釋飾","ㄕㄚ":"剎殺沙煞砂紗莎裟鯊","ㄕㄚˇ":"傻","ㄕㄚˋ":"廈霎","ㄕㄜ":"奢賒","ㄕㄜˇ":"捨舍","ㄕㄜˊ":"舌蛇","ㄕㄜˋ":"射懾攝歙涉社設赦麝","ㄕㄞ":"篩","ㄕㄞˋ":"晒曬","ㄕㄠ":"捎梢燒稍","ㄕㄠˇ":"少","ㄕㄠˊ":"勺芍韶","ㄕㄠˋ":"哨紹邵","ㄕㄡ":"收","ㄕㄡˇ":"守手首","ㄕㄡˋ":"受售壽授狩獸瘦綬","ㄕㄢ":"刪姍山搧杉柵潸煽珊縿羶舢芟衫跚","ㄕㄢˇ":"閃陝","ㄕㄢˋ":"善扇擅汕疝繕膳訕贍鱔","ㄕㄣ":"伸呻娠深申砷紳莘身","ㄕㄣˇ":"哂嬸審沈瀋","ㄕㄣˊ":"什神","ㄕㄣˋ":"慎滲甚脤腎蜃","ㄕㄤ":"傷商殤觴","ㄕㄤˇ":"晌賞","ㄕㄤˋ":"上尚","ㄕㄥ":"升昇牲生甥笙聲陞","ㄕㄥˇ":"省","ㄕㄥˊ":"繩","ㄕㄥˋ":"剩勝盛聖賸","ㄕㄨ":"倏叔抒書梳樞橾殊淑疏舒菽蔬輸","ㄕㄨˇ":"屬暑曙署薯藷蜀黍鼠","ㄕㄨˊ":"塾孰熟贖","ㄕㄨˋ":"墅庶恕戍數朮束樹漱術豎述","ㄕㄨㄚ":"刷","ㄕㄨㄚˇ":"耍","ㄕㄨㄛ":"說","ㄕㄨㄛˋ":"妁朔爍碩鑠","ㄕㄨㄞ":"摔衰","ㄕㄨㄞˇ":"甩","ㄕㄨㄞˋ":"帥蟀","ㄕㄨㄟˇ":"水","ㄕㄨㄟˊ":"誰","ㄕㄨㄟˋ":"睡稅","ㄕㄨㄢ":"拴栓閂","ㄕㄨㄢˋ":"涮","ㄕㄨㄣˇ":"吮","ㄕㄨㄣˋ":"瞬舜順","ㄕㄨㄤ":"孀雙霜","ㄕㄨㄤˇ":"塽爽","ㄖˋ":"日","ㄖㄜˇ":"惹","ㄖㄜˋ":"熱","ㄖㄠˇ":"擾","ㄖㄠˊ":"嬈橈饒","ㄖㄠˋ":"繞","ㄖㄡˊ":"揉柔蹂鞣","ㄖㄡˋ":"肉","ㄖㄢˇ":"冉染苒","ㄖㄢˊ":"然燃髯","ㄖㄣˇ":"忍稔荏","ㄖㄣˊ":"人仁壬","ㄖㄣˋ":"仞任刃妊紉衽認軔韌飪","ㄖㄤˇ":"嚷壤攘","ㄖㄤˊ":"瓤禳","ㄖㄤˋ":"讓","ㄖㄥ":"扔","ㄖㄥˊ":"仍","ㄖㄨˇ":"乳汝辱","ㄖㄨˊ":"儒嚅如孺濡燸茹蠕","ㄖㄨˋ":"入褥","ㄖㄨㄛˋ":"偌弱篛若鶸","ㄖㄨㄟˇ":"蕊","ㄖㄨㄟˋ":"瑞睿銳","ㄖㄨㄢˇ":"軟阮","ㄖㄨㄣˋ":"潤閏","ㄖㄨㄥ":"茸","ㄖㄨㄥˇ":"冗","ㄖㄨㄥˊ":"容嶸戎榕榮溶熔絨蓉融鎔","ㄗ":"咨姿孜孳淄滋玆緇茲訾諮貲資輜錙髭","ㄗˇ":"姊梓滓籽紫","ㄗˋ":"字恣漬自","ㄗㄚ":"匝紮臢","ㄗㄚˇ":"咋","ㄗㄚˊ":"偺砸雜","ㄗㄜˊ":"則嘖擇澤笮責","ㄗㄜˋ":"仄","ㄗㄞ":"哉栽災","ㄗㄞˇ":"仔宰","ㄗㄞˋ":"再在載","ㄗㄟˊ":"賊鯽","ㄗㄠ":"糟遭","ㄗㄠˇ":"早棗澡藻蚤","ㄗㄠˊ":"鑿","ㄗㄠˋ":"噪灶燥皂譟躁造","ㄗㄡ":"鄒鄹陬","ㄗㄡˇ":"走","ㄗㄡˋ":"奏揍","ㄗㄢ":"簪","ㄗㄢˊ":"咱","ㄗㄢˋ":"瓚讚贊鏨","ㄗㄣˇ":"怎","ㄗㄤ":"臧贓髒","ㄗㄤˋ":"奘臟葬","ㄗㄥ":"增憎繒","ㄗㄥˋ":"贈","ㄗㄨ":"租","ㄗㄨˇ":"俎祖組詛阻","ㄗㄨˊ":"卒族足鏃","ㄗㄨㄛˇ":"佐左","ㄗㄨㄛˊ":"昨琢","ㄗㄨㄛˋ":"作做坐座祚","ㄗㄨㄟˇ":"嘴","ㄗㄨㄟˋ":"最罪蕞醉","ㄗㄨㄢ":"鑽","ㄗㄨㄢˇ":"纂","ㄗㄨㄣ":"尊樽遵","ㄗㄨㄣˇ":"撙","ㄗㄨㄥ":"宗棕蹤鬃","ㄗㄨㄥˇ":"傯總","ㄗㄨㄥˋ":"粽綜縱","ㄘ":"疵","ㄘˇ":"此","ㄘˊ":"慈瓷磁祠茨詞辭雌","ㄘˋ":"伺刺次賜","ㄘㄚ":"擦","ㄘㄜˋ":"側冊廁惻測策","ㄘㄞ":"猜","ㄘㄞˇ":"彩採睬綵踩采","ㄘㄞˊ":"才材纔裁財","ㄘㄞˋ":"菜蔡","ㄘㄠ":"操糙","ㄘㄠˇ":"草","ㄘㄠˊ":"嘈曹槽漕","ㄘㄡˋ":"湊輳","ㄘㄢ":"參餐","ㄘㄢˇ":"慘","ㄘㄢˊ":"慚殘蠶","ㄘㄢˋ":"孱摻燦璨","ㄘㄣˊ":"岑涔","ㄘㄤ":"倉傖滄艙蒼","ㄘㄤˊ":"藏","ㄘㄥˊ":"層曾","ㄘㄨ":"粗","ㄘㄨˋ":"促簇蹙蹴醋","ㄘㄨㄛ":"搓撮磋蹉","ㄘㄨㄛˊ":"嵯","ㄘㄨㄛˋ":"厝挫措銼錯","ㄘㄨㄟ":"催崔摧","ㄘㄨㄟˇ":"璀","ㄘㄨㄟˋ":"悴淬瘁粹翠脆萃","ㄘㄨㄢˋ":"爨竄篡","ㄘㄨㄣ":"村皴","ㄘㄨㄣˇ":"忖","ㄘㄨㄣˊ":"存","ㄘㄨㄣˋ":"吋寸","ㄘㄨㄥ":"匆囪樅聰蔥","ㄘㄨㄥˊ":"叢從淙","ㄙ":"司嘶廝思撕斯私絲鷥","ㄙˇ":"死","ㄙˋ":"兕嗣四姒寺巳泗祀耜肆飼駟","ㄙㄚ":"撒","ㄙㄚˇ":"灑","ㄙㄚˋ":"卅薩颯","ㄙㄜˋ":"嗇圾澀瑟穡色","ㄙㄞ":"塞腮鰓","ㄙㄞˋ":"賽","ㄙㄠ":"搔繅騷","ㄙㄠˇ":"嫂掃","ㄙㄡ":"搜艘蒐颼餿","ㄙㄡˇ":"叟嗾擻藪","ㄙㄡˋ":"嗽","ㄙㄢ":"三","ㄙㄢˇ":"傘糝","ㄙㄢˋ":"散","ㄙㄣ":"森","ㄙㄤ":"桑","ㄙㄤˇ":"嗓","ㄙㄤˋ":"喪","ㄙㄥ":"僧","ㄙㄨ":"囌甦穌蘇酥","ㄙㄨˊ":"俗","ㄙㄨˋ":"嗉塑夙宿溯簌粟素肅訴速","ㄙㄨㄛ":"唆娑梭簑縮蓑","ㄙㄨㄛˇ":"所瑣索鎖","ㄙㄨㄟ":"睢綏雖","ㄙㄨㄟˇ":"髓","ㄙㄨㄟˊ":"隋隨","ㄙㄨㄟˋ":"歲燧碎祟穗誶遂邃隧","ㄙㄨㄢ":"痠酸","ㄙㄨㄢˋ":"算蒜","ㄙㄨㄣ":"孫蓀飧","ㄙㄨㄣˇ":"損榫筍","ㄙㄨㄥ":"崧嵩忪松淞鬆","ㄙㄨㄥˇ":"悚慫聳","ㄙㄨㄥˋ":"宋訟誦送頌","ㄚ":"阿","ㄛ":"喔噢","ㄛˊ":"哦","ㄜ":"婀","ㄜˊ":"俄娥峨蛾訛額鵝","ㄜˋ":"厄呃噩堊惡愕扼萼詻軛遏鄂鍔顎餓鱷","ㄞ":"哀哎唉噯埃挨","ㄞˇ":"矮藹靄","ㄞˊ":"捱皚","ㄞˋ":"愛曖璦礙艾閡隘","ㄠ":"凹","ㄠˇ":"媼拗襖","ㄠˊ":"嗷敖熬翱聱遨鏖鼇","ㄠˋ":"傲奧懊澳","ㄡ":"歐毆甌鷗","ㄡˇ":"偶嘔耦藕","ㄢ":"安庵氨菴諳鞍鵪","ㄢˇ":"俺銨","ㄢˋ":"岸按暗案黯","ㄣ":"恩","ㄣˊ":"嗯","ㄤ":"骯","ㄤˊ":"昂","ㄤˋ":"盎","ㄦˇ":"洱爾耳邇餌","ㄦˊ":"儿兒而","ㄦˋ":"二貳","ㄧ":"一伊依咿噫壹揖漪衣醫","ㄧˇ":"乙以倚偯已旖椅矣蟻","ㄧˊ":"儀咦圯夷姨宜彝怡栘沂疑痍移胰訑貽迆迤遺頤飴","ㄧˋ":"亦佚佾億刈劓囈奕屹帟弈弋役意憶懿抑易毅浥液溢異疫益睪縊繹義羿翌翳翼肄臆藝蜴裔詣誼譯議軼逸邑鎰驛","ㄧㄚ":"丫壓押鴉鴨","ㄧㄚˇ":"啞雅","ㄧㄚˊ":"崖涯牙琊芽蚜衙","ㄧㄚˋ":"亞氬訝軋","ㄧㄛ":"唷喲","ㄧㄝ":"噎掖暍椰","ㄧㄝˇ":"也冶野","ㄧㄝˊ":"爺耶","ㄧㄝˋ":"夜曄曳業腋葉謁鄴靨頁","ㄧㄠ":"吆夭妖腰邀","ㄧㄠˇ":"咬杳窈舀","ㄧㄠˊ":"堯姚搖榣爻瑤窯肴謠遙餚","ㄧㄠˋ":"曜耀藥要鑰鷂","ㄧㄡ":"優幽悠憂攸","ㄧㄡˇ":"友有牖莠酉黝","ㄧㄡˊ":"尢尤油游猶猷由疣遊郵鈾魷","ㄧㄡˋ":"佑侑又右囿宥幼柚祐誘釉鼬","ㄧㄢ":"嫣淹湮焉煙胭腌菸醃","ㄧㄢˇ":"偃儼兗奄掩演眼縯衍郾魘鼴","ㄧㄢˊ":"嚴妍岩巖延檐沿炎癌研筵簷言閻顏鹽","ㄧㄢˋ":"厭咽唁嚥堰宴彥晏焰燄燕硯艷諺豔贗釅雁饜驗","ㄧㄣ":"因姻慇殷氤茵蔭陰音","ㄧㄣˇ":"尹引癮蚓隱飲","ㄧㄣˊ":"吟垠夤寅淫鄞銀霪","ㄧㄣˋ":"印胤","ㄧㄤ":"央殃泱秧鞅鴦","ㄧㄤˇ":"仰氧癢養","ㄧㄤˊ":"佯徉揚暘楊洋烊煬瘍羊鍚陽颺","ㄧㄤˋ":"怏恙樣漾","ㄧㄥ":"嚶嬰應櫻瑛瓔纓罌膺英鶯鷹鸚","ㄧㄥˇ":"影穎郢","ㄧㄥˊ":"塋嬴楹瀛熒營瑩盈縈螢蠅贏迎","ㄧㄥˋ":"映硬","ㄨ":"嗚圬屋巫汙污烏誣鎢","ㄨˇ":"五伍侮午嫵憮捂武舞鵡","ㄨˊ":"吳吾唔梧毋無蕪蜈鼯","ㄨˋ":"兀務勿塢寤悟戊晤物誤霧騖","ㄨㄚ":"媧挖窪蛙","ㄨㄚˇ":"瓦","ㄨㄚˊ":"娃","ㄨㄚˋ":"襪","ㄨㄛ":"倭撾渦窩萵蝸","ㄨㄛˇ":"我","ㄨㄛˋ":"握擭斡沃渥臥齷","ㄨㄞ":"歪","ㄨㄞˇ":"崴","ㄨㄞˋ":"外","ㄨㄟ":"偎威巍煨萎薇逶","ㄨㄟˇ":"偉偽委娓尾洧猥痿緯葦諉鮪","ㄨㄟˊ":"危唯圍圩帷幃微惟桅濰維違闈韋","ㄨㄟˋ":"位味喂尉慰未渭為畏胃蔚衛褽謂餵魏","ㄨㄢ":"剜彎灣蜿豌","ㄨㄢˇ":"婉宛惋挽晚皖碗綰輓","ㄨㄢˊ":"丸完汍玩頑","ㄨㄢˋ":"腕萬","ㄨㄣ":"塭溫瘟","ㄨㄣˇ":"刎吻抆穩紊","ㄨㄣˊ":"文玟紋聞蚊雯","ㄨㄣˋ":"問汶","ㄨㄤ":"汪","ㄨㄤˇ":"往惘枉網罔輞魍","ㄨㄤˊ":"亡王","ㄨㄤˋ":"妄忘旺望","ㄨㄥ":"嗡翁","ㄨㄥˇ":"蓊","ㄨㄥˋ":"甕","ㄩ":"淤瘀紆迂","ㄩˇ":"予圄圉宇嶼庾敔禹羽與語雨齬","ㄩˊ":"于余俞妤娛愉愚於榆歟渝漁瑜盂禺竽腴臾萸虞蝓褕覦諛輿逾隅雩餘魚","ㄩˋ":"喻域堉嫗寓峪御愈慾昱欲毓浴澦煜燠獄玉瘉癒禦籲聿育芋裕諭譽豫遇郁預馭鬱","ㄩㄝ":"曰約","ㄩㄝˋ":"刖岳嶽悅月玥籥粵越躍軏閱","ㄩㄢ":"冤淵鳶鴛","ㄩㄢˇ":"遠","ㄩㄢˊ":"元原員園圓垣援沅湲源爰猿緣袁轅騵","ㄩㄢˋ":"媛怨愿苑院願","ㄩㄣ":"暈氳","ㄩㄣˇ":"允隕","ㄩㄣˊ":"云勻昀筠紜耘芸雲","ㄩㄣˋ":"孕慍熨蘊運醞韻","ㄩㄥ":"佣傭壅庸慵擁臃邕鄘雍","ㄩㄥˇ":"俑勇恿永泳涌湧甬蛹詠踴","ㄩㄥˋ":"用"};
-const ZY_PH={"一數":"ㄧ ㄕㄨˇ","一隻":"ㄧ ㄓ","一點":"ㄧ ㄉㄧㄢˇ","么麼":"ㄧㄠ ㄇㄛˊ","乩勣":"ㄐㄧ ㄐㄧˋ","了解":"ㄌㄧㄠˇ ㄐㄧㄝˇ","便宜":"ㄆㄧㄢˊ ˙ㄧ","值得":"ㄓˊ ˙ㄉㄜ","假日":"ㄐㄧㄚˋ ㄖˋ","僕匍":"ㄆㄨ ㄆㄨˊ","划劃":"ㄏㄨㄚˊ ㄏㄨㄚˊ","劊匱":"ㄍㄨㄟˋ ㄎㄨㄟˋ","匝紮":"ㄗㄚ ㄓㄚ","卷捲":"ㄐㄩㄢˋ ㄐㄩㄢˋ","取得":"ㄑㄩˇ ㄉㄜˊ","吒喳":"ㄓㄚˋ ㄓㄚ","呵喝":"ㄏㄜ ㄏㄜˋ","嗜好":"ㄕˋ ㄏㄠˋ","嚕擄":"ㄌㄨ ㄌㄨˇ","好奇":"ㄏㄠˋ ㄑㄧˊ","家長":"ㄐㄧㄚ ㄓㄤˇ","對應":"ㄉㄨㄟˋ ㄧㄥˋ","幀政":"ㄓㄣ ㄓㄥˋ","幾格":"ㄐㄧˇ ㄍㄜˊ","弟弟":"ㄉㄧˋ ˙ㄉㄧ","得到":"ㄉㄜˊ ㄉㄠˋ","意思":"ㄧˋ ˙ㄙ","應用":"ㄧㄥˋ ㄩㄥˋ","成績":"ㄔㄥˊ ㄐㄧˋ","成長":"ㄔㄥˊ ㄓㄤˇ","挑戰":"ㄊㄧㄠˇ ㄓㄢˋ","捱皚":"ㄞ ㄞˊ","敢桿":"ㄍㄢˇ ㄍㄢ","數一":"ㄕㄨˇ ㄧ","數數":"ㄕㄨˇ ㄕㄨˇ","星期":"ㄒㄧㄥ ㄑㄧˊ","更新":"ㄍㄥ ㄒㄧㄣ","杉柵":"ㄕㄢ ㄓㄚˋ","杏興":"ㄒㄧㄥˋ ㄒㄧㄥ","村長":"ㄘㄨㄣ ㄓㄤˇ","枕頭":"ㄓㄣˇ ˙ㄊㄡ","校長":"ㄒㄧㄠˋ ㄓㄤˇ","格長":"ㄍㄜˊ ㄔㄤˊ","歉縴":"ㄑㄧㄢˋ ㄒㄧㄢ","歸還":"ㄍㄨㄟ ㄏㄨㄢˊ","比長":"ㄅㄧˇ ㄔㄤˊ","渾琿":"ㄏㄨㄣˊ ㄏㄨㄟ","湯匙":"ㄊㄤ ㄔˊ","漂亮":"ㄆㄧㄠˋ ㄌㄧㄤˋ","潑頗":"ㄆㄛ ㄆㄛˇ","為主":"ㄨㄟˊ ㄓㄨˇ","照片":"ㄓㄠˋ ㄆㄧㄢ","猙癥":"ㄓㄥ ㄓㄥˋ","獰苧":"ㄋㄧㄥˊ ㄓㄨˋ","獲得":"ㄏㄨㄛˋ ㄉㄜˊ","王子":"ㄨㄤˊ ㄗˇ","生長":"ㄕㄥ ㄓㄤˇ","畋鈿":"ㄊㄧㄢˊ ㄉㄧㄢˋ","番茄":"ㄈㄢ ㄑㄧㄝˊ","當天":"ㄉㄤˋ ㄊㄧㄢ","發醱":"ㄈㄚ ㄆㄛˋ","的當":"ㄉㄧˊ ㄉㄤˋ","盞輾":"ㄓㄢˇ ㄋㄧㄢˇ","相機":"ㄒㄧㄤˋ ㄐㄧ","睡著":"ㄕㄨㄟˋ ㄓㄠˊ","睡覺":"ㄕㄨㄟˋ ㄐㄧㄠˋ","睢綏":"ㄙㄨㄟ ㄙㄨㄟˊ","瞋縝":"ㄔㄣ ㄓㄣˇ","瞟縹":"ㄆㄧㄠˇ ㄆㄧㄠ","石頭":"ㄕˊ ˙ㄊㄡ","禦籲":"ㄩˋ ㄒㄩ","禾紇":"ㄏㄜˊ ㄍㄜ","空格":"ㄎㄨㄥˋ ㄍㄜˊ","空白":"ㄎㄨㄥˋ ㄅㄞˊ","空隙":"ㄎㄨㄥˋ ㄒㄧˋ","累積":"ㄌㄟˇ ㄐㄧ","累計":"ㄌㄟˇ ㄐㄧˋ","緝績":"ㄐㄧ ㄐㄧˋ","肚子":"ㄉㄨˇ ˙ㄗ","胰訑":"ㄧˊ ㄧˋ","興奮":"ㄒㄧㄥ ㄈㄣˋ","舌頭":"ㄕㄜˊ ˙ㄊㄡ","舔靦":"ㄊㄧㄢˇ ㄇㄧㄢˇ","舶蔔":"ㄅㄛˊ ˙ㄅㄛ","船長":"ㄔㄨㄢˊ ㄓㄤˇ","艾閡":"ㄞˋ ㄏㄜˊ","莧蜆":"ㄒㄧㄢˋ ㄒㄧㄢˇ","華譁":"ㄏㄨㄚˊ ㄏㄨㄚ","蘚銑":"ㄒㄧㄢˇ ㄒㄧˇ","蘿蔔":"ㄌㄨㄛˊ ˙ㄅㄛ","處罰":"ㄔㄨˇ ㄈㄚˊ","要求":"ㄧㄠ ㄑㄧㄡˊ","覺得":"ㄐㄩㄝˊ ˙ㄉㄜ","角色":"ㄐㄩㄝˊ ㄙㄜˋ","訌鬨":"ㄏㄨㄥˋ ㄏㄨㄥˇ","訐詰":"ㄐㄧㄝˊ ㄐㄧˊ","記得":"ㄐㄧˋ ˙ㄉㄜ","詖賁":"ㄅㄧˋ ㄅㄣ","詢馴":"ㄒㄩㄣˊ ㄒㄩㄣˋ","誚譙":"ㄑㄧㄠˋ ㄑㄧㄠˊ","調整":"ㄊㄧㄠˊ ㄓㄥˇ","譏跡":"ㄐㄧ ㄐㄧˋ","豺齜":"ㄔㄞˊ ㄗ","賊鯽":"ㄗㄟˊ ㄐㄧˋ","贓髒":"ㄗㄤ ㄗㄤˋ","跡蹟":"ㄐㄧˋ ㄐㄧˋ","蹄銻":"ㄊㄧˊ ㄊㄧ","較長":"ㄐㄧㄠˋ ㄔㄤˊ","返釩":"ㄈㄢˇ ㄈㄢˊ","迪鏑":"ㄉㄧˊ ㄉㄧ","迫釙":"ㄆㄛˋ ㄆㄛ","這個":"ㄓㄜˋ ˙ㄍㄜ","還給":"ㄏㄨㄢˊ ㄍㄟˇ","那個":"ㄋㄚˋ ˙ㄍㄜ","部分":"ㄅㄨˋ ㄈㄣˋ","郵差":"ㄧㄡˊ ㄔㄞ","鄗鎬":"ㄏㄠˋ ㄍㄠˇ","酈鎘":"ㄌㄧˋ ㄍㄜˊ","重新":"ㄔㄨㄥˊ ㄒㄧㄣ","重複":"ㄔㄨㄥˊ ㄈㄨˋ","銀行":"ㄧㄣˊ ㄏㄤˊ","錚鯖":"ㄓㄥ ㄑㄧㄥ","長大":"ㄓㄤˇ ㄉㄚˋ","長短":"ㄔㄤˊ ㄉㄨㄢˇ","間隔":"ㄐㄧㄢˋ ㄍㄜˊ","閣閤":"ㄍㄜˊ ㄏㄜˊ","闋闕":"ㄑㄩㄝˋ ㄑㄩㄝ","關卡":"ㄍㄨㄢ ㄑㄧㄚˇ","霤餾":"ㄌㄧㄡˋ ㄌㄧㄡˊ","鞋頡":"ㄒㄧㄝˊ ㄐㄧㄝˊ","音樂":"ㄧㄣ ㄩㄝˋ","頭髮":"ㄊㄡˊ ㄈㄚˇ","髒的":"ㄗㄤˋ ˙ㄉㄜ","高麗":"ㄍㄠ ㄌㄧˊ","鬍鵠":"ㄏㄨˊ ㄍㄨˇ"};
+const ZY_DATA={"˙ㄅㄚ":"吧","˙ㄅㄛ":"卜","˙ㄇㄚ":"嗎嘛","˙ㄇㄜ":"么麼","˙ㄇㄣ":"們","˙ㄉㄜ":"得的","˙ㄋㄜ":"呢","˙ㄌㄚ":"啦","˙ㄌㄜ":"了","˙ㄒㄩ":"蓿","˙ㄓㄜ":"著","˙ㄕ":"匙","˙ㄕㄤ":"裳","˙ㄗ":"子","˙ㄙㄨㄛ":"嗦","˙ㄚ":"啊","˙ㄧㄚ":"呀","˙ㄨㄚ":"哇","ㄅㄚ":"八叭巴扒捌疤笆芭","ㄅㄚˇ":"把靶","ㄅㄚˊ":"拔跋","ㄅㄚˋ":"壩灞爸罷耙霸","ㄅㄛ":"剝啵撥波玻缽菠","ㄅㄛˇ":"簸跛","ㄅㄛˊ":"亳伯勃博帛搏渤箔脖膊舶蔔鈸鉑駁","ㄅㄛˋ":"播檗蘗","ㄅㄞ":"擘","ㄅㄞˇ":"佰擺柏百襬","ㄅㄞˊ":"白","ㄅㄞˋ":"拜敗","ㄅㄟ":"卑悲揹杯盃碑陂","ㄅㄟˇ":"北","ㄅㄟˋ":"倍備孛悖憊焙狽背蓓被貝輩邶鋇","ㄅㄠ":"包胞苞褒","ㄅㄠˇ":"保堡寶葆褓飽","ㄅㄠˊ":"薄雹","ㄅㄠˋ":"報抱暴爆豹鉋鑤鮑","ㄅㄢ":"扳搬斑班瘢般頒","ㄅㄢˇ":"板版舨鈑闆阪","ㄅㄢˋ":"伴半姅扮拌瓣絆辦","ㄅㄣ":"奔","ㄅㄣˇ":"本畚苯","ㄅㄣˋ":"笨","ㄅㄤ":"幫梆邦","ㄅㄤˇ":"榜綁膀","ㄅㄤˋ":"傍棒磅蚌謗鎊","ㄅㄥ":"崩","ㄅㄥˇ":"繃","ㄅㄥˊ":"甭","ㄅㄥˋ":"泵蹦迸","ㄅㄧ":"逼","ㄅㄧˇ":"俾匕妣彼比沘筆箄鄙","ㄅㄧˊ":"荸鼻","ㄅㄧˋ":"嗶壁婢幣庇弊弼必愎敝斃璧畢痺碧篦臂蔽薜裨襞詖賁蹕避鉍閉陛","ㄅㄧㄝ":"鱉","ㄅㄧㄝˇ":"癟","ㄅㄧㄝˊ":"別","ㄅㄧㄝˋ":"彆","ㄅㄧㄠ":"彪杓標膘鏢鑣驃","ㄅㄧㄠˇ":"婊表錶","ㄅㄧㄠˋ":"鰾","ㄅㄧㄢ":"砭編蝙邊鞭","ㄅㄧㄢˇ":"匾扁褊貶","ㄅㄧㄢˋ":"便卞弁汴變辨辮辯遍釆","ㄅㄧㄣ":"儐彬檳濱瀕繽豳賓","ㄅㄧㄣˋ":"殯臏鬢","ㄅㄧㄥ":"兵冰","ㄅㄧㄥˇ":"丙摒柄炳秉稟鉼餅","ㄅㄧㄥˋ":"並併并病","ㄅㄨ":"誧鈽","ㄅㄨˇ":"哺捕補","ㄅㄨˋ":"不佈埠布怖步簿部","ㄆㄚ":"啪葩趴","ㄆㄚˊ":"杷爬琶","ㄆㄚˋ":"帕怕","ㄆㄛ":"坡泊潑頗","ㄆㄛˇ":"叵","ㄆㄛˊ":"婆鄱","ㄆㄛˋ":"珀破粕迫釙魄","ㄆㄞ":"拍","ㄆㄞˊ":"俳徘排牌","ㄆㄞˋ":"派湃","ㄆㄟ":"呸胚","ㄆㄟˊ":"培裴賠陪","ㄆㄟˋ":"佩沛珮轡配","ㄆㄠ":"拋","ㄆㄠˇ":"跑","ㄆㄠˊ":"刨匏咆庖袍","ㄆㄠˋ":"泡炮皰砲","ㄆㄡ":"剖","ㄆㄡˊ":"裒","ㄆㄢ":"攀潘","ㄆㄢˊ":"槃盤磐蟠蹣","ㄆㄢˋ":"判叛拚畔盼","ㄆㄣ":"噴","ㄆㄣˊ":"盆","ㄆㄤ":"乓滂","ㄆㄤˊ":"彷徬旁螃龐","ㄆㄤˋ":"胖","ㄆㄥ":"抨澎烹砰","ㄆㄥˇ":"捧","ㄆㄥˊ":"彭朋棚硼篷膨蓬鵬","ㄆㄥˋ":"碰踫","ㄆㄧ":"丕劈批披紕鈹霹","ㄆㄧˇ":"仳匹疋痞癖","ㄆㄧˊ":"啤埤枇毗琵疲皮脾陴鼙","ㄆㄧˋ":"僻媲屁睥譬辟闢","ㄆㄧㄝ":"撇瞥","ㄆㄧㄠ":"剽漂飄","ㄆㄧㄠˇ":"瞟縹","ㄆㄧㄠˊ":"嫖瓢","ㄆㄧㄠˋ":"票","ㄆㄧㄢ":"偏篇翩","ㄆㄧㄢˊ":"胼駢","ㄆㄧㄢˋ":"片騙","ㄆㄧㄣ":"姘拼","ㄆㄧㄣˇ":"品","ㄆㄧㄣˊ":"嬪貧頻顰","ㄆㄧㄣˋ":"牝聘","ㄆㄧㄥ":"乒娉","ㄆㄧㄥˊ":"坪屏平憑枰瓶萍蘋評","ㄆㄨ":"仆噗扑撲","ㄆㄨˇ":"圃埔普朴樸浦溥譜蹼","ㄆㄨˊ":"僕匍濮璞脯莆菩葡蒲","ㄆㄨˋ":"曝瀑鋪","ㄇㄚ":"媽嬤","ㄇㄚˇ":"瑪碼螞馬","ㄇㄚˊ":"痲蟆麻","ㄇㄚˋ":"罵","ㄇㄛ":"摸","ㄇㄛˇ":"抹","ㄇㄛˊ":"摩摹模磨糢膜蘑謨魔","ㄇㄛˋ":"墨寞末歿沫漠秣茉莫貊陌驀默","ㄇㄞˇ":"買","ㄇㄞˊ":"埋霾","ㄇㄞˋ":"脈賣邁麥","ㄇㄟˇ":"每美鎂","ㄇㄟˊ":"媒枚梅楣沒湄煤玫眉莓霉黴","ㄇㄟˋ":"妹媚寐昧沬袂魅","ㄇㄠ":"貓","ㄇㄠˇ":"卯泖鉚","ㄇㄠˊ":"毛犛矛茅茆錨髦","ㄇㄠˋ":"冒帽懋瑁耄茂貌貿","ㄇㄡ":"哞","ㄇㄡˇ":"某","ㄇㄡˊ":"牟眸繆謀","ㄇㄢˇ":"屘滿","ㄇㄢˊ":"瞞蠻饅鰻","ㄇㄢˋ":"幔慢曼漫縵蔓鏝","ㄇㄣˊ":"捫門","ㄇㄣˋ":"悶懣燜","ㄇㄤˇ":"莽蟒","ㄇㄤˊ":"忙杗氓盲芒茫","ㄇㄥˇ":"懵猛艋蜢錳","ㄇㄥˊ":"朦檬濛甍盟矇萌蒙虻","ㄇㄥˋ":"夢孟","ㄇㄧ":"咪瞇","ㄇㄧˇ":"弭敉米羋","ㄇㄧˊ":"彌瀰糜謎迷靡麋","ㄇㄧˋ":"冪密汨泌祕秘糸蜜覓謐","ㄇㄧㄝ":"咩","ㄇㄧㄝˋ":"滅篾蔑","ㄇㄧㄠ":"喵","ㄇㄧㄠˇ":"杪渺眇秒緲藐邈","ㄇㄧㄠˊ":"描瞄苗","ㄇㄧㄠˋ":"妙廟","ㄇㄧㄡˋ":"謬","ㄇㄧㄢˇ":"偭免冕勉娩沔湎澠緬","ㄇㄧㄢˊ":"棉眠綿","ㄇㄧㄢˋ":"面麵","ㄇㄧㄣˇ":"愍憫抿敏泯湣皿閔閩","ㄇㄧㄣˊ":"岷民","ㄇㄧㄥˇ":"酩","ㄇㄧㄥˊ":"冥名明暝瞑茗螟銘鳴","ㄇㄧㄥˋ":"命","ㄇㄨˇ":"姆拇母牡畝","ㄇㄨˋ":"募墓幕慕暮木沐牧目睦穆苜","ㄈㄚ":"發醱","ㄈㄚˇ":"法髮","ㄈㄚˊ":"乏伐砝筏罰閥","ㄈㄚˋ":"琺","ㄈㄟ":"啡妃扉菲霏非飛","ㄈㄟˇ":"匪斐翡誹","ㄈㄟˊ":"肥腓","ㄈㄟˋ":"吠屝廢沸痱肺芾費","ㄈㄡˇ":"否缶","ㄈㄢ":"幡番繙翻蕃藩","ㄈㄢˇ":"反返釩","ㄈㄢˊ":"凡墦帆樊煩礬繁","ㄈㄢˋ":"梵氾汎泛犯範范販飯","ㄈㄣ":"分吩棻氛紛芬","ㄈㄣˇ":"粉","ㄈㄣˊ":"墳汾焚","ㄈㄣˋ":"份奮忿憤糞","ㄈㄤ":"坊方枋芳","ㄈㄤˇ":"仿倣紡舫訪","ㄈㄤˊ":"妨房肪防","ㄈㄤˋ":"放","ㄈㄥ":"丰封峰楓烽瘋蜂豐鋒風","ㄈㄥˇ":"諷","ㄈㄥˊ":"逢馮","ㄈㄥˋ":"俸奉縫鳳","ㄈㄨ":"伕夫孵敷膚趺鈇麩","ㄈㄨˇ":"俯府撫斧甫腐腑輔釜頫","ㄈㄨˊ":"伏佛俘匐孚幅弗彿怫扶拂服氟浮涪福符紱紼芙芣菔蝠袱輻","ㄈㄨˋ":"付傅副咐婦富復父縛腹複覆訃負賦賻赴阜附馥駙","ㄉㄚ":"搭瘩褡","ㄉㄚˇ":"打","ㄉㄚˊ":"怛答躂達靼韃","ㄉㄚˋ":"大","ㄉㄜˊ":"德","ㄉㄞ":"呆","ㄉㄞˇ":"歹逮","ㄉㄞˋ":"代岱帶待怠戴殆玳袋貸迨黛","ㄉㄠ":"刀叨","ㄉㄠˇ":"導島搗禱蹈","ㄉㄠˋ":"倒到悼燾盜稻道","ㄉㄡ":"兜都","ㄉㄡˇ":"抖枓蚪陡","ㄉㄡˋ":"斗痘竇脰豆逗鬥","ㄉㄢ":"丹單擔簞耽","ㄉㄢˇ":"撢疸膽","ㄉㄢˋ":"但啖啗彈憚旦氮淡澹蛋誕","ㄉㄤ":"噹當襠鐺","ㄉㄤˇ":"擋讜黨","ㄉㄤˋ":"儅檔盪蕩","ㄉㄥ":"燈登蹬","ㄉㄥˇ":"等","ㄉㄥˋ":"凳嶝瞪磴鄧","ㄉㄧ":"低堤氐滴隄","ㄉㄧˇ":"底抵柢牴砥詆邸","ㄉㄧˊ":"嘀嫡敵滌狄笛翟荻迪鏑","ㄉㄧˋ":"地娣帝弟棣第締蒂諦遞","ㄉㄧㄝ":"爹","ㄉㄧㄝˊ":"喋牒疊碟絰耋蝶諜跌迭","ㄉㄧㄠ":"凋刁叼彫碉貂雕鯛","ㄉㄧㄠˋ":"吊弔掉調釣","ㄉㄧㄡ":"丟","ㄉㄧㄢ":"巔滇甸癲顛","ㄉㄧㄢˇ":"典碘點","ㄉㄧㄢˋ":"佃墊奠店惦殿澱玷電靛","ㄉㄧㄥ":"丁仃叮盯酊釘","ㄉㄧㄥˇ":"頂鼎","ㄉㄧㄥˋ":"定訂錠","ㄉㄨ":"嘟督","ㄉㄨˇ":"堵睹篤賭","ㄉㄨˊ":"櫝毒瀆牘犢獨讀髑黷","ㄉㄨˋ":"妒度杜渡肚蠹鍍","ㄉㄨㄛ":"咄多","ㄉㄨㄛˇ":"朵綞躲","ㄉㄨㄛˊ":"奪踱鐸","ㄉㄨㄛˋ":"剁墮惰舵跺","ㄉㄨㄟ":"堆","ㄉㄨㄟˋ":"兌對碓隊","ㄉㄨㄢ":"端耑","ㄉㄨㄢˇ":"短","ㄉㄨㄢˋ":"斷段緞鍛","ㄉㄨㄣ":"噸墩惇敦蹲","ㄉㄨㄣˇ":"盹躉","ㄉㄨㄣˋ":"囤沌燉盾遁鈍頓","ㄉㄨㄥ":"冬咚東鼕","ㄉㄨㄥˇ":"懂董","ㄉㄨㄥˋ":"凍動峒恫棟洞湩胴","ㄊㄚ":"他塌她它牠","ㄊㄚˇ":"塔獺","ㄊㄚˋ":"撻榻踏蹋遝遢","ㄊㄜˋ":"慝特","ㄊㄞ":"胎","ㄊㄞˊ":"台抬檯臺苔薹跆颱","ㄊㄞˋ":"太態汰泰","ㄊㄠ":"掏滔濤絛韜饕","ㄊㄠˇ":"討","ㄊㄠˊ":"啕桃檮洮淘萄逃陶","ㄊㄠˋ":"套","ㄊㄡ":"偷","ㄊㄡˊ":"投頭骰","ㄊㄡˋ":"透","ㄊㄢ":"坍攤灘癱貪","ㄊㄢˇ":"坦毯袒","ㄊㄢˊ":"壇曇檀潭痰罈覃談譚","ㄊㄢˋ":"嘆探歎炭碳","ㄊㄤ":"湯鏜","ㄊㄤˇ":"倘儻帑淌躺","ㄊㄤˊ":"唐堂塘搪棠瑭糖膛螳醣","ㄊㄤˋ":"燙趟","ㄊㄥˊ":"滕疼籐藤謄騰","ㄊㄧ":"剔梯踢","ㄊㄧˇ":"體","ㄊㄧˊ":"啼提緹蹄銻題","ㄊㄧˋ":"剃嚏屜悌惕替涕逖","ㄊㄧㄝ":"帖貼","ㄊㄧㄝˇ":"鐵","ㄊㄧㄝˋ":"餮","ㄊㄧㄠ":"佻挑","ㄊㄧㄠˇ":"窕","ㄊㄧㄠˊ":"條蜩迢鯈","ㄊㄧㄠˋ":"眺覜跳","ㄊㄧㄢ":"天添","ㄊㄧㄢˇ":"忝腆舔靦","ㄊㄧㄢˊ":"填恬甜田畋鈿闐","ㄊㄧㄥ":"听廳汀聽","ㄊㄧㄥˇ":"挺梃艇","ㄊㄧㄥˊ":"亭停婷庭廷蜓霆","ㄊㄨ":"凸禿突","ㄊㄨˇ":"吐土","ㄊㄨˊ":"圖塗屠徒荼菟途酴","ㄊㄨˋ":"兔","ㄊㄨㄛ":"托拖脫託","ㄊㄨㄛˇ":"妥橢","ㄊㄨㄛˊ":"佗沱跎陀馱駝鴕","ㄊㄨㄛˋ":"唾拓柝","ㄊㄨㄟ":"推","ㄊㄨㄟˇ":"腿","ㄊㄨㄟˊ":"頹","ㄊㄨㄟˋ":"蛻褪退","ㄊㄨㄢ":"湍","ㄊㄨㄢˊ":"團糰","ㄊㄨㄣ":"吞","ㄊㄨㄣˊ":"屯臀豚飩","ㄊㄨㄥ":"通","ㄊㄨㄥˇ":"桶筒統","ㄊㄨㄥˊ":"僮同彤桐潼瞳童銅","ㄊㄨㄥˋ":"慟痛","ㄋㄚˇ":"哪","ㄋㄚˊ":"拿","ㄋㄚˋ":"吶娜捺納那鈉","ㄋㄜˋ":"訥","ㄋㄞˇ":"乃奶氖迺","ㄋㄞˋ":"奈耐","ㄋㄟˇ":"餒","ㄋㄟˋ":"內","ㄋㄠˇ":"惱瑙腦","ㄋㄠˊ":"呶撓蟯鐃","ㄋㄠˋ":"鬧","ㄋㄡˋ":"耨","ㄋㄢˇ":"赧","ㄋㄢˊ":"南喃楠男難","ㄋㄣˋ":"嫩","ㄋㄤˇ":"曩","ㄋㄤˊ":"囊","ㄋㄥˊ":"能","ㄋㄧ":"妮","ㄋㄧˇ":"你妳擬旎","ㄋㄧˊ":"倪尼怩泥霓","ㄋㄧˋ":"匿暱溺睨膩逆","ㄋㄧㄝ":"捏","ㄋㄧㄝˋ":"囁孽涅聶臬躡鎳鑷齧","ㄋㄧㄠˇ":"嬝裊鳥","ㄋㄧㄠˋ":"尿","ㄋㄧㄡ":"妞","ㄋㄧㄡˇ":"忸扭紐鈕","ㄋㄧㄡˊ":"牛","ㄋㄧㄢ":"拈","ㄋㄧㄢˇ":"捻撚攆涊碾輦","ㄋㄧㄢˊ":"年黏","ㄋㄧㄢˋ":"唸廿念","ㄋㄧㄣˊ":"您","ㄋㄧㄤˊ":"娘孃","ㄋㄧㄤˋ":"釀","ㄋㄧㄥˊ":"凝嚀寧擰檸獰苧","ㄋㄧㄥˋ":"佞濘","ㄋㄨˇ":"努弩","ㄋㄨˊ":"奴駑","ㄋㄨˋ":"怒","ㄋㄨㄛˊ":"挪","ㄋㄨㄛˋ":"懦糯諾","ㄋㄨㄢˇ":"暖煖","ㄋㄨㄥˊ":"儂噥濃穠膿農","ㄋㄨㄥˋ":"弄","ㄋㄩˇ":"女","ㄋㄩㄝˋ":"瘧虐","ㄌㄚ":"拉邋","ㄌㄚˇ":"喇","ㄌㄚˊ":"剌","ㄌㄚˋ":"臘蠟辣","ㄌㄜ":"肋","ㄌㄜˋ":"叻垃樂","ㄌㄞˊ":"來徠萊","ㄌㄞˋ":"瀨癩睞籟賴","ㄌㄟ":"勒","ㄌㄟˇ":"儡壘磊耒蕾","ㄌㄟˊ":"嫘擂縲羸鐳雷","ㄌㄟˋ":"淚累類","ㄌㄠ":"撈","ㄌㄠˇ":"佬姥潦老","ㄌㄠˊ":"勞嘮牢癆","ㄌㄠˋ":"烙酪","ㄌㄡˇ":"摟簍","ㄌㄡˊ":"嘍婁樓螻髏","ㄌㄡˋ":"漏瘺鏤陋","ㄌㄢˇ":"懶攬欖纜覽","ㄌㄢˊ":"婪嵐攔斕欄瀾籃籣藍蘭襤闌","ㄌㄢˋ":"濫爛","ㄌㄤˇ":"朗","ㄌㄤˊ":"廊榔狼琅瑯螂郎","ㄌㄤˋ":"浪","ㄌㄥˇ":"冷","ㄌㄥˊ":"楞稜","ㄌㄥˋ":"愣","ㄌㄧ":"哩","ㄌㄧˇ":"俚娌李浬澧理禮裡邐醴里鋰鯉","ㄌㄧˊ":"喱梨漓犁狸琍璃籬罹蜊蠡貍釐離驪黎","ㄌㄧˋ":"例俐儷利力勵厲吏唳壢慄戾曆栗欐歷溧瀝痢癘礪礫立笠粒荔莉蒞蠣酈鎘隸靂麗","ㄌㄧㄚˇ":"倆","ㄌㄧㄝˇ":"咧","ㄌㄧㄝˋ":"冽列劣捩洌烈獵裂鬣","ㄌㄧㄠ":"撩","ㄌㄧㄠˇ":"瞭","ㄌㄧㄠˊ":"僚嘹寥寮暸燎療繚聊遼","ㄌㄧㄠˋ":"廖料","ㄌㄧㄡ":"溜","ㄌㄧㄡˇ":"柳","ㄌㄧㄡˊ":"劉榴流瀏琉留瘤硫遛","ㄌㄧㄡˋ":"六霤餾","ㄌㄧㄢˇ":"斂臉","ㄌㄧㄢˊ":"奩帘廉憐漣濂簾聯蓮連鐮鰱","ㄌㄧㄢˋ":"戀楝殮瀲煉練鍊鏈","ㄌㄧㄣ":"拎","ㄌㄧㄣˇ":"凜懍","ㄌㄧㄣˊ":"林淋燐琳璘痳磷臨轔遴鄰霖鱗麟","ㄌㄧㄣˋ":"吝藺賃躪","ㄌㄧㄤˇ":"兩魎","ㄌㄧㄤˊ":"梁樑涼粱糧良","ㄌㄧㄤˋ":"亮晾諒輛量","ㄌㄧㄥˇ":"嶺領","ㄌㄧㄥˊ":"伶凌昤櫺泠玲綾羚翎聆苓菱蔆蛉鈴陵零靈鴒齡","ㄌㄧㄥˋ":"令另","ㄌㄨˇ":"嚕擄櫓滷虜魯鹵","ㄌㄨˊ":"廬瀘爐盧臚蘆鑪顱鱸","ㄌㄨˋ":"僇戮碌祿穋賂路錄陸露鷺鹿麓","ㄌㄨㄛ":"囉","ㄌㄨㄛˇ":"裸","ㄌㄨㄛˊ":"儸玀籮羅蘿螺邏鏍鑼騾","ㄌㄨㄛˋ":"洛漯犖珞絡落雒駱","ㄌㄨㄢˇ":"卵","ㄌㄨㄢˊ":"孿巒攣灤鑾鸞","ㄌㄨㄢˋ":"亂","ㄌㄨㄣ":"掄","ㄌㄨㄣˊ":"侖倫崙淪綸輪","ㄌㄨㄣˋ":"論","ㄌㄨㄥˇ":"壟攏隴","ㄌㄨㄥˊ":"嚨朧瓏矓窿籠聾隆龍","ㄌㄩˇ":"侶呂屢履旅縷膂褸鋁","ㄌㄩˊ":"櫚閭驢","ㄌㄩˋ":"律慮氯濾率綠","ㄌㄩㄝˋ":"掠略","ㄍㄚ":"伽呷嘎","ㄍㄚˊ":"噶","ㄍㄚˋ":"尬","ㄍㄜ":"割咯哥戈擱歌疙胳鴿","ㄍㄜˊ":"格膈葛閣閤隔革骼鬲","ㄍㄜˋ":"個各箇鉻","ㄍㄞ":"垓該賅","ㄍㄞˇ":"改","ㄍㄞˋ":"丐概溉蓋鈣","ㄍㄟˇ":"給","ㄍㄠ":"皋篙糕羔膏高","ㄍㄠˇ":"搞杲槁稿縞","ㄍㄠˋ":"告誥","ㄍㄡ":"佝勾溝鉤","ㄍㄡˇ":"枸狗苟","ㄍㄡˋ":"垢夠媾搆構詬購遘雊","ㄍㄢ":"坩尷杆柑甘疳竿肝","ㄍㄢˇ":"感敢桿橄稈趕","ㄍㄢˋ":"干幹榦淦贛","ㄍㄣ":"根跟","ㄍㄣˇ":"艮","ㄍㄣˋ":"亙","ㄍㄤ":"剛岡杠綱缸肛釭鋼","ㄍㄤˇ":"崗港","ㄍㄤˋ":"槓","ㄍㄥ":"庚羹耕賡","ㄍㄥˇ":"哽埂梗耿","ㄍㄥˋ":"更","ㄍㄨ":"估呱咕姑孤沽菰蛄辜鴣","ㄍㄨˇ":"古牯瞽穀罟股蠱詁谷轂鈷骨鼓","ㄍㄨˋ":"僱固故錮雇顧","ㄍㄨㄚ":"刮瓜聒颳","ㄍㄨㄚˇ":"寡","ㄍㄨㄚˋ":"卦挂掛褂","ㄍㄨㄛ":"堝蟈郭鍋","ㄍㄨㄛˇ":"果槨猓裹","ㄍㄨㄛˊ":"國幗","ㄍㄨㄛˋ":"過","ㄍㄨㄞ":"乖摑","ㄍㄨㄞˇ":"拐枴","ㄍㄨㄞˋ":"怪","ㄍㄨㄟ":"傀圭歸珪瑰皈規閨鮭龜","ㄍㄨㄟˇ":"晷癸詭軌鬼","ㄍㄨㄟˋ":"劊匱桂檜櫃貴跪鱖","ㄍㄨㄢ":"倌冠官棺觀關鰥","ㄍㄨㄢˇ":"琯管莞館","ㄍㄨㄢˋ":"慣灌盥罐貫鸛","ㄍㄨㄣˇ":"滾袞輥鯀","ㄍㄨㄣˋ":"棍","ㄍㄨㄤ":"光洸胱","ㄍㄨㄤˇ":"廣獷","ㄍㄨㄤˋ":"逛","ㄍㄨㄥ":"供公功宮工弓恭攻肱蚣躬龔","ㄍㄨㄥˇ":"廾拱汞鞏","ㄍㄨㄥˋ":"共貢","ㄎㄚ":"咖喀","ㄎㄚˇ":"卡","ㄎㄜ":"嗑柯棵瞌磕科稞窠苛蝌軻顆髁","ㄎㄜˇ":"可坷渴","ㄎㄜˊ":"咳殼","ㄎㄜˋ":"克刻剋客恪溘緙課","ㄎㄞ":"揩開","ㄎㄞˇ":"凱剴愷慨楷","ㄎㄞˋ":"愒愾","ㄎㄠˇ":"拷烤考","ㄎㄠˋ":"犒銬靠","ㄎㄡˇ":"口","ㄎㄡˋ":"叩寇扣釦","ㄎㄢ":"刊勘堪戡","ㄎㄢˇ":"侃坎檻砍","ㄎㄢˋ":"崁看瞰","ㄎㄣˇ":"啃墾懇肯齦","ㄎㄤ":"康慷糠","ㄎㄤˊ":"扛","ㄎㄤˋ":"亢伉抗炕","ㄎㄥ":"吭坑鏗阬","ㄎㄨ":"哭枯窟骷","ㄎㄨˇ":"苦","ㄎㄨˋ":"庫褲酷","ㄎㄨㄚ":"夸誇","ㄎㄨㄚˇ":"垮","ㄎㄨㄚˋ":"胯跨","ㄎㄨㄛˋ":"廓括擴蛞闊","ㄎㄨㄞˋ":"儈塊快筷膾","ㄎㄨㄟ":"盔窺虧","ㄎㄨㄟˊ":"夔奎揆睽葵逵魁","ㄎㄨㄟˋ":"喟愧潰簣餽","ㄎㄨㄢ":"寬髖","ㄎㄨㄢˇ":"款","ㄎㄨㄣ":"坤崑昆焜琨錕髡","ㄎㄨㄣˇ":"捆梱綑","ㄎㄨㄣˋ":"困睏","ㄎㄨㄤ":"劻匡框筐","ㄎㄨㄤˊ":"狂誑","ㄎㄨㄤˋ":"壙曠況眶礦","ㄎㄨㄥ":"倥崆硿空","ㄎㄨㄥˇ":"孔恐","ㄎㄨㄥˋ":"控","ㄏㄚ":"哈","ㄏㄚˊ":"蛤","ㄏㄜ":"呵喝訶","ㄏㄜˊ":"何劾合和曷核河涸盍盒禾紇翮荷蚵郃闔頜","ㄏㄜˋ":"壑褐賀赫鶴","ㄏㄞ":"嗨","ㄏㄞˇ":"海","ㄏㄞˊ":"孩還骸","ㄏㄞˋ":"亥害氦駭","ㄏㄟ":"嘿黑","ㄏㄠ":"蒿","ㄏㄠˇ":"好郝","ㄏㄠˊ":"嗥嚎壕毫濠蠔豪貉","ㄏㄠˋ":"昊浩皓耗號鄗鎬顥","ㄏㄡˇ":"吼","ㄏㄡˊ":"侯喉猴篌","ㄏㄡˋ":"候厚后堠後逅鱟","ㄏㄢ":"蚶酣鼾","ㄏㄢˇ":"喊罕","ㄏㄢˊ":"函含寒涵韓","ㄏㄢˋ":"悍憾捍撼旱汗漢瀚焊翰銲頷","ㄏㄣˇ":"很狠","ㄏㄣˊ":"痕","ㄏㄣˋ":"恨","ㄏㄤˊ":"杭航","ㄏㄤˋ":"沆","ㄏㄥ":"亨哼","ㄏㄥˊ":"恆桁橫衡","ㄏㄨ":"乎呼忽惚","ㄏㄨˇ":"唬琥虎","ㄏㄨˊ":"囫壺弧斛湖狐瑚糊胡葫蝴鬍鵠","ㄏㄨˋ":"互戶扈楛沍滬瓠護","ㄏㄨㄚ":"嘩花","ㄏㄨㄚˊ":"滑猾華譁","ㄏㄨㄚˋ":"划劃化樺畫話","ㄏㄨㄛ":"豁","ㄏㄨㄛˇ":"伙夥火","ㄏㄨㄛˊ":"活","ㄏㄨㄛˋ":"惑或濩獲禍穫貨霍","ㄏㄨㄞˊ":"徊懷槐淮踝","ㄏㄨㄞˋ":"坏壞","ㄏㄨㄟ":"徽恢揮暉灰虺詼輝麾","ㄏㄨㄟˇ":"悔毀燬","ㄏㄨㄟˊ":"回茴蛔迴","ㄏㄨㄟˋ":"匯卉喙彗彙惠慧晦會燴穢繪蕙誨諱賄","ㄏㄨㄢ":"歡","ㄏㄨㄢˇ":"緩","ㄏㄨㄢˊ":"寰桓洹澴環鍰","ㄏㄨㄢˋ":"喚奐宦幻患換渙煥瘓豢","ㄏㄨㄣ":"婚昏葷","ㄏㄨㄣˊ":"梡渾琿餛魂","ㄏㄨㄣˋ":"混","ㄏㄨㄤ":"慌肓荒","ㄏㄨㄤˇ":"幌恍晃謊","ㄏㄨㄤˊ":"凰徨惶湟煌璜皇磺篁簧蝗遑隍韹黃","ㄏㄨㄥ":"烘薨轟","ㄏㄨㄥˇ":"哄","ㄏㄨㄥˊ":"宏弘泓洪紅虹閎鴻黌","ㄏㄨㄥˋ":"訌鬨","ㄐㄧ":"乩勣唧嘰基姬屐嵇機激犄璣畸畿磯稽積箕緝績羈肌譏跡蹟躋雞飢饑","ㄐㄧˇ":"几己幾戟擠麂","ㄐㄧˊ":"亟伋即及吉嫉岌急戢擊棘楫極汲疾瘠籍級脊藉輯集","ㄐㄧˋ":"冀劑妓季寂寄忌悸技既暨洎濟祭稷紀繼芰薊薺覬計記際霽驥髻","ㄐㄧㄚ":"佳傢加嘉夾家浹痂茄葭袈豭迦","ㄐㄧㄚˇ":"假甲胛賈鉀","ㄐㄧㄚˊ":"戛莢頰","ㄐㄧㄚˋ":"價嫁架稼駕","ㄐㄧㄝ":"嗟接揭皆街階","ㄐㄧㄝˇ":"姐解","ㄐㄧㄝˊ":"傑劫孑截拮捷杰桀潔睫碣竭節結羯訐詰","ㄐㄧㄝˋ":"介借屆戒界疥芥誡","ㄐㄧㄠ":"交姣嬌椒澆焦礁膠蕉蛟跤郊驕鮫","ㄐㄧㄠˇ":"僥剿攪狡皎矯絞繳腳角鉸餃","ㄐㄧㄠˋ":"叫教窖較轎酵醮","ㄐㄧㄡ":"啾揪糾赳鳩","ㄐㄧㄡˇ":"久九灸玖酒韭","ㄐㄧㄡˋ":"咎就廄救柩疚究臼舅舊","ㄐㄧㄢ":"兼堅奸姦尖殲湔煎監箋緘縑肩艱菅間韉","ㄐㄧㄢˇ":"儉剪囝揀撿柬檢減瞼筧簡繭鹼","ㄐㄧㄢˋ":"件健僭劍建毽漸澗濺箭腱艦荐薦見諫賤踐鍵鑑鑒餞","ㄐㄧㄣ":"今巾斤津矜筋襟觔金","ㄐㄧㄣˇ":"僅儘瑾盡緊謹錦饉","ㄐㄧㄣˋ":"勁噤晉浸燼禁縉覲近進","ㄐㄧㄤ":"僵姜將江漿疆薑韁","ㄐㄧㄤˇ":"槳獎蔣講","ㄐㄧㄤˋ":"匠彊絳醬降","ㄐㄧㄥ":"京兢旌晶涇睛粳精經荊莖菁驚鯨","ㄐㄧㄥˇ":"井憬景璟警阱頸","ㄐㄧㄥˋ":"境徑敬淨痙竟競逕鏡靖靜","ㄐㄩ":"居拘掬狙疽砠鞠駒","ㄐㄩˇ":"咀沮矩舉莒齟","ㄐㄩˊ":"侷局桔橘菊跼","ㄐㄩˋ":"俱倨具劇句屨巨懼拒據炬聚苣距踞遽鉅鋸颶","ㄐㄩㄝˊ":"倔劂厥噱嚼孓崛抉掘攫決爵獗玨絕蕨覺觼訣譎蹶鴃","ㄐㄩㄢ":"娟捐涓鐫鵑","ㄐㄩㄢˇ":"卷捲","ㄐㄩㄢˋ":"倦狷眷絹雋","ㄐㄩㄣ":"君均菌軍鈞","ㄐㄩㄣˋ":"俊峻浚濬竣郡駿","ㄐㄩㄥˇ":"炯窘迥","ㄑㄧ":"七妻悽慼戚柒棲槭欺淒漆萋蹊","ㄑㄧˇ":"乞啟杞綺豈起","ㄑㄧˊ":"俟其圻奇岐崎旗期棋歧淇琦琪畦祁祇祈祺耆臍錡騎鰭麒齊","ㄑㄧˋ":"企器契憩棄氣汽泣砌磧訖迄","ㄑㄧㄚˋ":"恰洽","ㄑㄧㄝˇ":"且","ㄑㄧㄝˋ":"切妾怯愜挈竊鍥","ㄑㄧㄠ":"悄敲橇蹺鍬","ㄑㄧㄠˇ":"巧愀","ㄑㄧㄠˊ":"僑喬憔樵橋瞧","ㄑㄧㄠˋ":"俏峭撬竅翹誚譙鞘","ㄑㄧㄡ":"丘秋蚯邱鞦鰍","ㄑㄧㄡˊ":"囚梂毬求泅球裘酋","ㄑㄧㄢ":"仟千愆搴牽簽籤謙遷鉛阡韆騫","ㄑㄧㄢˇ":"淺譴遣","ㄑㄧㄢˊ":"乾前潛箝虔鈐鉗錢黔","ㄑㄧㄢˋ":"倩塹嵌欠歉縴","ㄑㄧㄣ":"侵嶔欽親","ㄑㄧㄣˇ":"寢","ㄑㄧㄣˊ":"勤噙擒琴禽秦芹","ㄑㄧㄣˋ":"撳沁","ㄑㄧㄤ":"嗆戕槍羌腔鎗鏘","ㄑㄧㄤˇ":"搶繈","ㄑㄧㄤˊ":"強檣牆薔","ㄑㄧㄥ":"傾卿氫清蜻輕青","ㄑㄧㄥˇ":"請頃","ㄑㄧㄥˊ":"情擎晴檠","ㄑㄧㄥˋ":"慶磬罄","ㄑㄩ":"區屈嶇曲蛆蛐趨軀驅麴","ㄑㄩˇ":"取娶齲","ㄑㄩˊ":"劬渠璩瞿衢","ㄑㄩˋ":"去趣","ㄑㄩㄝ":"缺","ㄑㄩㄝˊ":"瘸","ㄑㄩㄝˋ":"卻榷確闋闕雀鵲","ㄑㄩㄢ":"圈","ㄑㄩㄢˇ":"犬畎","ㄑㄩㄢˊ":"佺全拳權泉痊荃蜷詮踡銓","ㄑㄩㄢˋ":"券勸","ㄑㄩㄣˊ":"群裙","ㄑㄩㄥˊ":"瓊穹窮","ㄒㄧ":"僖兮吸唏嘻奚嬉希悉晞晰曦析汐淅溪烯熄熙熹犀犧稀羲翕膝蜥蟋西譆谿錫","ㄒㄧˇ":"喜徙洗璽禧","ㄒㄧˊ":"媳席息惜昔檄習蓆襲","ㄒㄧˋ":"係夕戲潟矽系細繫隙","ㄒㄧㄚ":"煆瞎蝦","ㄒㄧㄚˊ":"俠匣峽暇柙狎狹瑕轄遐霞黠","ㄒㄧㄚˋ":"下嚇夏","ㄒㄧㄝ":"些楔歇蠍","ㄒㄧㄝˇ":"寫","ㄒㄧㄝˊ":"偕勰協挾擷攜斜脅諧邪鞋頡","ㄒㄧㄝˋ":"卸屑懈械榭泄洩瀉燮紲蟹褻謝邂","ㄒㄧㄠ":"哮嘐囂宵梟消瀟硝簫蕭逍銷霄驍","ㄒㄧㄠˇ":"小曉篠","ㄒㄧㄠˊ":"崤淆","ㄒㄧㄠˋ":"傚嘯孝效校笑肖詨","ㄒㄧㄡ":"休修咻羞脩","ㄒㄧㄡˇ":"朽","ㄒㄧㄡˋ":"嗅岫溴秀繡袖鏽","ㄒㄧㄢ":"仙先掀暹祆秈纖鮮","ㄒㄧㄢˇ":"蘚銑險顯","ㄒㄧㄢˊ":"咸啣嫌嫻弦涎絃舷賢銜閑閒鹹","ㄒㄧㄢˋ":"僩峴憲獻現線縣羨腺莧蜆限陷霰餡","ㄒㄧㄣ":"心新昕欣芯薪訢辛鋅馨","ㄒㄧㄣˋ":"信釁","ㄒㄧㄤ":"廂湘瓖相箱襄鄉鑲香","ㄒㄧㄤˇ":"享想響餉饗","ㄒㄧㄤˊ":"庠祥翔詳","ㄒㄧㄤˋ":"像向嚮巷橡象項","ㄒㄧㄥ":"惺星猩腥","ㄒㄧㄥˇ":"醒","ㄒㄧㄥˊ":"刑型形硎行邢陘","ㄒㄧㄥˋ":"倖姓幸性悻杏興","ㄒㄩ":"吁噓墟戌胥虛訏需須頊鬚","ㄒㄩˇ":"栩許","ㄒㄩˊ":"徐","ㄒㄩˋ":"勗卹婿序恤敘旭洫煦絮緒續蓄酗","ㄒㄩㄝ":"削薛靴","ㄒㄩㄝˇ":"雪","ㄒㄩㄝˊ":"學","ㄒㄩㄝˋ":"穴血","ㄒㄩㄢ":"喧宣暄萱諼軒","ㄒㄩㄢˇ":"晅癬選","ㄒㄩㄢˊ":"懸旋漩玄璿","ㄒㄩㄢˋ":"渲炫眩絢鉉","ㄒㄩㄣ":"勛勳壎燻薰醺","ㄒㄩㄣˊ":"尋巡循旬洵潯荀詢馴","ㄒㄩㄣˋ":"巽徇殉汛潠蕈訊訓迅遜","ㄒㄩㄥ":"兄兇凶匈洶胸","ㄒㄩㄥˊ":"熊雄","ㄓ":"之卮吱支枝梔汁泜知祗織肢胝脂芝蜘隻","ㄓˇ":"只咫址指旨止祉紙芷衹趾","ㄓˊ":"值執姪摭植殖直職躑","ㄓˋ":"制峙幟志摯擲智櫛治滯炙痔痣秩稚窒緻置至致蛭製誌質躓輊雉","ㄓㄚ":"吒喳扎渣","ㄓㄚˇ":"眨砟","ㄓㄚˊ":"札閘","ㄓㄚˋ":"乍搾柞榨炸蚱詐","ㄓㄜ":"蜇遮","ㄓㄜˇ":"者褶赭","ㄓㄜˊ":"哲折摺謫輒轍","ㄓㄜˋ":"浙蔗這鷓","ㄓㄞ":"摘齋","ㄓㄞˇ":"窄","ㄓㄞˊ":"宅","ㄓㄞˋ":"債寨","ㄓㄠ":"啁招昭釗","ㄓㄠˇ":"找沼爪","ㄓㄠˋ":"兆召棹櫂炤照罩肇詔趙","ㄓㄡ":"周州洲粥舟週","ㄓㄡˇ":"帚肘","ㄓㄡˊ":"妯軸","ㄓㄡˋ":"冑咒宙晝皺籀紂縐胄驟","ㄓㄢ":"氈沾瞻詹譫霑","ㄓㄢˇ":"展嶄斬盞輾","ㄓㄢˋ":"佔占戰暫棧湛站綻蘸","ㄓㄣ":"偵斟楨榛珍甄真砧禎箴臻貞針","ㄓㄣˇ":"枕疹診","ㄓㄣˋ":"圳振朕甽賑鎮陣震鴆","ㄓㄤ":"張彰樟漳獐璋章蟑","ㄓㄤˇ":"掌漲","ㄓㄤˋ":"丈仗帳幛杖瘴脹賬障","ㄓㄥ":"崢征徵怔掙爭猙癥睜箏蒸錚鯖","ㄓㄥˇ":"拯整","ㄓㄥˋ":"幀政正症証諍證鄭","ㄓㄨ":"侏朱株珠硃茱蛛誅諸豬跦銖","ㄓㄨˇ":"主囑拄渚煮矚","ㄓㄨˊ":"燭竹竺躅逐","ㄓㄨˋ":"佇住助杼柱注祝筑箸築蛀註貯鑄駐","ㄓㄨㄚ":"抓","ㄓㄨㄛ":"拙捉桌涿","ㄓㄨㄛˊ":"卓啄擢斫濁濯灼茁酌鐲","ㄓㄨㄞ":"拽","ㄓㄨㄟ":"追錐隹","ㄓㄨㄟˋ":"墜惴綴贅","ㄓㄨㄢ":"專磚顓","ㄓㄨㄢˇ":"轉","ㄓㄨㄢˋ":"僎囀撰篆賺","ㄓㄨㄣ":"肫諄","ㄓㄨㄣˇ":"准準","ㄓㄨㄤ":"妝樁莊裝","ㄓㄨㄤˋ":"壯撞狀","ㄓㄨㄥ":"中忠盅終衷鍾鐘","ㄓㄨㄥˇ":"冢塚種腫踵","ㄓㄨㄥˋ":"仲眾重","ㄔ":"吃喫嗤痴癡笞蚩魑","ㄔˇ":"侈呎尺恥褫齒","ㄔˊ":"墀弛持池踟遲馳","ㄔˋ":"叱啻敕斥熾翅赤飭","ㄔㄚ":"叉插","ㄔㄚˊ":"察搽查茶","ㄔㄚˋ":"岔差詫","ㄔㄜ":"車","ㄔㄜˇ":"扯","ㄔㄜˋ":"坼徹掣撤澈","ㄔㄞ":"拆釵","ㄔㄞˊ":"儕柴豺齜","ㄔㄠ":"勦抄超鈔","ㄔㄠˇ":"吵炒","ㄔㄠˊ":"嘲巢晁朝潮","ㄔㄡ":"抽","ㄔㄡˇ":"丑醜","ㄔㄡˊ":"仇儔惆愁疇稠籌綢裯躊酬","ㄔㄡˋ":"臭","ㄔㄢ":"攙","ㄔㄢˇ":"剷產諂鏟闡","ㄔㄢˊ":"儳嬋巉毚潺澶禪纏蟬蟾讒饞","ㄔㄢˋ":"懺羼顫","ㄔㄣ":"琛瞋縝","ㄔㄣˊ":"塵宸忱晨沉臣諶辰陳","ㄔㄣˋ":"櫬疢襯讖趁","ㄔㄤ":"倀娼昌猖鯧","ㄔㄤˇ":"場廠敞氅","ㄔㄤˊ":"償嘗嚐嫦常徜腸萇長","ㄔㄤˋ":"倡唱悵暢","ㄔㄥ":"撐瞠稱","ㄔㄥˇ":"逞騁","ㄔㄥˊ":"丞乘呈城懲成承橙澄程誠","ㄔㄥˋ":"秤","ㄔㄨ":"出初齣","ㄔㄨˇ":"儲杵楚楮礎褚","ㄔㄨˊ":"廚櫥芻躇鋤除雛","ㄔㄨˋ":"怵歜畜矗絀處觸黜","ㄔㄨㄛ":"戳","ㄔㄨㄛˋ":"綽輟齪","ㄔㄨㄞ":"揣","ㄔㄨㄞˋ":"啜踹","ㄔㄨㄟ":"吹炊","ㄔㄨㄟˊ":"垂捶椎槌箠錘鎚陲","ㄔㄨㄢ":"川穿","ㄔㄨㄢˇ":"喘舛","ㄔㄨㄢˊ":"傳船","ㄔㄨㄢˋ":"串釧","ㄔㄨㄣ":"春","ㄔㄨㄣˇ":"蠢","ㄔㄨㄣˊ":"唇淳純脣醇鶉","ㄔㄨㄤ":"瘡窗","ㄔㄨㄤˇ":"闖","ㄔㄨㄤˊ":"幢床","ㄔㄨㄤˋ":"創愴","ㄔㄨㄥ":"充憧沖舂衝","ㄔㄨㄥˇ":"寵","ㄔㄨㄥˊ":"崇虫蟲","ㄕ":"失尸屍師施溼濕獅虱蝨詩","ㄕˇ":"使史始屎矢豕駛","ㄕˊ":"十塒實拾時石蝕食","ㄕˋ":"世事仕似侍勢嗜噬士奭室市式弒恃拭是柿氏示筮舐螫視試誓識豉軾逝適釋飾","ㄕㄚ":"剎殺沙煞砂紗莎裟鯊","ㄕㄚˇ":"傻","ㄕㄚˋ":"廈霎","ㄕㄜ":"奢賒","ㄕㄜˇ":"捨舍","ㄕㄜˊ":"舌蛇","ㄕㄜˋ":"射懾攝歙涉社設赦麝","ㄕㄞ":"篩","ㄕㄞˋ":"晒曬","ㄕㄠ":"捎梢燒稍","ㄕㄠˇ":"少","ㄕㄠˊ":"勺芍韶","ㄕㄠˋ":"哨紹邵","ㄕㄡ":"收","ㄕㄡˇ":"守手首","ㄕㄡˋ":"受售壽授狩獸瘦綬","ㄕㄢ":"刪姍山搧杉柵潸煽珊縿羶舢芟衫跚","ㄕㄢˇ":"閃陝","ㄕㄢˋ":"善扇擅汕疝繕膳訕贍鱔","ㄕㄣ":"伸呻娠深申砷紳莘身","ㄕㄣˇ":"哂嬸審沈瀋","ㄕㄣˊ":"什神","ㄕㄣˋ":"慎滲甚脤腎蜃","ㄕㄤ":"傷商殤觴","ㄕㄤˇ":"晌賞","ㄕㄤˋ":"上尚","ㄕㄥ":"升昇牲生甥笙聲陞","ㄕㄥˇ":"省","ㄕㄥˊ":"繩","ㄕㄥˋ":"剩勝盛聖賸","ㄕㄨ":"倏叔抒書梳樞橾殊淑疏舒菽蔬輸","ㄕㄨˇ":"屬暑曙署薯藷蜀黍鼠","ㄕㄨˊ":"塾孰熟贖","ㄕㄨˋ":"墅庶恕戍數朮束樹漱術豎述","ㄕㄨㄚ":"刷","ㄕㄨㄚˇ":"耍","ㄕㄨㄛ":"說","ㄕㄨㄛˋ":"妁朔爍碩鑠","ㄕㄨㄞ":"摔衰","ㄕㄨㄞˇ":"甩","ㄕㄨㄞˋ":"帥蟀","ㄕㄨㄟˇ":"水","ㄕㄨㄟˊ":"誰","ㄕㄨㄟˋ":"睡稅","ㄕㄨㄢ":"拴栓閂","ㄕㄨㄢˋ":"涮","ㄕㄨㄣˇ":"吮","ㄕㄨㄣˋ":"瞬舜順","ㄕㄨㄤ":"孀雙霜","ㄕㄨㄤˇ":"塽爽","ㄖˋ":"日","ㄖㄜˇ":"惹","ㄖㄜˋ":"熱","ㄖㄠˇ":"擾","ㄖㄠˊ":"嬈橈饒","ㄖㄠˋ":"繞","ㄖㄡˊ":"揉柔蹂鞣","ㄖㄡˋ":"肉","ㄖㄢˇ":"冉染苒","ㄖㄢˊ":"然燃髯","ㄖㄣˇ":"忍稔荏","ㄖㄣˊ":"人仁壬","ㄖㄣˋ":"仞任刃妊紉衽認軔韌飪","ㄖㄤˇ":"嚷壤攘","ㄖㄤˊ":"瓤禳","ㄖㄤˋ":"讓","ㄖㄥ":"扔","ㄖㄥˊ":"仍","ㄖㄨˇ":"乳汝辱","ㄖㄨˊ":"儒嚅如孺濡燸茹蠕","ㄖㄨˋ":"入褥","ㄖㄨㄛˋ":"偌弱篛若鶸","ㄖㄨㄟˇ":"蕊","ㄖㄨㄟˋ":"瑞睿銳","ㄖㄨㄢˇ":"軟阮","ㄖㄨㄣˋ":"潤閏","ㄖㄨㄥ":"茸","ㄖㄨㄥˇ":"冗","ㄖㄨㄥˊ":"容嶸戎榕榮溶熔絨蓉融鎔","ㄗ":"咨姿孜孳淄滋玆緇茲訾諮貲資輜錙髭","ㄗˇ":"姊梓滓籽紫","ㄗˋ":"字恣漬自","ㄗㄚ":"匝紮臢","ㄗㄚˇ":"咋","ㄗㄚˊ":"偺砸雜","ㄗㄜˊ":"則嘖擇澤笮責","ㄗㄜˋ":"仄","ㄗㄞ":"哉栽災","ㄗㄞˇ":"仔宰","ㄗㄞˋ":"再在載","ㄗㄟˊ":"賊鯽","ㄗㄠ":"糟遭","ㄗㄠˇ":"早棗澡藻蚤","ㄗㄠˊ":"鑿","ㄗㄠˋ":"噪灶燥皂譟躁造","ㄗㄡ":"鄒鄹陬","ㄗㄡˇ":"走","ㄗㄡˋ":"奏揍","ㄗㄢ":"簪","ㄗㄢˊ":"咱","ㄗㄢˋ":"瓚讚贊鏨","ㄗㄣˇ":"怎","ㄗㄤ":"臧贓髒","ㄗㄤˋ":"奘臟葬","ㄗㄥ":"增憎繒","ㄗㄥˋ":"贈","ㄗㄨ":"租","ㄗㄨˇ":"俎祖組詛阻","ㄗㄨˊ":"卒族足鏃","ㄗㄨㄛˇ":"佐左","ㄗㄨㄛˊ":"昨琢","ㄗㄨㄛˋ":"作做坐座祚","ㄗㄨㄟˇ":"嘴","ㄗㄨㄟˋ":"最罪蕞醉","ㄗㄨㄢ":"鑽","ㄗㄨㄢˇ":"纂","ㄗㄨㄣ":"尊樽遵","ㄗㄨㄣˇ":"撙","ㄗㄨㄥ":"宗棕蹤鬃","ㄗㄨㄥˇ":"傯總","ㄗㄨㄥˋ":"粽綜縱","ㄘ":"疵","ㄘˇ":"此","ㄘˊ":"慈瓷磁祠茨詞辭雌","ㄘˋ":"伺刺次賜","ㄘㄚ":"擦","ㄘㄜˋ":"側冊廁惻測策","ㄘㄞ":"猜","ㄘㄞˇ":"彩採睬綵踩采","ㄘㄞˊ":"才材纔裁財","ㄘㄞˋ":"菜蔡","ㄘㄠ":"操糙","ㄘㄠˇ":"草","ㄘㄠˊ":"嘈曹槽漕","ㄘㄡˋ":"湊輳","ㄘㄢ":"參餐","ㄘㄢˇ":"慘","ㄘㄢˊ":"慚殘蠶","ㄘㄢˋ":"孱摻燦璨","ㄘㄣˊ":"岑涔","ㄘㄤ":"倉傖滄艙蒼","ㄘㄤˊ":"藏","ㄘㄥˊ":"層曾","ㄘㄨ":"粗","ㄘㄨˋ":"促簇蹙蹴醋","ㄘㄨㄛ":"搓撮磋蹉","ㄘㄨㄛˊ":"嵯","ㄘㄨㄛˋ":"厝挫措銼錯","ㄘㄨㄟ":"催崔摧","ㄘㄨㄟˇ":"璀","ㄘㄨㄟˋ":"悴淬瘁粹翠脆萃","ㄘㄨㄢˋ":"爨竄篡","ㄘㄨㄣ":"村皴","ㄘㄨㄣˇ":"忖","ㄘㄨㄣˊ":"存","ㄘㄨㄣˋ":"吋寸","ㄘㄨㄥ":"匆囪樅聰蔥","ㄘㄨㄥˊ":"叢從淙","ㄙ":"司嘶廝思撕斯私絲鷥","ㄙˇ":"死","ㄙˋ":"兕嗣四姒寺巳泗祀耜肆飼駟","ㄙㄚ":"撒","ㄙㄚˇ":"灑","ㄙㄚˋ":"卅薩颯","ㄙㄜˋ":"嗇圾澀瑟穡色","ㄙㄞ":"塞腮鰓","ㄙㄞˋ":"賽","ㄙㄠ":"搔繅騷","ㄙㄠˇ":"嫂掃","ㄙㄡ":"搜艘蒐颼餿","ㄙㄡˇ":"叟嗾擻藪","ㄙㄡˋ":"嗽","ㄙㄢ":"三","ㄙㄢˇ":"傘糝","ㄙㄢˋ":"散","ㄙㄣ":"森","ㄙㄤ":"桑","ㄙㄤˇ":"嗓","ㄙㄤˋ":"喪","ㄙㄥ":"僧","ㄙㄨ":"囌甦穌蘇酥","ㄙㄨˊ":"俗","ㄙㄨˋ":"嗉塑夙宿溯簌粟素肅訴速","ㄙㄨㄛ":"唆娑梭簑縮蓑","ㄙㄨㄛˇ":"所瑣索鎖","ㄙㄨㄟ":"睢綏雖","ㄙㄨㄟˇ":"髓","ㄙㄨㄟˊ":"隋隨","ㄙㄨㄟˋ":"歲燧碎祟穗誶遂邃隧","ㄙㄨㄢ":"痠酸","ㄙㄨㄢˋ":"算蒜","ㄙㄨㄣ":"孫蓀飧","ㄙㄨㄣˇ":"損榫筍","ㄙㄨㄥ":"崧嵩忪松淞鬆","ㄙㄨㄥˇ":"悚慫聳","ㄙㄨㄥˋ":"宋訟誦送頌","ㄚ":"阿","ㄛ":"喔噢","ㄛˊ":"哦","ㄜ":"婀","ㄜˊ":"俄娥峨蛾訛額鵝","ㄜˋ":"厄呃噩堊惡愕扼萼詻軛遏鄂鍔顎餓鱷","ㄞ":"哀哎唉噯埃挨欸","ㄞˇ":"矮藹靄","ㄞˊ":"捱皚","ㄞˋ":"愛曖璦礙艾閡隘","ㄠ":"凹","ㄠˇ":"媼拗襖","ㄠˊ":"嗷敖熬翱聱遨鏖鼇","ㄠˋ":"傲奧懊澳","ㄡ":"歐毆甌鷗","ㄡˇ":"偶嘔耦藕","ㄢ":"安庵氨菴諳鞍鵪","ㄢˇ":"俺銨","ㄢˋ":"岸按暗案黯","ㄣ":"恩","ㄣˊ":"嗯","ㄤ":"骯","ㄤˊ":"昂","ㄤˋ":"盎","ㄥ":"鞥","ㄦˇ":"洱爾耳邇餌","ㄦˊ":"儿兒而","ㄦˋ":"二貳","ㄧ":"一伊依咿噫壹揖漪衣醫","ㄧˇ":"乙以倚偯已旖椅矣蟻","ㄧˊ":"儀咦圯夷姨宜彝怡栘沂疑痍移胰訑貽迆迤遺頤飴","ㄧˋ":"亦佚佾億刈劓囈奕屹帟弈弋役意憶懿抑易毅浥液溢異疫益睪縊繹義羿翌翳翼肄臆藝蜴裔詣誼譯議軼逸邑鎰驛","ㄧㄚ":"丫壓押鴉鴨","ㄧㄚˇ":"啞雅","ㄧㄚˊ":"崖涯牙琊芽蚜衙","ㄧㄚˋ":"亞氬訝軋","ㄧㄛ":"唷喲","ㄧㄝ":"噎掖暍椰","ㄧㄝˇ":"也冶野","ㄧㄝˊ":"爺耶","ㄧㄝˋ":"夜曄曳業腋葉謁鄴靨頁","ㄧㄠ":"吆夭妖腰邀","ㄧㄠˇ":"咬杳窈舀","ㄧㄠˊ":"堯姚搖榣爻瑤窯肴謠遙餚","ㄧㄠˋ":"曜耀藥要鑰鷂","ㄧㄡ":"優幽悠憂攸","ㄧㄡˇ":"友有牖莠酉黝","ㄧㄡˊ":"尢尤油游猶猷由疣遊郵鈾魷","ㄧㄡˋ":"佑侑又右囿宥幼柚祐誘釉鼬","ㄧㄢ":"嫣淹湮焉煙胭腌菸醃","ㄧㄢˇ":"偃儼兗奄掩演眼縯衍郾魘鼴","ㄧㄢˊ":"嚴妍岩巖延檐沿炎癌研筵簷言閻顏鹽","ㄧㄢˋ":"厭咽唁嚥堰宴彥晏焰燄燕硯艷諺豔贗釅雁饜驗","ㄧㄣ":"因姻慇殷氤茵蔭陰音","ㄧㄣˇ":"尹引癮蚓隱飲","ㄧㄣˊ":"吟垠夤寅淫鄞銀霪","ㄧㄣˋ":"印胤","ㄧㄤ":"央殃泱秧鞅鴦","ㄧㄤˇ":"仰氧癢養","ㄧㄤˊ":"佯徉揚暘楊洋烊煬瘍羊鍚陽颺","ㄧㄤˋ":"怏恙樣漾","ㄧㄥ":"嚶嬰應櫻瑛瓔纓罌膺英鶯鷹鸚","ㄧㄥˇ":"影穎郢","ㄧㄥˊ":"塋嬴楹瀛熒營瑩盈縈螢蠅贏迎","ㄧㄥˋ":"映硬","ㄨ":"嗚圬屋巫汙污烏誣鎢","ㄨˇ":"五伍侮午嫵憮捂武舞鵡","ㄨˊ":"吳吾唔梧毋無蕪蜈鼯","ㄨˋ":"兀務勿塢寤悟戊晤物誤霧騖","ㄨㄚ":"媧挖窪蛙","ㄨㄚˇ":"瓦","ㄨㄚˊ":"娃","ㄨㄚˋ":"襪","ㄨㄛ":"倭撾渦窩萵蝸","ㄨㄛˇ":"我","ㄨㄛˋ":"握擭斡沃渥臥齷","ㄨㄞ":"歪","ㄨㄞˇ":"崴","ㄨㄞˋ":"外","ㄨㄟ":"偎威巍煨萎薇逶","ㄨㄟˇ":"偉偽委娓尾洧猥痿緯葦諉鮪","ㄨㄟˊ":"危唯圍圩帷幃微惟桅濰維違闈韋","ㄨㄟˋ":"位味喂尉慰未渭為畏胃蔚衛褽謂餵魏","ㄨㄢ":"剜彎灣蜿豌","ㄨㄢˇ":"婉宛惋挽晚皖碗綰輓","ㄨㄢˊ":"丸完汍玩頑","ㄨㄢˋ":"腕萬","ㄨㄣ":"塭溫瘟","ㄨㄣˇ":"刎吻抆穩紊","ㄨㄣˊ":"文玟紋聞蚊雯","ㄨㄣˋ":"問汶","ㄨㄤ":"汪","ㄨㄤˇ":"往惘枉網罔輞魍","ㄨㄤˊ":"亡王","ㄨㄤˋ":"妄忘旺望","ㄨㄥ":"嗡翁","ㄨㄥˇ":"蓊","ㄨㄥˋ":"甕","ㄩ":"淤瘀紆迂","ㄩˇ":"予圄圉宇嶼庾敔禹羽與語雨齬","ㄩˊ":"于余俞妤娛愉愚於榆歟渝漁瑜盂禺竽腴臾萸虞蝓褕覦諛輿逾隅雩餘魚","ㄩˋ":"喻域堉嫗寓峪御愈慾昱欲毓浴澦煜燠獄玉瘉癒禦籲聿育芋裕諭譽豫遇郁預馭鬱","ㄩㄝ":"曰約","ㄩㄝˋ":"刖岳嶽悅月玥籥粵越躍軏閱","ㄩㄢ":"冤淵鳶鴛","ㄩㄢˇ":"遠","ㄩㄢˊ":"元原員園圓垣援沅湲源爰猿緣袁轅騵","ㄩㄢˋ":"媛怨愿苑院願","ㄩㄣ":"暈氳","ㄩㄣˇ":"允隕","ㄩㄣˊ":"云勻昀筠紜耘芸雲","ㄩㄣˋ":"孕慍熨蘊運醞韻","ㄩㄥ":"佣傭壅庸慵擁臃邕鄘雍","ㄩㄥˇ":"俑勇恿永泳涌湧甬蛹詠踴","ㄩㄥˋ":"用"};
+const ZY_PH={"一數":"ㄧ ㄕㄨˇ","一隻":"ㄧ ㄓ","一點":"ㄧ ㄉㄧㄢˇ","么麼":"ㄧㄠ ㄇㄛˊ","乩勣":"ㄐㄧ ㄐㄧˋ","了解":"ㄌㄧㄠˇ ㄐㄧㄝˇ","便宜":"ㄆㄧㄢˊ ˙ㄧ","值得":"ㄓˊ ˙ㄉㄜ","假日":"ㄐㄧㄚˋ ㄖˋ","僕匍":"ㄆㄨ ㄆㄨˊ","划劃":"ㄏㄨㄚˊ ㄏㄨㄚˊ","劊匱":"ㄍㄨㄟˋ ㄎㄨㄟˋ","匝紮":"ㄗㄚ ㄓㄚ","卷捲":"ㄐㄩㄢˋ ㄐㄩㄢˋ","取得":"ㄑㄩˇ ㄉㄜˊ","吒喳":"ㄓㄚˋ ㄓㄚ","呵喝":"ㄏㄜ ㄏㄜˋ","喔喔":"ㄨㄛ ㄨㄛ","嗜好":"ㄕˋ ㄏㄠˋ","嚕擄":"ㄌㄨ ㄌㄨˇ","好奇":"ㄏㄠˋ ㄑㄧˊ","子女":"ㄗˇ ㄋㄩˇ","家長":"ㄐㄧㄚ ㄓㄤˇ","對應":"ㄉㄨㄟˋ ㄧㄥˋ","幀政":"ㄓㄣ ㄓㄥˋ","幾格":"ㄐㄧˇ ㄍㄜˊ","弟弟":"ㄉㄧˋ ˙ㄉㄧ","得到":"ㄉㄜˊ ㄉㄠˋ","意思":"ㄧˋ ˙ㄙ","應用":"ㄧㄥˋ ㄩㄥˋ","成績":"ㄔㄥˊ ㄐㄧˋ","成長":"ㄔㄥˊ ㄓㄤˇ","挑戰":"ㄊㄧㄠˇ ㄓㄢˋ","捱皚":"ㄞ ㄞˊ","敢桿":"ㄍㄢˇ ㄍㄢ","數一":"ㄕㄨˇ ㄧ","數數":"ㄕㄨˇ ㄕㄨˇ","星期":"ㄒㄧㄥ ㄑㄧˊ","更新":"ㄍㄥ ㄒㄧㄣ","杉柵":"ㄕㄢ ㄓㄚˋ","杏興":"ㄒㄧㄥˋ ㄒㄧㄥ","村長":"ㄘㄨㄣ ㄓㄤˇ","枕頭":"ㄓㄣˇ ˙ㄊㄡ","校長":"ㄒㄧㄠˋ ㄓㄤˇ","格長":"ㄍㄜˊ ㄔㄤˊ","歉縴":"ㄑㄧㄢˋ ㄒㄧㄢ","歸還":"ㄍㄨㄟ ㄏㄨㄢˊ","比長":"ㄅㄧˇ ㄔㄤˊ","渾琿":"ㄏㄨㄣˊ ㄏㄨㄟ","湯匙":"ㄊㄤ ㄔˊ","漂亮":"ㄆㄧㄠˋ ㄌㄧㄤˋ","潑頗":"ㄆㄛ ㄆㄛˇ","為主":"ㄨㄟˊ ㄓㄨˇ","照片":"ㄓㄠˋ ㄆㄧㄢ","猙癥":"ㄓㄥ ㄓㄥˋ","獰苧":"ㄋㄧㄥˊ ㄓㄨˋ","獲得":"ㄏㄨㄛˋ ㄉㄜˊ","王子":"ㄨㄤˊ ㄗˇ","生長":"ㄕㄥ ㄓㄤˇ","畋鈿":"ㄊㄧㄢˊ ㄉㄧㄢˋ","番茄":"ㄈㄢ ㄑㄧㄝˊ","當天":"ㄉㄤˋ ㄊㄧㄢ","發醱":"ㄈㄚ ㄆㄛˋ","的當":"ㄉㄧˊ ㄉㄤˋ","盞輾":"ㄓㄢˇ ㄋㄧㄢˇ","相機":"ㄒㄧㄤˋ ㄐㄧ","睡著":"ㄕㄨㄟˋ ㄓㄠˊ","睡覺":"ㄕㄨㄟˋ ㄐㄧㄠˋ","睢綏":"ㄙㄨㄟ ㄙㄨㄟˊ","瞋縝":"ㄔㄣ ㄓㄣˇ","瞟縹":"ㄆㄧㄠˇ ㄆㄧㄠ","石頭":"ㄕˊ ˙ㄊㄡ","禦籲":"ㄩˋ ㄒㄩ","禾紇":"ㄏㄜˊ ㄍㄜ","空格":"ㄎㄨㄥˋ ㄍㄜˊ","空白":"ㄎㄨㄥˋ ㄅㄞˊ","空隙":"ㄎㄨㄥˋ ㄒㄧˋ","累積":"ㄌㄟˇ ㄐㄧ","累計":"ㄌㄟˇ ㄐㄧˋ","緝績":"ㄐㄧ ㄐㄧˋ","肚子":"ㄉㄨˇ ˙ㄗ","胰訑":"ㄧˊ ㄧˋ","興奮":"ㄒㄧㄥ ㄈㄣˋ","舌頭":"ㄕㄜˊ ˙ㄊㄡ","舔靦":"ㄊㄧㄢˇ ㄇㄧㄢˇ","舶蔔":"ㄅㄛˊ ˙ㄅㄛ","船長":"ㄔㄨㄢˊ ㄓㄤˇ","艾閡":"ㄞˋ ㄏㄜˊ","莧蜆":"ㄒㄧㄢˋ ㄒㄧㄢˇ","華譁":"ㄏㄨㄚˊ ㄏㄨㄚ","蘚銑":"ㄒㄧㄢˇ ㄒㄧˇ","蘿蔔":"ㄌㄨㄛˊ ˙ㄅㄛ","處罰":"ㄔㄨˇ ㄈㄚˊ","要求":"ㄧㄠ ㄑㄧㄡˊ","覺得":"ㄐㄩㄝˊ ˙ㄉㄜ","角色":"ㄐㄩㄝˊ ㄙㄜˋ","訌鬨":"ㄏㄨㄥˋ ㄏㄨㄥˇ","訐詰":"ㄐㄧㄝˊ ㄐㄧˊ","記得":"ㄐㄧˋ ˙ㄉㄜ","詖賁":"ㄅㄧˋ ㄅㄣ","詢馴":"ㄒㄩㄣˊ ㄒㄩㄣˋ","誚譙":"ㄑㄧㄠˋ ㄑㄧㄠˊ","誰的":"ㄕㄟˊ ˙ㄉㄜ","調整":"ㄊㄧㄠˊ ㄓㄥˇ","譏跡":"ㄐㄧ ㄐㄧˋ","豺齜":"ㄔㄞˊ ㄗ","賊鯽":"ㄗㄟˊ ㄐㄧˋ","贓髒":"ㄗㄤ ㄗㄤˋ","跡蹟":"ㄐㄧˋ ㄐㄧˋ","蹄銻":"ㄊㄧˊ ㄊㄧ","較長":"ㄐㄧㄠˋ ㄔㄤˊ","返釩":"ㄈㄢˇ ㄈㄢˊ","迪鏑":"ㄉㄧˊ ㄉㄧ","迫釙":"ㄆㄛˋ ㄆㄛ","這個":"ㄓㄜˋ ˙ㄍㄜ","還給":"ㄏㄨㄢˊ ㄍㄟˇ","那個":"ㄋㄚˋ ˙ㄍㄜ","部分":"ㄅㄨˋ ㄈㄣˋ","郵差":"ㄧㄡˊ ㄔㄞ","鄗鎬":"ㄏㄠˋ ㄍㄠˇ","酈鎘":"ㄌㄧˋ ㄍㄜˊ","重新":"ㄔㄨㄥˊ ㄒㄧㄣ","重複":"ㄔㄨㄥˊ ㄈㄨˋ","銀行":"ㄧㄣˊ ㄏㄤˊ","錚鯖":"ㄓㄥ ㄑㄧㄥ","長大":"ㄓㄤˇ ㄉㄚˋ","長短":"ㄔㄤˊ ㄉㄨㄢˇ","間隔":"ㄐㄧㄢˋ ㄍㄜˊ","閣閤":"ㄍㄜˊ ㄏㄜˊ","闋闕":"ㄑㄩㄝˋ ㄑㄩㄝ","關卡":"ㄍㄨㄢ ㄑㄧㄚˇ","霤餾":"ㄌㄧㄡˋ ㄌㄧㄡˊ","鞋頡":"ㄒㄧㄝˊ ㄐㄧㄝˊ","音樂":"ㄧㄣ ㄩㄝˋ","頭髮":"ㄊㄡˊ ㄈㄚˇ","髒的":"ㄗㄤˋ ˙ㄉㄜ","高麗":"ㄍㄠ ㄌㄧˊ","鬍鵠":"ㄏㄨˊ ㄍㄨˇ"};
 
 /* ==================== 注音開關 ==================== */
 // 國字右邊加直式注音。不加的地方:家長管理區、下拉選單、輸入框、畫布/圖形,以及標了 .nozy 的元素
@@ -4140,6 +4517,7 @@ window.addEventListener("scroll",()=>{
 render();
 applyGentle();
 ["wordGrade","todayGrade"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=String(childGrade());});
+renderZh();
 checkShareHash();
 setTimeout(checkFirstSetup,400);
 addEventListener("hashchange",checkShareHash);
