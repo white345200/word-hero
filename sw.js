@@ -1,5 +1,5 @@
 // Word Hero service worker:本站檔案先用快取(離線可玩),背景再更新;CDN(Tesseract/QR)第一次連網後也會存起來
-const CACHE = "wordhero-v3";
+const CACHE = "wordhero-v4";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
