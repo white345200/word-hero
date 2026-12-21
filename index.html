@@ -204,6 +204,12 @@ nav button{background:rgba(255,255,255,.22);color:var(--hdr-text);padding:7px 10
 .pet-choose button{background:var(--card);color:var(--text);font-size:40px;padding:14px 8px;border:1px solid var(--border)}
 .pet-choose button small{display:block;font-size:12px;color:var(--accent);margin-top:4px}
 .profile-bar{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;background:rgba(0,0,0,.12);padding:6px;border-radius:10px;margin-top:6px}
+.pf-gender{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.pf-gender button{flex:1;min-width:90px;font-size:17px;padding:12px 8px;background:var(--card2);color:var(--text);border:2px solid var(--border)}
+.pf-gender button.on{border-color:var(--btn);background:var(--btn);color:var(--btn-text)}
+.pf-emo{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.pf-emo button{font-size:24px;padding:6px 8px;background:var(--card2);border:2px solid transparent;margin:0}
+.pf-emo button.on{border-color:var(--btn)}
 .profile-bar select{padding:4px 6px;width:auto;margin:0;max-width:180px}
 .profile-bar button{background:rgba(255,255,255,.25);color:var(--hdr-text);padding:4px 8px;margin:0;font-size:12px}
 #rushTimer{font-size:56px;text-align:center;font-weight:bold;color:var(--accent);margin:8px 0;font-family:monospace}
@@ -362,7 +368,7 @@ table.mini th,table.mini td{border-bottom:1px solid var(--border);padding:5px 4p
 <span>👤</span>
 <select id="profileSel" onchange="switchProfile(this.value)"></select>
 <button onclick="addProfile()">➕ 新孩子</button>
-<button onclick="renameProfile()">✏️ 改名</button>
+<button onclick="renameProfile()">✏️ 設定</button>
 <button onclick="deleteProfile()">🗑️ 刪除</button>
 </div>
 <nav id="mainNav"></nav>
@@ -912,25 +918,71 @@ function switchProfile(id){
  snapshotLoad(id);
  location.reload();
 }
-function addProfile(){
- const name=prompt("新孩子的名字?","小勇者 2 號");if(!name)return;
- const emoji=prompt("選一個表情符號(例如 🧒 👦 👧 🧑 👶):","🧒")||"🧒";
- const id="p"+Date.now();
- snapshotSave(currentProfile);
- PROFILE_KEYS.forEach(k=>localStorage.removeItem(k));
- profiles.list.push({id,name:name.trim(),emoji:emoji.trim()});
- localStorage.setItem("wh_profiles",JSON.stringify(profiles));
- currentProfile=id;
- localStorage.setItem("wh_current_profile",id);
- location.reload();
+/* 孩子設定(名字/性別/頭像) */
+const GENDER_EMO={boy:["👦","🐯","🦁","🐶","🦖","🚀"],girl:["👧","🐰","🦄","🐱","🦋","🌸"],none:["🧒","🐼","🦊","🐨","🐸","⭐"]};
+let pfDraft=null;
+function curProf(){return profiles.list.find(x=>x.id===currentProfile);}
+function profileForm(mode){
+ const p=curProf()||{};
+ pfDraft={mode,name:mode==="add"?"":(p.name||"小勇者"),gender:mode==="add"?"":(p.gender||""),emoji:mode==="add"?"":(p.emoji||"🧒")};
+ renderProfileForm();
 }
-function renameProfile(){
- const p=profiles.list.find(x=>x.id===currentProfile);if(!p)return;
- const name=prompt("改名字:",p.name);if(!name)return;
- const emoji=prompt("改表情符號:",p.emoji)||p.emoji;
- p.name=name.trim();p.emoji=emoji.trim();
+function pfSync(){const el=document.getElementById("pfName");if(el&&pfDraft)pfDraft.name=el.value;}
+function renderProfileForm(){
+ const d=pfDraft,g=d.gender||"none";
+ const emos=[...new Set([...(d.emoji?[d.emoji]:[]),...GENDER_EMO[g]])];
+ const title=d.mode==="add"?"➕ 新增孩子":d.mode==="first"?"👋 歡迎來到 Word Hero!":"✏️ 孩子設定";
+ showModal(`<h2>${title}</h2>
+ ${d.mode==="first"?'<p class="small">先幫勇者設定一下,之後可以按上方「✏️ 設定」修改。</p>':""}
+ <label><b>名字</b></label>
+ <input id="pfName" value="${escapeHtml(d.name)}" placeholder="例如:小明" maxlength="12" oninput="pfDraft.name=this.value">
+ <div style="margin-top:8px"><b>性別</b></div>
+ <div class="pf-gender">
+  <button class="${d.gender==="boy"?"on":""}" onclick="pfSetGender('boy')">👦 男生</button>
+  <button class="${d.gender==="girl"?"on":""}" onclick="pfSetGender('girl')">👧 女生</button>
+  <button class="${d.gender==="none"?"on":""}" onclick="pfSetGender('none')">🧒 不指定</button>
+ </div>
+ <div><b>頭像</b></div>
+ <div class="pf-emo">${emos.map(e=>`<button class="${e===d.emoji?"on":""}" onclick="pfSync();pfDraft.emoji='${e}';renderProfileForm()">${e}</button>`).join("")}</div>
+ <p class="small">性別會改變勇者的樣子(例如 👦/👧、🦸‍♂️/🦸‍♀️),王子、公主等所有裝備都可以自由選擇。</p>
+ <div id="pfMsg" class="small" style="color:var(--ng)"></div>
+ <div style="display:flex;gap:8px;margin-top:6px">
+  <button onclick="pfSave()">✅ 儲存</button>
+  ${d.mode==="first"?"":'<button style="background:var(--btn2);color:var(--btn2-text)" onclick="closeModal()">取消</button>'}
+ </div>`);
+}
+function pfSetGender(g){
+ pfSync();const d=pfDraft;
+ const auto=!d.emoji||Object.values(GENDER_EMO).some(a=>a[0]===d.emoji);
+ d.gender=g;if(auto)d.emoji=GENDER_EMO[g][0];
+ renderProfileForm();
+}
+function pfSave(){
+ const d=pfDraft,msg=document.getElementById("pfMsg");
+ d.name=(document.getElementById("pfName").value||"").trim();
+ if(!d.name){msg.textContent="請輸入名字喔!";return;}
+ if(!d.gender){msg.textContent="請選擇性別(也可以選「不指定」)。";return;}
+ const emoji=d.emoji||GENDER_EMO[d.gender][0];
+ if(d.mode==="add"){
+  const id="p"+Date.now();
+  snapshotSave(currentProfile);
+  PROFILE_KEYS.forEach(k=>localStorage.removeItem(k));
+  profiles.list.push({id,name:d.name,emoji,gender:d.gender});
+  localStorage.setItem("wh_profiles",JSON.stringify(profiles));
+  currentProfile=id;localStorage.setItem("wh_current_profile",id);
+  location.reload();return;
+ }
+ const p=curProf();p.name=d.name;p.emoji=emoji;p.gender=d.gender;
  localStorage.setItem("wh_profiles",JSON.stringify(profiles));
- renderProfileSel();
+ closeModal();renderProfileSel();
+ if(typeof renderWardrobe==="function")renderWardrobe();
+ if(typeof render==="function")render();
+}
+function addProfile(){profileForm("add");}
+function renameProfile(){profileForm("edit");}
+function checkFirstSetup(){
+ const p=curProf();
+ if(p&&!p.gender&&!document.getElementById("modal").classList.contains("show"))profileForm("first");
 }
 function deleteProfile(){
  if(profiles.list.length<=1)return alert("至少保留一位孩子!");
@@ -1164,7 +1216,7 @@ function importWords(){
 }
 function exportBackup(){
   const curP=profiles.list.find(x=>x.id===currentProfile);
-  const backup={app:"Word Hero",version:3.6,exportedAt:new Date().toISOString(),profileName:curP?.name,profileEmoji:curP?.emoji,words,review,unlocked,score,coins,bestiary,badges,inventory,stats,streakData,dailyTask,parts,built,puzzleGot,puzzleDone,pet,rushRec,mathRec,avatar,storyRead,todayData,todayOnly,mem,focusLog,focusCfg};
+  const backup={app:"Word Hero",version:3.6,exportedAt:new Date().toISOString(),profileName:curP?.name,profileEmoji:curP?.emoji,profileGender:curP?.gender,words,review,unlocked,score,coins,bestiary,badges,inventory,stats,streakData,dailyTask,parts,built,puzzleGot,puzzleDone,pet,rushRec,mathRec,avatar,storyRead,todayData,todayOnly,mem,focusLog,focusCfg};
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;
   a.download="word-hero-backup-"+today()+".json";a.click();URL.revokeObjectURL(url);
@@ -1190,6 +1242,7 @@ function importBackup(event){
     if(d.rushRec)rushRec=d.rushRec;
     if(d.mathRec)mathRec=d.mathRec;
     if(d.avatar)avatar=d.avatar;
+    if(d.profileGender){const cp=profiles.list.find(x=>x.id===currentProfile);if(cp&&!cp.gender){cp.gender=d.profileGender;localStorage.setItem("wh_profiles",JSON.stringify(profiles));}}
     if(Array.isArray(d.storyRead))storyRead=d.storyRead;
     if(d.todayData&&Array.isArray(d.todayData.list))todayData=d.todayData;
     if(typeof d.todayOnly==="boolean")todayOnly=d.todayOnly;
@@ -2919,7 +2972,13 @@ const WARDROBE={
  acc:[{id:"none",em:"",nm:"拿掉配件",pr:0},{id:"cap",em:"🧢",nm:"棒球帽",pr:30},{id:"tophat",em:"🎩",nm:"紳士帽",pr:60},{id:"helmet",em:"⛑️",nm:"頭盔",pr:80},{id:"glasses",em:"🕶️",nm:"墨鏡",pr:80},{id:"shield",em:"🛡️",nm:"盾牌",pr:120},{id:"crown",em:"👑",nm:"皇冠",pr:250}]
 };
 let wardTab="body";
-function wItem(slot,id){return WARDROBE[slot].find(x=>x.id===id)||WARDROBE[slot][0];}
+const GENDER_BODY={kid:{boy:"👦",girl:"👧"},wizard:{boy:"🧙‍♂️",girl:"🧙‍♀️"},fairy:{boy:"🧚‍♂️",girl:"🧚‍♀️"},super:{boy:"🦸‍♂️",girl:"🦸‍♀️"},astro:{boy:"👨‍🚀",girl:"👩‍🚀"}};
+function wItem(slot,id){
+ const it=WARDROBE[slot].find(x=>x.id===id)||WARDROBE[slot][0];
+ const g=(profiles.list.find(x=>x.id===currentProfile)||{}).gender;
+ const v=slot==="body"&&GENDER_BODY[it.id]&&GENDER_BODY[it.id][g];
+ return v?{...it,em:v}:it;
+}
 function heroFig(){return wItem("acc",avatar.acc).em+wItem("body",avatar.body).em+wItem("weapon",avatar.weapon).em;}
 function renderWardrobe(){
  const fig=heroFig();
@@ -2931,7 +2990,7 @@ function renderWardrobe(){
  document.getElementById("wardGrid").innerHTML=WARDROBE[wardTab].map(it=>{
   const key=wardTab+":"+it.id;const own=avatar.owned.includes(key);const on=avatar[wardTab]===it.id;
   const btn=on?`<button disabled>✅ 穿戴中</button>`:own?`<button onclick="wardEquip('${wardTab}','${it.id}')">👕 換上</button>`:`<button onclick="wardBuy('${wardTab}','${it.id}')">🪙 ${it.pr}</button>`;
-  return `<div class="ward-item ${on?"on":""}"><div class="em">${it.em||"🚫"}</div><div class="nm">${it.nm}</div>${btn}</div>`;
+  return `<div class="ward-item ${on?"on":""}"><div class="em">${wItem(wardTab,it.id).em||"🚫"}</div><div class="nm">${it.nm}</div>${btn}</div>`;
  }).join("");
 }
 function setWardTab(t){wardTab=t;renderWardrobe();}
@@ -3187,6 +3246,7 @@ window.addEventListener("scroll",()=>{
 render();
 applyGentle();
 checkShareHash();
+setTimeout(checkFirstSetup,400);
 addEventListener("hashchange",checkShareHash);
 zyApply();
 startGame();
