@@ -368,12 +368,21 @@ table.mini th,table.mini td{border-bottom:1px solid var(--border);padding:5px 4p
 .zh-wtop{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;font-family:"DFKai-SB","BiauKai","標楷體","Kaiti TC","STKaiti","TW-Kai",serif}
 .zh-wc{font-size:44px}.zh-ww{font-size:28px}
 .unit-grid button .small{display:block;font-weight:normal}
+.auto-cd{text-align:center;font-size:15px;margin:4px 0;color:var(--muted)}
+.auto-cd b{font-size:20px;color:var(--text)}
+.auto-cd button{padding:4px 10px;font-size:13px;margin-left:6px}
+.auto-cfg{font-size:13px;margin:8px 0;line-height:2.2}
+.auto-cfg select{width:auto;display:inline-block;margin:0 4px;padding:3px 6px;font-size:13px}
 .unit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .unit-grid button{background:var(--card);color:var(--text);border:1px solid var(--border);margin:0;padding:10px 6px;text-align:center}
 .unit-grid button .ue{font-size:28px;display:block}
 .unit-grid button .us{font-size:13px;color:var(--accent);display:block;margin-top:2px}
 .math-q{text-align:center;padding:12px 6px;font-size:22px;line-height:1.6}
 .math-big{font-size:40px;font-weight:bold;letter-spacing:2px}
+.math-txt{font-size:21px;text-align:left;max-width:560px;margin:6px auto;line-height:1.75}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 3px;font-size:.85em}
+.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.math-q svg{max-width:100%}
 .math-row{font-size:32px;line-height:1.3}
 .math-a{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .math-a button{min-height:60px;font-size:22px;background:var(--choice);color:var(--choice-text);border:1px solid var(--border);margin:0}
@@ -892,22 +901,25 @@ table.mini th,table.mini td{border-bottom:1px solid var(--border);padding:5px 4p
 <button onclick="useItem('heal')">💊 補血(-1 道具)</button>
 </div>
 <button id="next" class="hidden" onclick="nextQuestion()">下一題 ➜</button>
+<div class="auto-cfg"></div>
 </div>
 </section>
 
 <!-- 數學冒險 -->
 <section class="panel" id="sec-math">
 <h2>🔢 數學冒險</h2>
-<p class="small">小一數學單元(依 108 課綱共通內容,各出版社順序可能不同,請依孩子學校進度挑單元)。每回 10 題,答對一樣有金幣、零件、拼圖和寵物經驗。</p>
+<p class="small">1~6 年級單元名稱參考翰林版課本順序(一~四年級依均一「類翰林版」目錄、五~六年級依翰林 114 學年度),題目由程式自動出題,和課本題目不同。每回 10 題,答對一樣有金幣、零件、拼圖和寵物經驗。⭐ 是孩子設定的年級。</p>
 <div id="mathSetup">
-<h3>📗 一年級上學期</h3><div class="unit-grid" id="mathUnits1"></div>
-<h3>📘 一年級下學期</h3><div class="unit-grid" id="mathUnits2"></div>
+<div class="wl-grades" id="mathGrades"></div>
+<h3 id="mathSem1H">📗 一年級上學期</h3><div class="unit-grid" id="mathUnits1"></div>
+<h3 id="mathSem2H">📘 一年級下學期</h3><div class="unit-grid" id="mathUnits2"></div>
 <h3>✍️ 作答方式</h3>
 <div class="hw-modes">
 <button id="mathAnsChoice" onclick="setMathAns('choice')">🔘 選擇題</button>
 <button id="mathAnsKey" onclick="setMathAns('key')">🔢 自己填數字</button>
 </div>
 <p class="small">「自己填數字」只用在答案是數字的題目,其他題型(形狀、時鐘…)仍是選擇題。</p>
+<div class="auto-cfg"></div>
 </div>
 <div id="mathPlay" class="hidden">
 <div class="stats">
@@ -938,8 +950,8 @@ table.mini th,table.mini td{border-bottom:1px solid var(--border);padding:5px 4p
 
 <!-- 國語 -->
 <section class="panel" id="sec-zh">
-<h2>📕 國語(翰林一上)</h2>
-<p class="small">注音符號、翰林版一上 7 課生字(115 學年度)、自訂課程。答對一樣有金幣、零件、拼圖和寵物經驗。</p>
+<h2>📕 國語(翰林 1~6 年級)</h2>
+<p class="small">注音符號、翰林版一上~六下生字(共 136 課、2140 字;上學期依 115 學年度、下學期依 114 學年度)、自訂課程。答對一樣有金幣、零件、拼圖和寵物經驗。</p>
 <div id="zhBox"></div>
 </section>
 
@@ -959,7 +971,7 @@ table.mini th,table.mini td{border-bottom:1px solid var(--border);padding:5px 4p
 
 <script>
 /* ==================== 帳號系統 ==================== */
-const PROFILE_KEYS=['wh_mem','wh_bank_v1','wh_zh','wh_focusLog','wh_focusCfg','wh_focusSeed','wh_today','wh_todayOnly','wh_zy','wh_words','wh_review','wh_unlocked','wh_score','wh_coins','wh_bestiary','wh_badges','wh_inv','wh_stats','wh_daily','wh_streak','wh_parts','wh_built','wh_puzzleGot','wh_puzzleDone','wh_pet','wh_grade1_seeded_v2','wh_rushRec','wh_mathRec','wh_avatar','wh_storyRead'];
+const PROFILE_KEYS=['wh_mem','wh_bank_v1','wh_zh','wh_autoNext','wh_focusLog','wh_focusCfg','wh_focusSeed','wh_today','wh_todayOnly','wh_zy','wh_words','wh_review','wh_unlocked','wh_score','wh_coins','wh_bestiary','wh_badges','wh_inv','wh_stats','wh_daily','wh_streak','wh_parts','wh_built','wh_puzzleGot','wh_puzzleDone','wh_pet','wh_grade1_seeded_v2','wh_rushRec','wh_mathRec','wh_avatar','wh_storyRead'];
 let profiles=JSON.parse(localStorage.getItem("wh_profiles")||'null');
 if(!profiles){profiles={list:[{id:"default",name:"小勇者",emoji:"🧒"}]};localStorage.setItem("wh_profiles",JSON.stringify(profiles));}
 let currentProfile=localStorage.getItem("wh_current_profile")||"default";
@@ -2724,9 +2736,9 @@ const BADGES=[
  {id:"rich",em:"🪙",nm:"小富翁",ds:"累積 500 金幣",chk:()=>coins>=500},
  {id:"math1",em:"🔢",nm:"數學新手",ds:"完成一個數學單元",chk:()=>Object.keys(mathRec).length>=1},
  {id:"math3",em:"🧮",nm:"三星算術王",ds:"任一數學單元拿到 3 顆星",chk:()=>Object.values(mathRec).some(v=>v>=3)},
- {id:"zh1",em:"📖",nm:"國語小勇者",ds:"完成一課國語闖關",chk:()=>ZH_HANLIN.some(l=>(zhData.rec[l.id]||0)>=1)},
+ {id:"zh1",em:"📖",nm:"國語小勇者",ds:"完成一課國語闖關",chk:()=>zhBuiltin().some(l=>(zhData.rec[l.id]||0)>=1)},
  {id:"zhAll",em:"🏮",nm:"一上生字王",ds:"翰林一上 7 課都拿到星星",chk:()=>ZH_HANLIN.every(l=>(zhData.rec[l.id]||0)>=1)},
- {id:"mathAll",em:"🎓",nm:"數學小博士",ds:"所有數學單元都至少 1 顆星",chk:()=>MATH_UNITS.every(u=>(mathRec[u.id]||0)>=1)},
+ {id:"mathAll",em:"🎓",nm:"數學小博士",ds:"孩子年級的所有數學單元都至少 1 顆星",chk:()=>MATH_UNITS.filter(u=>u.g===childGrade()).every(u=>(mathRec[u.id]||0)>=1)},
  {id:"fashion",em:"🧥",nm:"時尚勇者",ds:"擁有 6 件衣櫥物品",chk:()=>avatar.owned.length>=9},
  {id:"story",em:"📖",nm:"故事迷",ds:"讀完全部勇者故事",chk:()=>STORY.every(c=>storyRead.includes(c.id))}
 ];
@@ -2810,8 +2822,9 @@ function renderReport(){
 
 /* ==================== 冒險遊戲 ==================== */
 function chooseLevel(n){if(n>unlocked)return;level=n;round=0;hp=3;combo=0;render();startGame();document.getElementById('sec-game').scrollIntoView({behavior:'smooth'});}
-function startGame(){round=0;hp=3;combo=0;const mf=document.getElementById("monFig");if(mf)mf.textContent=monsterEmoji[level-1];document.getElementById("monster").textContent=names[level-1];document.getElementById("combo").textContent=combo;nextQuestion();}
+function startGame(){autoNextCancel();round=0;hp=3;combo=0;const mf=document.getElementById("monFig");if(mf)mf.textContent=monsterEmoji[level-1];document.getElementById("monster").textContent=names[level-1];document.getElementById("combo").textContent=combo;nextQuestion();}
 function nextQuestion(){
+ autoNextCancel();
  answered=false;qMissed=false;
  document.getElementById("feedback").textContent="";
  document.getElementById("next").classList.add("hidden");
@@ -2924,7 +2937,7 @@ function finish(ok,btn){
   if(bestiary[level].count===1&&STORY[level])setTimeout(()=>openStory(level),900);
   document.getElementById("next").textContent=level===5?"重新挑戰魔王":"挑戰下一關 ➜";
   document.getElementById("next").onclick=()=>{if(level<5){level++;hp=3;round=0;combo=0;render();startGame();}else{hp=3;round=0;combo=0;startGame();}};
- }else{document.getElementById("next").textContent="下一題 ➜";document.getElementById("next").onclick=nextQuestion;}
+ }else{document.getElementById("next").textContent="下一題 ➜";document.getElementById("next").onclick=nextQuestion;autoNext(document.getElementById("next"),ok);}
 }
 function clearCanvas(){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.strokeStyle="#000000";ctx.lineWidth=8;ctx.lineCap="round";ctx.lineJoin="round";}
 function pos(e){let r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
@@ -3320,6 +3333,7 @@ function renderFocus(){
  const c=document.getElementById("focusCfgBox");
  if(c)c.innerHTML=`<label>每天新單字數量</label><select onchange="focusCfg.newPerDay=Number(this.value);saveFocus();renderFocus()">${[2,3,4,5].map(n=>`<option ${focusCfg.newPerDay===n?"selected":""}>${n}</option>`).join("")}</select>
   <label class="chk"><input type="checkbox" ${gentleOn()?"checked":""} onchange="focusCfg.gentle=this.checked;saveFocus();applyGentle()"> 🌱 溫和模式:冒險答錯不扣血、可以再試;寵物不會餓到難過;隱藏「限時挑戰」</label>
+  <div class="auto-cfg">${autoCfgHTML()}</div>
   <label class="chk"><input type="checkbox" ${focusCfg.move?"checked":""} onchange="focusCfg.move=this.checked;saveFocus()"> 🤸 加入動作關卡與休息時間</label>
   <label class="chk"><input type="checkbox" ${focusCfg.mic?"checked":""} ${SRec?"":"disabled"} onchange="focusCfg.mic=this.checked;saveFocus()"> 🎤 跟讀時用麥克風聽孩子唸${SRec?"":"(這個瀏覽器不支援)"}</label>`;
 }
@@ -3775,6 +3789,512 @@ function genStory(){
  else{a=rnd(1,8);b=rnd(1,8);ans=a+b+1;txt=`排隊時,${nm}前面有 ${a} 人,後面有 ${b} 人,這一排一共有幾人?<div class="small">(提示:別忘了 ${nm} 自己!)</div>`;}
  return {html:`<div style="font-size:21px;text-align:left;max-width:520px;margin:auto">${txt}</div>`,say:txt.replace(/<[^>]+>/g,""),ans:String(ans),opts:numOpts(ans,0,30),numeric:true};
 }
+/* ===== 數學 1~6 年級:通用工具 ===== */
+const fmtN=x=>String(+(+x).toFixed(4));
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const MNAME=["小明","小美","小華","小安","小勇者","阿傑","小芳"];
+function fracHtml(t){return String(t).replace(/(\d+)又(\d+)\/(\d+)/g,(m,w,n,d)=>`${w}<span class="frac"><span>${n}</span><span>${d}</span></span>`).replace(/(\d+)\/(\d+)/g,(m,n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`);}
+function fr(n,d){const g=gcd(n,d);n/=g;d/=g;return d===1?String(n):`${n}/${d}`;}           // 最簡分數(假分數)
+function frMixed(n,d){const g=gcd(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d),r=n%d;return w?`${w}又${r}/${d}`:`${r}/${d}`;}
+function saySym(t){return String(t).replace(/<[^>]+>/g," ").replace(/(\d+)又(\d+)\/(\d+)/g,"$1又$3分之$2").replace(/(\d+)\/(\d+)/g,"$2分之$1")
+ .replace(/×/g," 乘以 ").replace(/÷/g," 除以 ").replace(/−/g," 減 ").replace(/\+/g," 加 ").replace(/=/g," 等於 ").replace(/[?？□]/g," 多少 ").replace(/ : /g," 比 ").replace(/(\d+(?:\.\d+)?)%/g,"百分之$1").replace(/°/g," 度 ").replace(/\s+/g," ");}
+const comma=n=>Number(n).toLocaleString("en-US");
+function nOpts(a){ // 數字答案的干擾選項(整數或小數)
+ a=+a;const dp=(fmtN(a).split(".")[1]||"").length,st=10**-dp;
+ const mag=10**Math.max(0,Math.floor(Math.log10(Math.abs(a)||1)));
+ const c=shuffle([a+st,a-st,a+2*st,a-2*st,a+10*st,a-10*st,a+mag,a-mag,a*10,a/10,a+st*rnd(3,9)]);
+ const s=new Set([fmtN(a)]);
+ for(const v of c){if(s.size>=4)break;if(v>=0&&Number.isFinite(v)&&fmtN(v)!==fmtN(a)&&(dp>0||Number.isInteger(+fmtN(v))))s.add(fmtN(v));}
+ let k=1;while(s.size<4)s.add(fmtN(a+st*(k++ +3)));
+ return [...s];
+}
+// 建立一題:txt 題目(可含 a/b 分數),ans 答案;o.opts 自訂選項;o.pic 圖
+function mq(txt,ans,o={}){
+ let a=typeof ans==="number"?fmtN(ans):String(ans);
+ let opts=o.opts?o.opts.map(String):(/^\d+(\.\d+)?$/.test(a)?nOpts(a):[a]);
+ opts=[...new Set(opts)];if(!opts.includes(a))opts[0]=a;opts=shuffle(opts.slice(0,4));if(!opts.includes(a))opts[0]=a;
+ let labels=o.labels||null;
+ if(/^\d{5,}$/.test(a)&&!o.opts){labels=Object.fromEntries(opts.map(x=>[x,comma(x)]));}
+ if(opts.some(x=>/\d\/\d/.test(x)))labels=Object.fromEntries(opts.map(x=>[x,fracHtml(escapeHtml(x))]));
+ const plain=txt.replace(/<[^>]+>/g,"");
+ const big=o.big??(plain.length<=14);
+ return {html:(o.pic||"")+`<div class="${big?"math-big":"math-txt"}">${fracHtml(txt)}</div>`,say:o.say||saySym(txt),ans:a,opts,labels,numeric:/^\d{1,6}$/.test(a)&&opts.every(x=>/^\d+$/.test(x))};
+}
+function bankQ(list){const [q,a,ds]=pick(list);return mq(q,a,ds?{opts:[a,...shuffle(ds.slice()).slice(0,3)],big:false}:{big:false});}
+function wordQ(txt,ans,o={}){return mq(txt,ans,{big:false,...o});}
+/* --- 圖形 SVG --- */
+function rulerSvg(st,len){
+ const u=26,x0=14,W=x0*2+12*u;let t="";
+ for(let i=0;i<=12;i++){const x=x0+i*u;t+=`<line x1="${x}" y1="40" x2="${x}" y2="${i%5===0?58:52}" stroke="#555" stroke-width="1.5"/><text x="${x}" y="73" font-size="12" text-anchor="middle" fill="#333">${i}</text>`;if(i<12)t+=`<line x1="${x+u/2}" y1="40" x2="${x+u/2}" y2="47" stroke="#888"/>`;}
+ return `<svg width="100%" style="max-width:${W}px" viewBox="0 0 ${W} 80"><rect x="${x0-8}" y="40" width="${12*u+16}" height="38" rx="3" fill="#fff6d8" stroke="#b9a46a"/>${t}<line x1="${x0+st*u}" y1="24" x2="${x0+(st+len)*u}" y2="24" stroke="#e05a5a" stroke-width="7" stroke-linecap="butt"/></svg>`;
+}
+function gridSvg(w,h,color,lab){
+ const u=22;let c="";for(let i=0;i<w;i++)for(let j=0;j<h;j++)c+=`<rect x="${i*u+2}" y="${j*u+2}" width="${u}" height="${u}" fill="${color}" stroke="#555"/>`;
+ return `<div style="display:inline-block;margin:4px 10px;text-align:center">${lab?`<b>${lab}</b><br>`:""}<svg width="${w*u+4}" height="${h*u+4}">${c}</svg></div>`;
+}
+function fracCircle(n,d){
+ const r=46,cx=50,cy=50;let p="";
+ for(let i=0;i<d;i++){const a1=(i/d)*2*Math.PI-Math.PI/2,a2=((i+1)/d)*2*Math.PI-Math.PI/2;
+  const x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1),x2=cx+r*Math.cos(a2),y2=cy+r*Math.sin(a2);
+  p+=d===1?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${i<n?"#ffb84d":"#fff"}" stroke="#555" stroke-width="2"/>`:`<path d="M${cx},${cy} L${x1},${y1} A${r},${r} 0 ${1/d>.5?1:0},1 ${x2},${y2} Z" fill="${i<n?"#ffb84d":"#fff"}" stroke="#555" stroke-width="2"/>`;}
+ return `<svg width="120" height="120" viewBox="0 0 100 100">${p}</svg>`;
+}
+function fracBar(n,d){const w=Math.min(36,280/d);let c="";for(let i=0;i<d;i++)c+=`<rect x="${2+i*w}" y="2" width="${w}" height="34" fill="${i<n?"#7cc7ff":"#fff"}" stroke="#555" stroke-width="2"/>`;return `<svg width="${d*w+4}" height="40">${c}</svg>`;}
+function angleSvg(deg){
+ const r=70,cx=20,cy=90,a=-deg*Math.PI/180;
+ return `<svg width="190" height="110" viewBox="-60 0 190 110"><line x1="${cx}" y1="${cy}" x2="${cx+r+30}" y2="${cy}" stroke="#2b6ea3" stroke-width="4" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${cx+r*Math.cos(a)}" y2="${cy+r*Math.sin(a)}" stroke="#2b6ea3" stroke-width="4" stroke-linecap="round"/><path d="M${cx+22},${cy} A22,22 0 ${deg>180?1:0},0 ${cx+22*Math.cos(a)},${cy+22*Math.sin(a)}" fill="none" stroke="#e05a5a" stroke-width="2"/></svg>`;
+}
+function barChart(labs,vals,unit,line){
+ const W=60*labs.length+40,H=170,mx=Math.max(...vals),top=Math.ceil(mx/5)*5||5,sc=120/top;let g="",pts=[];
+ for(let k=0;k<=5;k++){const v=top*k/5,y=140-v*sc;g+=`<line x1="34" y1="${y}" x2="${W}" y2="${y}" stroke="#ddd"/><text x="30" y="${y+4}" font-size="11" text-anchor="end" fill="#555">${fmtN(v)}</text>`;}
+ labs.forEach((l,i)=>{const x=50+i*60,h=vals[i]*sc;
+  if(line)pts.push(`${x+15},${140-h}`);else g+=`<rect x="${x}" y="${140-h}" width="30" height="${h}" fill="${["#ffb84d","#7cc7ff","#8fd19e","#f2a3c0","#c9a0ff","#ffd76b"][i%6]}"/>`;
+  g+=`<text x="${x+15}" y="158" font-size="12" text-anchor="middle" fill="#333">${l}</text>`;});
+ if(line)g+=`<polyline points="${pts.join(" ")}" fill="none" stroke="#e05a5a" stroke-width="3"/>`+pts.map(p=>`<circle cx="${p.split(",")[0]}" cy="${p.split(",")[1]}" r="4" fill="#e05a5a"/>`).join("");
+ return `<div style="overflow-x:auto"><svg width="${W}" height="${H}" style="background:#fff;border-radius:8px">${g}<text x="4" y="12" font-size="11" fill="#555">(${unit})</text></svg></div>`;
+}
+function clockSvg2(h,m){
+ const nums=Array.from({length:12},(_,i)=>{const k=i+1,a=(k*30-90)*Math.PI/180;return `<text x="${60+43*Math.cos(a)}" y="${60+43*Math.sin(a)+5}" font-size="13" text-anchor="middle" fill="#333" font-weight="bold">${k}</text>`;}).join("");
+ let ticks="";for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?53:50;ticks+=`<line x1="${60+r1*Math.sin(a)}" y1="${60-r1*Math.cos(a)}" x2="${60+56*Math.sin(a)}" y2="${60-56*Math.cos(a)}" stroke="#888" stroke-width="${i%5?1:2}"/>`;}
+ const ha=((h%12)*30+m*.5)*Math.PI/180,ma=m*6*Math.PI/180;
+ return `<svg width="150" height="150" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#fff" stroke="#555" stroke-width="3"/>${ticks}${nums}
+ <line x1="60" y1="60" x2="${60+26*Math.sin(ha)}" y2="${60-26*Math.cos(ha)}" stroke="#c0392b" stroke-width="5" stroke-linecap="round"/>
+ <line x1="60" y1="60" x2="${60+40*Math.sin(ma)}" y2="${60-40*Math.cos(ma)}" stroke="#2c3e50" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="60" r="4" fill="#333"/></svg>`;
+}
+/* --- 共用題型 --- */
+const PV=["一","十","百","千","萬","十萬","百萬","千萬"];
+function genPV(lo,hi){
+ const n=rnd(lo,hi),s=String(n),L=s.length,t=rnd(0,3);
+ const show=x=>x>=10000?comma(x):String(x);
+ if(t===0){const parts=[...s].map((d,i)=>+d?`${d} 個${PV[L-1-i]}`:"").filter(Boolean).join("、");
+  if(n>=10000){const k=10**rnd(1,3);return mq(`${parts},合起來是多少?`,show(n),{opts:[n,n+k,n-k,n*10].filter(x=>x>0).map(show),big:false});}
+  return mq(`${parts},合起來是多少?`,n,{big:false});}
+ if(t===1){const k=rnd(0,L-1),d=s[L-1-k];const ds=[...new Set([d,...s.split(""),...shuffle([..."0123456789"])])].slice(0,4);return mq(`${show(n)} 的${PV[k]}位數字是多少?`,d,{opts:ds,big:false});}
+ if(t===2){const step=10**rnd(0,Math.min(L-1,4));let up=Math.random()<.5;if(n-step<0)up=true;const ans=up?n+step:n-step;
+  if(ans>=10000)return mq(`比 ${show(n)} ${up?"多":"少"} ${show(step)} 是多少?`,show(ans),{opts:[ans,ans+step,ans-step,ans+step*10].filter(x=>x>=0).map(show),big:false});
+  return mq(`比 ${show(n)} ${up?"多":"少"} ${show(step)} 是多少?`,ans,{big:false});}
+ const set=new Set([n]);let g=0;while(set.size<4&&g++<40){let v=Number(shuffle(s.split("")).join(""));if(v===n||v<lo||v>hi)v=Math.min(hi,Math.max(lo,n+rnd(-99,99)));set.add(v);}while(set.size<4)set.add(n+set.size*7);
+ const arr=[...set],mx=Math.random()<.5,ans=mx?Math.max(...arr):Math.min(...arr);
+ return mq(`哪一個數${mx?"最大":"最小"}?`,show(ans),{opts:arr.map(show)});
+}
+function genAddSub(lo,hi,mode){ // mode: add/sub/both
+ const add=mode==="add"||(mode!=="sub"&&Math.random()<.5);
+ if(add){const a=rnd(lo,hi),b=rnd(lo,hi);return mq(`${a} + ${b} = ?`,a+b);}
+ let a=rnd(lo,hi),b=rnd(lo,hi);if(a<b)[a,b]=[b,a];if(a===b)a+=rnd(1,9);return mq(`${a} − ${b} = ?`,a-b);
+}
+function genTable(nums){const a=pick(nums),b=rnd(1,9);
+ if(Math.random()<.25)return mq(`${a} × ? = ${a*b}`,b,{opts:numOpts(b,1,9)});
+ if(a<=5&&b<=5&&Math.random()<.4){const em=pick(MATH_OBJ);return mq(`每盤 ${a} 個,${b} 盤一共幾個?`,a*b,{pic:`<div class="math-row" style="font-size:22px">${Array.from({length:b},()=>em.repeat(a)).join("　")}</div>`,big:false});}
+ return mq(`${a} × ${b} = ?`,a*b);}
+function genConv(big,small,rate,maxBig){ // 單位換算
+ const t=rnd(0,2);
+ if(t===0){const a=rnd(1,maxBig||9);return mq(`${a} ${big} = ? ${small}`,a*rate);}
+ if(t===1){const a=rnd(1,maxBig||9),b=rnd(1,rate-1);return mq(`${a} ${big} ${b} ${small} = ? ${small}`,a*rate+b,{big:false});}
+ const a=rnd(1,maxBig||9),b=rnd(1,rate-1),v=a*rate+b,ans=`${a} ${big} ${b} ${small}`;
+ const ds=[`${a+1} ${big} ${b} ${small}`,`${a} ${big} ${b*10%rate||b+1} ${small}`,`${b} ${big} ${a} ${small}`,`${a} ${big} ${(b+rate/10)%rate||1} ${small}`];
+ return mq(`${v} ${small} = 幾${big}幾${small}?`,ans,{opts:[ans,...ds.filter(x=>x!==ans)],big:false});
+}
+function genDivRem(maxA,divs,remOK){
+ const d=pick(divs),q=rnd(2,Math.floor(maxA/d)),r=remOK&&Math.random()<.6?rnd(1,d-1):0,a=d*q+r;
+ if(!r)return mq(`${a} ÷ ${d} = ?`,q);
+ const ans=`${q} 餘 ${r}`,ds=[`${q+1} 餘 ${r}`,`${q} 餘 ${(r+1)%d||d-1}`,`${q-1} 餘 ${r+d<=9?r+d:r}`,`${q} 餘 ${d}`];
+ return mq(`${a} ÷ ${d} = ?`,ans,{opts:[ans,...ds.filter(x=>x!==ans)]});
+}
+function fracOptsFromAns(ans,alts){return [ans,...alts.filter(x=>x!==ans)];}
+/* ===== 一年級(補充單元) ===== */
+function genSeq30(){const t=rnd(0,2);
+ if(t===0){const n=rnd(1,29);return mq(`${n} 的下一個數是?`,n+1,{opts:numOpts(n+1,1,30)});}
+ if(t===1){const tn=rnd(1,2),o=rnd(0,9);return mq(`${tn} 個十和 ${o} 個一是多少?`,tn*10+o,{opts:numOpts(tn*10+o,10,30),big:false,pic:`<div class="math-row">${"🔟".repeat(tn)}${"🟡".repeat(o)}</div>`});}
+ const a=rnd(1,30);let b=rnd(1,30);while(b===a)b=rnd(1,30);const big=Math.random()<.5;return mq(`${a} 和 ${b},哪一個比較${big?"大":"小"}?`,big?Math.max(a,b):Math.min(a,b),{opts:[String(a),String(b)],big:false});}
+function genN100(){const t=rnd(0,3);
+ if(t===0){const n=rnd(20,99);return mq(`${Math.floor(n/10)} 個十和 ${n%10} 個一是多少?`,n,{big:false});}
+ if(t===1){const n=rnd(10,89);return mq(`比 ${n} 多 10 是多少?`,n+10,{big:false});}
+ if(t===2){const n=rnd(10,99);return mq(`${n} 的十位數字是?`,Math.floor(n/10),{opts:numOpts(Math.floor(n/10),0,9),big:false});}
+ const s=rnd(1,8)*10+rnd(0,5),st=pick([1,2,5,10]);return mq(`${s}、${s+st}、${s+2*st}、? 下一個數是?`,s+3*st,{big:false});}
+function genAdd2d(){const t=rnd(0,2);
+ if(t===0){const a=rnd(1,8)*10+rnd(0,5),b=rnd(1,4);return mq(`${a} + ${b} = ?`,a+b);}
+ if(t===1){const a=rnd(1,5)*10,b=rnd(1,4)*10;return mq(`${a} + ${b} = ?`,a+b);}
+ const a=rnd(2,9)*10+rnd(5,9),b=rnd(1,5);return mq(`${a} − ${b} = ?`,a-b);}
+function genCal1(){const W="日一二三四五六";const t=rnd(0,3);
+ if(t===0){const i=rnd(0,6),k=rnd(1,2);return mq(`今天是星期${W[i]},${k===1?"明天":"後天"}是星期幾?`,`星期${W[(i+k)%7]}`,{opts:shuffle([...W]).slice(0,5).map(x=>"星期"+x),big:false});}
+ if(t===1)return bankQ([["一個星期有幾天?","7"],["一年有幾個月?","12"],["星期六的下一天是星期幾?","星期日",["星期一","星期五","星期三"]]]);
+ if(t===2){const m=rnd(1,12),d=rnd(1,27);return mq(`${m} 月 ${d} 日的下一天是幾月幾日?`,`${m} 月 ${d+1} 日`,{opts:[`${m} 月 ${d+1} 日`,`${m} 月 ${d-1||d+2} 日`,`${m%12+1} 月 ${d} 日`,`${m} 月 ${d+2} 日`],big:false});}
+ const i=rnd(0,6);return mq(`今天是星期${W[i]},昨天是星期幾?`,`星期${W[(i+6)%7]}`,{opts:shuffle([...W]).slice(0,4).concat(W[(i+6)%7]).map(x=>"星期"+x),big:false});}
+function genSort1(){const kinds=shuffle(["🍎","🍌","🍇","🐶","🐱","⚽","🚗"]).slice(0,3);const list=[];kinds.forEach(k=>{for(let i=rnd(1,6);i>0;i--)list.push(k);});shuffle(list);
+ const k=pick(kinds),n=list.filter(x=>x===k).length;
+ return mq(`${k} 有幾個?`,n,{pic:`<div class="math-row" style="font-size:26px;letter-spacing:4px">${list.join("")}</div>`,opts:numOpts(n,1,9)});}
+/* ===== 二年級 ===== */
+function genCm(){const len=rnd(2,10),st=Math.random()<.6?0:rnd(1,12-len);
+ return mq(`紅色線有幾公分?`,len,{pic:rulerSvg(st,len)+(st?`<div class="small">(注意:不是從 0 開始量喔)</div>`:""),opts:numOpts(len,1,12)});}
+function genAddApp2(){const nm=pick(MNAME),t=rnd(0,4);let a=rnd(20,80),b=rnd(10,40);
+ if(t===0)return wordQ(`${nm}有 ${a} 張貼紙,又買了 ${b} 張,現在有幾張?`,a+b);
+ if(t===1){if(a<b)[a,b]=[b,a];return wordQ(`停車場有 ${a} 輛車,開走了 ${b} 輛,還剩幾輛?`,a-b);}
+ if(t===2){if(a<b)[a,b]=[b,a];return wordQ(`哥哥有 ${a} 元,比弟弟多 ${b} 元,弟弟有幾元?`,a-b);}
+ if(t===3)return wordQ(`紅花有 ${a} 朵,黃花比紅花多 ${b} 朵,黃花有幾朵?`,a+b);
+ if(a<b)[a,b]=[b,a];return wordQ(`一本書有 ${a} 頁,${nm}看了 ${b} 頁,還有幾頁沒看?`,a-b);}
+function genCap2(){const a=rnd(2,9);let b=rnd(2,9);while(b===a)b=rnd(2,9);
+ if(Math.random()<.5)return wordQ(`甲瓶的水可以倒滿 ${a} 杯,乙瓶的水可以倒滿 ${b} 杯(杯子一樣大)。哪一瓶裝的水比較多?`,a>b?"甲瓶":"乙瓶",{opts:["甲瓶","乙瓶","一樣多"]});
+ return wordQ(`甲壺可以倒滿 ${Math.max(a,b)} 杯,乙壺可以倒滿 ${Math.min(a,b)} 杯,甲壺比乙壺多裝幾杯?`,Math.abs(a-b),{opts:numOpts(Math.abs(a-b),1,9)});}
+function genTwoStep2(){const t=rnd(0,2),a=rnd(20,60),b=rnd(5,19),c=rnd(5,19);
+ if(t===0)return mq(`${a} + ${b} − ${c} = ?`,a+b-c);
+ if(t===1)return wordQ(`公車上有 ${a} 人,到站下車 ${b} 人,又上車 ${c} 人,現在車上有幾人?`,a-b+c);
+ const A=a+b+c;return wordQ(`${pick(MNAME)}有 ${A} 元,買文具花了 ${b} 元,又花了 ${c} 元,還剩幾元?`,a);}
+function genTime2(){const h=rnd(1,12),m=rnd(0,11)*5,lab=(x,y)=>y?`${x} 點 ${y} 分`:`${x} 點整`;
+ const ds=[lab(h,(m+5)%60),lab(h%12+1,m),lab(m/5||12,h*5%60),lab(h,(m+30)%60)];
+ return mq("現在是幾點幾分?",lab(h,m),{pic:clockSvg2(h,m)+`<div class="small">(紅色短針是時針,黑色長針是分針)</div>`,opts:[lab(h,m),...ds.filter(x=>x!==lab(h,m))],big:false});}
+function genAreaCmp(){const a=[rnd(2,5),rnd(2,4)];let b=[rnd(2,5),rnd(2,4)];while(a[0]*a[1]===b[0]*b[1])b=[rnd(2,5),rnd(2,4)];
+ const pic=`<div>${gridSvg(a[0],a[1],"#ffb84d","甲")}${gridSvg(b[0],b[1],"#7cc7ff","乙")}</div>`;
+ if(Math.random()<.5)return mq("哪一個面比較大?",a[0]*a[1]>b[0]*b[1]?"甲":"乙",{pic,opts:["甲","乙"]});
+ return mq("甲比乙多幾格?(大的減小的)",Math.abs(a[0]*a[1]-b[0]*b[1]),{pic,big:false});}
+function genWeight2(){const a=rnd(3,15);let b=rnd(3,15);while(b===a)b=rnd(3,15);const x=pick(["🍎 蘋果","🍐 梨子","🥭 芒果"]),y=pick(["🍌 香蕉","🍊 橘子","🍋 檸檬"]);
+ if(Math.random()<.5)return wordQ(`⚖️ ${x}和 ${a} 個積木一樣重,${y}和 ${b} 個積木一樣重,哪一個比較重?`,a>b?x:y,{opts:[x,y]});
+ return wordQ(`⚖️ ${x}和 ${Math.max(a,b)} 個積木一樣重,${y}和 ${Math.min(a,b)} 個積木一樣重,${x}比${y}重幾個積木?`,Math.abs(a-b));}
+const SHAPE_BANK=[["三角形有幾條邊?","3"],["正方形有幾個角?","4"],["長方形有幾條邊?","4"],["圓形有幾個角?","0"],["正方體有幾個面?","6"],["長方體有幾個面?","6"],
+ ["正方體的每一個面是什麼形狀?","正方形",["三角形","圓形","長方形"]],["哪一個形體很容易滾動,但不能穩穩疊高?","球",["正方體","長方體","三角柱"]],
+ ["罐頭(像圓柱)的上下兩個面是什麼形狀?","圓形",["正方形","三角形","長方形"]],["三角形有幾個角?","3"],["五邊形有幾條邊?","5"]];
+function genShape2(){return bankQ(SHAPE_BANK);}
+function genMulAdd2(){const a=rnd(2,9),b=rnd(2,9),c=rnd(1,20),t=rnd(0,2);
+ if(t===0)return mq(`${a} × ${b} + ${c} = ?`,a*b+c);
+ if(t===1)return wordQ(`每盒有 ${a} 顆🍬,${pick(MNAME)}買了 ${b} 盒,又多拿 ${c} 顆,一共有幾顆?`,a*b+c);
+ return wordQ(`一包有 ${a} 張貼紙,${b} 包送出 ${Math.min(c,a*b-1)} 張,還剩幾張?`,a*b-Math.min(c,a*b-1));}
+function genYMD(){const DM=[31,28,31,30,31,30,31,31,30,31,30,31];const t=rnd(0,3);
+ if(t===0){const m=rnd(1,12);return mq(`${m} 月有幾天?(平年)`,DM[m-1],{opts:["28","29","30","31"],big:false});}
+ if(t===1){const w=rnd(2,6);return mq(`${w} 個星期是幾天?`,w*7);}
+ if(t===2){const w=rnd(2,5);return mq(`${w*7} 天是幾個星期?`,w);}
+ return bankQ([["一年有幾個月?","12"],["平年的一年有幾天?","365"],["閏年的 2 月有幾天?","29",["28","30","31"]],["一年有幾個大月(31 天)?","7",["5","6","8"]]]);}
+function genDivShare(){const b=rnd(2,6),q=rnd(2,6),a=b*q,em=pick(["🍪","🍬","🍓","🎈"]);
+ if(Math.random()<.5)return wordQ(`${a} 個${em}平分給 ${b} 個人,每人分到幾個?`,q,{pic:`<div class="math-row" style="font-size:22px">${em.repeat(a)}</div>`});
+ return wordQ(`${a} 個${em},每 ${b} 個裝一袋,可以裝幾袋?`,q);}
+function genFrac2(){const d=rnd(2,8),n=rnd(1,d-1),ans=`${n}/${d}`;
+ const pic=Math.random()<.5?fracCircle(n,d):fracBar(n,d);
+ return mq("塗色的部分是全部的幾分之幾?",ans,{pic,opts:fracOptsFromAns(ans,[`${d-n}/${d}`,`${n}/${d+1}`,`1/${d}`,`${d}/${n}`,`${n+1}/${d}`])});}
+/* ===== 三年級 ===== */
+function genMul3(){const a=rnd(12,999),b=rnd(2,9);return mq(`${a} × ${b} = ?`,a*b);}
+function genAngle3(){if(Math.random()<.5){const deg=pick([30,45,60,90,120,135,150]);const ans=deg<90?"比直角小":deg>90?"比直角大":"直角";return mq("這個角和直角比起來?",ans,{pic:angleSvg(deg),opts:["比直角小","直角","比直角大"]});}
+ return bankQ([["正方形有幾個直角?","4"],["長方形有幾個直角?","4"],["三角形最多有幾個直角?","1",["2","3","0"]],["時鐘 3 點整,長針和短針形成什麼角?","直角",["比直角小的角","比直角大的角","沒有角"]],["一個角有幾個頂點?","1",["2","3","0"]],["一個角有幾條邊?","2",["1","3","4"]]]);}
+function genFrac3(){const t=rnd(0,2);
+ if(t===0){const a=rnd(2,9);let b=rnd(2,9);while(b===a)b=rnd(2,9);const big=Math.random()<.5,ans=(big?a<b:a>b)?`1/${a}`:`1/${b}`;return mq(`1/${a} 和 1/${b},哪一個比較${big?"大":"小"}?`,ans,{opts:[`1/${a}`,`1/${b}`]});}
+ if(t===1){const d=pick([2,3,4,5,6]),q=rnd(2,5),n=rnd(1,d-1),tot=d*q;return wordQ(`一盒 ${tot} 顆巧克力,${n}/${d} 盒是幾顆?`,n*q);}
+ const d=rnd(3,9),a=rnd(1,d-1);let b=rnd(1,d-1);while(b===a)b=rnd(1,d-1);const ans=a>b?`${a}/${d}`:`${b}/${d}`;return mq(`${a}/${d} 和 ${b}/${d},哪一個比較大?`,ans,{opts:[`${a}/${d}`,`${b}/${d}`]});}
+function genPattern(){const t=rnd(0,2);
+ if(t===0){const s=rnd(1,20),d=rnd(2,9);return mq(`${s}, ${s+d}, ${s+2*d}, ${s+3*d}, ? 下一個是?`,s+4*d,{big:false});}
+ if(t===1){const s=rnd(60,100),d=rnd(2,9);return mq(`${s}, ${s-d}, ${s-2*d}, ? 下一個是?`,s-3*d,{big:false});}
+ const k=pick([2,3,4]),n=rnd(4,9),nm={2:"🐔 雞有 2 隻腳",3:"🔺 三角形有 3 個角",4:"🐶 狗有 4 隻腳"}[k];return wordQ(`${nm},${n} 個一共有幾個?`,k*n);}
+function genDiv3b(){const d=rnd(2,9),q=rnd(11,99),r=Math.random()<.4?rnd(1,d-1):0,a=d*q+r;
+ if(!r)return mq(`${a} ÷ ${d} = ?`,q);const ans=`${q} 餘 ${r}`;return mq(`${a} ÷ ${d} = ?`,ans,{opts:[ans,`${q+1} 餘 ${r}`,`${q} 餘 ${r+1<d?r+1:r-1}`,`${q-1} 餘 ${r}`]});}
+function genFracAdd3(){const d=rnd(3,12),a=rnd(1,d-2),b=rnd(1,d-1-a);const t=rnd(0,2);
+ if(t===0)return mq(`${a}/${d} + ${b}/${d} = ?`,`${a+b}/${d}`,{opts:[`${a+b}/${d}`,`${a+b}/${d*2}`,`${a+b+1}/${d}`,`${Math.abs(a-b)||1}/${d}`]});
+ if(t===1)return mq(`${a+b}/${d} − ${b}/${d} = ?`,`${a}/${d}`,{opts:[`${a}/${d}`,`${a}/${d*2}`,`${a+1}/${d}`,`${a+b}/${d}`]});
+ return mq(`1 − ${a}/${d} = ?`,`${d-a}/${d}`,{opts:[`${d-a}/${d}`,`${a}/${d}`,`${d-a+1}/${d}`,`1/${d}`]});}
+function genCircle3(){const t=rnd(0,2);
+ if(t===0){const r=rnd(2,15);return mq(`半徑 ${r} 公分的圓,直徑是幾公分?`,2*r,{big:false});}
+ if(t===1){const r=rnd(2,15);return mq(`直徑 ${2*r} 公分的圓,半徑是幾公分?`,r,{big:false});}
+ return bankQ([["一個圓有幾條直徑?","無數條",["1 條","2 條","4 條"]],["同一個圓裡,直徑是半徑的幾倍?","2",["3","4","1"]],["畫圓時,圓規的針尖要放在哪裡?","圓心",["圓周上","直徑上","圓外面"]]]);}
+function genTwoStep3(){const nm=pick(MNAME),t=rnd(0,2);
+ if(t===0){const p=rnd(3,9),n=rnd(3,9),m=p*n+rnd(1,50);return wordQ(`${nm}帶 ${m} 元,買 ${n} 枝鉛筆,每枝 ${p} 元,還剩幾元?`,m-p*n);}
+ if(t===1){const k=rnd(2,6),per=rnd(2,9),box=rnd(2,6);return wordQ(`每盒 ${per*k} 顆糖,買 ${box} 盒,平分給 ${k} 人,每人幾顆?`,per*box);}
+ const a=rnd(100,500),b=rnd(50,a-10),c=rnd(10,99);return wordQ(`圖書館有 ${a} 本書,借出 ${b} 本,又買進 ${c} 本,現在有幾本?`,a-b+c);}
+function genDec1(){const t=rnd(0,3);
+ if(t===0){const n=rnd(2,9);return mq(`${n} 個 0.1 是多少?`,n/10);}
+ if(t===1){const x=rnd(11,99);return mq(`${fmtN(x/10)} 是幾個 0.1?`,x);}
+ if(t===2){const a=rnd(1,50),b=rnd(1,40);return mq(`${fmtN(a/10)} + ${fmtN(b/10)} = ?`,(a+b)/10);}
+ const a=rnd(20,90),b=rnd(1,a-1);return mq(`${fmtN(a/10)} − ${fmtN(b/10)} = ?`,(a-b)/10);}
+function genTime3(){const t=rnd(0,3);
+ if(t===0)return genConv("分","秒",60,5);
+ if(t===1){const h=rnd(1,3);return mq(`${h} 小時 = ? 分鐘`,h*60);}
+ const h=rnd(7,15),m=rnd(0,11)*5,dur=rnd(3,15)*5,e=h*60+m+dur;const f=x=>`${Math.floor(x/60)}:${String(x%60).padStart(2,"0")}`;
+ if(t===2)return wordQ(`從 ${f(h*60+m)} 到 ${f(e)},經過幾分鐘?`,dur);
+ return wordQ(`${f(h*60+m)} 開始寫功課,寫了 ${dur} 分鐘,幾點幾分寫完?`,f(e),{opts:[f(e),f(e+5),f(e-5),f(e+60)]});}
+function genMulDiv3(){const t=rnd(0,2);
+ if(t===0){const c=rnd(2,6),per=rnd(2,9),k=rnd(2,5);return wordQ(`每箱有 ${k} 包,每包 ${per*c} 個,平分給 ${c} 班,每班分到幾個?`,k*per);}
+ if(t===1){const a=rnd(2,9),b=rnd(2,9),c=rnd(2,5);return mq(`${a*c} ÷ ${c} × ${b} = ?`,a*b);}
+ const p=rnd(2,9),n=rnd(2,9),k=rnd(2,4);return wordQ(`${n} 個人每人做 ${p*k} 朵紙花,每 ${k} 朵綁成一束,一共可以綁幾束?`,n*p);}
+function genArea3(){const w=rnd(2,7),h=rnd(2,5);
+ if(Math.random()<.6)return mq("每一格是 1 平方公分,這個圖形的面積是幾平方公分?",w*h,{pic:gridSvg(w,h,"#8fd19e"),big:false});
+ return wordQ(`一個長方形用了 ${w*h} 個 1 平方公分的格子排成 ${h} 排,每排幾格?`,w);}
+/* ===== 四年級 ===== */
+function genMul4(){const a=rnd(100,999),b=rnd(11,99);return mq(`${a} × ${b} = ?`,a*b);}
+function genAngle4(){const t=rnd(0,3);
+ if(t===0)return bankQ([["直角是幾度?","90"],["平角是幾度?","180"],["周角是幾度?","360"],["比 90 度小的角叫做什麼角?","銳角",["鈍角","直角","平角"]],["比 90 度大、比 180 度小的角叫做什麼角?","鈍角",["銳角","直角","周角"]]]);
+ if(t===1){const a=rnd(15,165);return mq(`一個 ${a}° 的角和另一個角合起來是平角,另一個角是幾度?`,180-a,{big:false});}
+ if(t===2){const a=rnd(10,80);return mq(`一個 ${a}° 的角和另一個角合起來是直角,另一個角是幾度?`,90-a,{big:false});}
+ const h=pick([1,2,3,4,5,6]);return mq(`${h} 點整時,時針和分針的夾角(較小的)是幾度?`,h*30,{big:false});}
+function genImpFrac(){const d=rnd(2,9),w=rnd(1,4),n=rnd(1,d-1),imp=`${w*d+n}/${d}`,mix=`${w}又${n}/${d}`;
+ if(Math.random()<.5)return mq(`把 ${imp} 換成帶分數`,mix,{opts:[mix,`${w+1}又${n}/${d}`,`${w}又${Math.max(1,(n+1)%d)}/${d}`,`${n}又${w}/${d}`],big:false});
+ return mq(`把 ${mix} 換成假分數`,imp,{opts:[imp,`${w*d}/${d}`,`${w+n}/${d}`,`${w*d+n+1}/${d}`,`${w*n+d}/${d}`],big:false});}
+function genDiv4(){const d=rnd(11,49),q=rnd(2,Math.floor(999/d)),r=Math.random()<.5?rnd(1,d-1):0,a=d*q+r;
+ if(!r)return mq(`${a} ÷ ${d} = ?`,q);const ans=`${q} 餘 ${r}`;return mq(`${a} ÷ ${d} = ?`,ans,{opts:[ans,`${q+1} 餘 ${r}`,`${q} 餘 ${r+1<d?r+1:r-1}`,`${q-1} 餘 ${r}`]});}
+function genTri4(){const t=rnd(0,3);
+ if(t===0){const a=rnd(30,90),b=rnd(20,150-a);return mq(`三角形兩個角是 ${a}° 和 ${b}°,第三個角是幾度?`,180-a-b,{big:false});}
+ if(t===1){const x=rnd(10,80)*2;return mq(`等腰三角形的頂角是 ${x}°,一個底角是幾度?`,(180-x)/2,{big:false});}
+ return bankQ([["三角形三個角加起來是幾度?","180",["90","360","270"]],["正三角形每個角是幾度?","60",["90","45","30"]],["三條邊都一樣長的三角形叫做什麼?","正三角形",["直角三角形","等腰三角形","鈍角三角形"]],["兩個全等的圖形,對應邊的長度怎麼樣?","一樣長",["不一樣長","差一半","不一定"]],["有一個角是直角的三角形叫做什麼?","直角三角形",["銳角三角形","正三角形","鈍角三角形"]]]);}
+function genBracket4(){const a=rnd(10,50),b=rnd(10,50),c=rnd(2,9),t=rnd(0,2);
+ if(t===0)return mq(`(${a} + ${b}) × ${c} = ?`,(a+b)*c);
+ if(t===1)return wordQ(`一枝筆 ${a} 元,一本簿子 ${b} 元,各買 ${c} 個,一共幾元?(可以列成 (${a} + ${b}) × ${c})`,(a+b)*c);
+ const tot=a*c+rnd(10,200);return wordQ(`${pick(MNAME)}有 ${tot} 元,買了 ${c} 個 ${a} 元的麵包,還剩幾元?`,tot-a*c);}
+function genDec2(){const t=rnd(0,3);
+ if(t===0){const n=rnd(2,99);return mq(`${n} 個 0.01 是多少?`,n/100);}
+ if(t===1){const s=(rnd(101,999)/100).toFixed(2);const dig=s.split(".")[1][1];return mq(`${s} 的百分位數字是?`,dig,{opts:[...new Set([dig,s[0],s.split(".")[1][0],String((+dig+3)%10)])],big:false});}
+ if(t===2){const a=rnd(100,900),b=rnd(10,99);return mq(`${fmtN(a/100)} + ${fmtN(b/100)} = ?`,(a+b)/100);}
+ const a=rnd(200,900),b=rnd(10,190);return mq(`${fmtN(a/100)} − ${fmtN(b/100)} = ?`,(a-b)/100);}
+function genChart(line){const labs=line?["1月","2月","3月","4月","5月"]:shuffle(["籃球","跳繩","足球","游泳","躲避球"]).slice(0,4);
+ const vals=labs.map(()=>rnd(2,line?30:15)),pic=barChart(labs,vals,line?"毫米":"人",line),t=rnd(0,2);
+ if(t===0){const i=rnd(0,labs.length-1);return mq(`${labs[i]}是多少${line?"毫米":"人"}?`,vals[i],{pic,big:false});}
+ if(t===1){const mx=Math.max(...vals);if(vals.filter(v=>v===mx).length>1)return genChart(line);return mq(line?"哪一個月雨量最多?":"哪一項運動最多人喜歡?",labs[vals.indexOf(mx)],{pic,opts:labs,big:false});}
+ let i=rnd(0,labs.length-1),j=rnd(0,labs.length-1);while(j===i)j=rnd(0,labs.length-1);if(vals[i]<vals[j])[i,j]=[j,i];
+ return mq(`${labs[i]}比${labs[j]}多多少?`,vals[i]-vals[j],{pic,big:false,opts:numOpts(vals[i]-vals[j],0,30)});}
+function genApprox(){const n=rnd(1000,99999),u=pick([[100,"百"],[1000,"千"]]),t=rnd(0,2),k=u[0];
+ const r=t===0?Math.round(n/k)*k:t===1?Math.floor(n/k)*k:Math.ceil(n/k)*k,nm=["四捨五入","無條件捨去","無條件進入"][t];
+ const os=[...new Set([r,Math.floor(n/k)*k,Math.floor(n/k)*k+k,Math.round(n/(k*10))*k*10,r-k,r+k,r+2*k])].filter(x=>x>0);
+ return mq(`用${nm}法,把 ${n} 取概數到${u[1]}位`,r,{opts:[r,...shuffle(os.filter(x=>x!==r)).slice(0,3)].map(String),big:false});}
+function genOps4(){const a=rnd(10,99),b=rnd(2,9),c=rnd(2,9),t=rnd(0,3);
+ if(t===0)return mq(`${a} + ${b} × ${c} = ?`,a+b*c);
+ if(t===1){const x=b*c;return mq(`${a+x} − ${x} ÷ ${c} = ?`,a+x-b);}
+ if(t===2)return mq(`(${a} − ${b}) × ${c} = ?`,(a-b)*c);
+ return mq(`${b*c*2} ÷ ${c} ÷ 2 = ?`,b);}
+const QUAD_BANK=[["兩條直線相交成直角,這兩條線互相?","垂直",["平行","相等","交錯"]],["長方形有幾組互相平行的邊?","2",["1","3","4"]],["梯形至少有幾組平行的邊?","1",["2","0","3"]],["四條邊都一樣長的四邊形叫做?","菱形",["梯形","長方形","平行四邊形"]],
+ ["平行四邊形的兩組對邊長度怎樣?","一樣長",["不一樣","只有一組一樣","都不平行"]],["正方形是不是長方形的一種?","是",["不是"]],["四邊形的四個角加起來是幾度?","360",["180","270","540"]],["兩條平行線之間的距離處處怎樣?","一樣長",["越來越遠","越來越近","不一定"]]];
+function genQuad4(){return bankQ(QUAD_BANK);}
+function genFrac4a(){const d=rnd(3,9),a=rnd(1,d*2),b=rnd(1,d*2),t=rnd(0,2);
+ if(t===0)return mq(`${a}/${d} + ${b}/${d} = ?(用假分數)`,`${a+b}/${d}`,{opts:[`${a+b}/${d}`,`${a+b}/${d*2}`,`${a+b+1}/${d}`,`${Math.abs(a-b)||1}/${d}`],big:false});
+ const w=rnd(2,4),n=rnd(1,d-1),m=rnd(1,d-1),A=w*d+n,B=m;if(A<=B)return genFrac4a();
+ return mq(`${w}又${n}/${d} − ${m}/${d} = ?`,frMixed(A-B,d).replace(/^(\d+)\/(\d+)$/,"$1/$2"),{opts:[frMixed(A-B,d),frMixed(A-B+1,d),frMixed(A+B,d),frMixed(Math.max(1,A-B-d),d)],big:false});}
+function genVol4(){const a=rnd(2,5),b=rnd(2,4),c=rnd(2,4);return wordQ(`用 1 立方公分的積木,排成長 ${a} 個、寬 ${b} 個、高 ${c} 層的長方體,體積是幾立方公分?`,a*b*c);}
+function genDecMul4(){const t=rnd(0,2);
+ if(t===0){const a=rnd(11,99),b=rnd(2,9);return mq(`${fmtN(a/10)} × ${b} = ?`,a*b/10);}
+ if(t===1){const a=rnd(101,999),b=rnd(2,9);return mq(`${fmtN(a/100)} × ${b} = ?`,a*b/100);}
+ const p=rnd(12,99);return wordQ(`一瓶果汁 ${fmtN(p/10)} 公升,4 瓶是幾公升?`,p*4/10);}
+function genPerim4(){const a=rnd(3,20),b=rnd(2,15),t=rnd(0,3);
+ if(t===0)return mq(`長 ${a} 公分、寬 ${b} 公分的長方形,周長是幾公分?`,2*(a+b),{big:false});
+ if(t===1)return mq(`長 ${a} 公分、寬 ${b} 公分的長方形,面積是幾平方公分?`,a*b,{big:false});
+ if(t===2)return mq(`邊長 ${a} 公分的正方形,周長是幾公分?`,4*a,{big:false});
+ return mq(`邊長 ${a} 公分的正方形,面積是幾平方公分?`,a*a,{big:false});}
+function genFrac4b(){const d=rnd(3,9),n=rnd(1,d-1),k=rnd(2,6),ans=`${n*k}/${d}`;
+ return mq(`${n}/${d} × ${k} = ?(用假分數)`,ans,{opts:[ans,`${n*k}/${d*k}`,`${n+k}/${d}`,`${n}/${d*k}`],big:false});}
+function genTimeCalc4(){const t=rnd(0,3);
+ if(t===0){const h1=rnd(1,4),m1=rnd(10,55),h2=rnd(1,3),m2=rnd(10,55),T=(h1+h2)*60+m1+m2,ans=`${Math.floor(T/60)} 時 ${T%60} 分`;
+  return mq(`${h1} 時 ${m1} 分 + ${h2} 時 ${m2} 分 = ?`,ans,{opts:[ans,`${h1+h2} 時 ${m1+m2} 分`,`${Math.floor(T/60)+1} 時 ${T%60} 分`,`${Math.floor(T/60)} 時 ${(T%60+10)%60} 分`],big:false});}
+ if(t===1){const d=rnd(2,5);return mq(`${d} 日 = ? 小時`,d*24);}
+ if(t===2){const m=rnd(70,250),ans=`${Math.floor(m/60)} 時 ${m%60} 分`;return mq(`${m} 分 = 幾時幾分?`,ans,{opts:[ans,`${Math.floor(m/100)} 時 ${m%100} 分`,`${Math.floor(m/60)+1} 時 ${m%60} 分`,`${Math.floor(m/60)} 時 ${(m%60+15)%60} 分`],big:false});}
+ const h=rnd(13,23);return mq(`${h<=18?"下午":"晚上"} ${h-12} 點,用 24 時制是幾點?`,h,{big:false});}
+function genPattern4(){const t=rnd(0,1),n=rnd(4,12);
+ if(t===0)return wordQ(`用火柴排三角形:排 1 個要 3 根,排 2 個(連在一起)要 5 根,排 3 個要 7 根。排 ${n} 個要幾根?`,2*n+1);
+ const s=rnd(1,5),r=pick([2,3]);return mq(`${s}, ${s*r}, ${s*r*r}, ? 下一個數是?`,s*r*r*r,{big:false});}
+/* ===== 五年級 ===== */
+const factors=n=>{const f=[];for(let i=1;i<=n;i++)if(n%i===0)f.push(i);return f;};
+function genFactor5(){const n=pick([12,16,18,20,24,28,30,32,36,40,42,45,48,54,56,60,72]),t=rnd(0,2),f=factors(n);
+ if(t===0){const ans=pick(f.filter(x=>x>1&&x<n)),ds=shuffle([...Array(n).keys()].slice(2).filter(x=>n%x)).slice(0,3);return mq(`下面哪一個是 ${n} 的因數?`,ans,{opts:[ans,...ds].map(String),big:false});}
+ if(t===1)return mq(`${n} 有幾個因數?`,f.length,{big:false});
+ const k=rnd(3,9),ans=k*rnd(3,12);return mq(`下面哪一個是 ${k} 的倍數?`,ans,{opts:[ans,ans+1,ans+(k>3?2:4),ans-1].map(String),big:false});}
+function genGcdLcm(word){const g=rnd(2,9),a=g*rnd(2,7);let b=g*rnd(2,7);while(b===a)b=g*rnd(2,7);const G=gcd(a,b),L=lcm(a,b);
+ if(word){const t=rnd(0,1);if(t===0)return wordQ(`兩條緞帶長 ${a} 和 ${b} 公分,要剪成一樣長而且最長的小段,不能剩下,每段幾公分?`,G);return wordQ(`甲公車每 ${a} 分一班,乙公車每 ${b} 分一班,兩車同時發車後,至少再過幾分鐘又同時發車?`,L);}
+ return Math.random()<.5?mq(`${a} 和 ${b} 的最大公因數是?`,G,{big:false}):mq(`${a} 和 ${b} 的最小公倍數是?`,L,{big:false});}
+function genPlane5(){if(Math.random()<.4){const n=rnd(4,8);return mq(`${["","","","","四","五","六","七","八"][n]}邊形的內角和是幾度?`,(n-2)*180,{big:false});}
+ return bankQ([["正六邊形有幾條邊?","6"],["平行四邊形的兩組對角怎樣?","相等",["互補","都是直角","不一定"]],["正方形有幾條對角線?","2",["1","4","0"]],["三角形最少有幾個銳角?","2",["1","3","0"]],["菱形的兩條對角線互相怎樣?","垂直",["平行","一樣長","不相交"]]]);}
+function genSolid5(){const n=rnd(3,8),nm=["","","","三","四","五","六","七","八"][n],prism=Math.random()<.6,t=rnd(0,2);
+ const v=prism?[n+2,3*n,2*n]:[n+1,2*n,n+1],lab=["面","邊","頂點"][t];
+ return mq(`${nm}角${prism?"柱":"錐"}有幾個${lab}?`,v[t],{big:false});}
+function genOps5(){const a=rnd(2,9),b=rnd(2,9),c=rnd(10,50),d=rnd(2,5),t=rnd(0,2);
+ if(t===0)return mq(`${c} + ${a} × (${b} + ${d}) = ?`,c+a*(b+d));
+ if(t===1)return mq(`${a*b*d} ÷ (${b} × ${d}) + ${c} = ?`,a+c);
+ return mq(`${c} × ${a} − ${c} × ${b > a ? a - 1 || 1 : b} = ?`,c*a-c*(b>a?a-1||1:b));}
+function genFracSimp(){const t=rnd(0,2);
+ if(t===0){const d0=rnd(2,9),n0=rnd(1,d0-1),k=rnd(2,6);if(gcd(n0,d0)>1)return genFracSimp();const ans=`${n0}/${d0}`;return mq(`把 ${n0*k}/${d0*k} 約成最簡分數`,ans,{opts:[ans,`${n0*k/(k>2&&k%2===0?2:1)}/${d0*k/(k>2&&k%2===0?2:1)}`,`${n0+1}/${d0}`,`${n0}/${d0+1}`],big:false});}
+ if(t===1){const a=rnd(2,6);let b=rnd(2,6);while(b===a)b=rnd(2,6);const ans=fr(a+b,a*b);return mq(`1/${a} + 1/${b} = ?(最簡分數)`,ans,{opts:[ans,`2/${a+b}`,fr(2,a*b),fr(a+b+1,a*b)],big:false});}
+ const d=rnd(2,6),n=rnd(1,d-1),k=rnd(2,5);return mq(`${n}/${d} = ?/${d*k}`,n*k,{big:false});}
+function genArea5(){const t=rnd(0,2),b=rnd(3,15),h=rnd(2,12);
+ if(t===0)return mq(`平行四邊形底 ${b} 公分、高 ${h} 公分,面積是幾平方公分?`,b*h,{big:false});
+ if(t===1){const bb=b%2?b+1:b;return mq(`三角形底 ${bb} 公分、高 ${h} 公分,面積是幾平方公分?`,bb*h/2,{big:false});}
+ const u=rnd(2,10),l=rnd(u+1,16),hh=(u+l)%2?h+(h%2?1:0):h;return mq(`梯形上底 ${u}、下底 ${l}、高 ${hh} 公分,面積是幾平方公分?`,(u+l)*hh/2,{big:false});}
+function genFracMul5(){const d=rnd(2,9),k=rnd(2,9),n=rnd(1,d-1),A=d*k;
+ if(Math.random()<.5)return mq(`${A} × 1/${d} = ?`,k,{big:false});
+ return wordQ(`一條繩子 ${A} 公尺,用掉全長的 ${n}/${d},用掉幾公尺?`,k*n);}
+function genSector5(){const P=[[180,"1/2"],[90,"1/4"],[120,"1/3"],[60,"1/6"],[45,"1/8"],[72,"1/5"],[270,"3/4"],[240,"2/3"]],[deg,f]=pick(P);
+ if(Math.random()<.5)return mq(`圓心角 ${deg}° 的扇形,是圓的幾分之幾?`,f,{opts:[f,...shuffle(P.filter(x=>x[1]!==f).map(x=>x[1])).slice(0,3)],big:false});
+ return mq(`${f} 圓的扇形,圓心角是幾度?`,deg,{opts:[deg,...shuffle(P.filter(x=>x[0]!==deg).map(x=>x[0])).slice(0,3)].map(String),big:false});}
+function genDecStruct5(){const t=rnd(0,2);
+ if(t===0){const n=rnd(2,999);return mq(`${n} 個 0.001 是多少?`,n/1000,{big:false});}
+ if(t===1){const s=(rnd(1001,9999)/1000).toFixed(3);const d=s[s.length-1];return mq(`${s} 的千分位數字是?`,d,{opts:[...new Set([d,s[0],s[2],s[3],String((+d+5)%10)])].slice(0,4),big:false});}
+ const a=rnd(11,99);return mq(`${fmtN(a/10)} 是 0.01 的幾倍?`,a*10,{big:false});}
+function genFracCalc5(){const a=rnd(1,5),b=rnd(a+1,9),c=rnd(1,5),d=rnd(c+1,9),ans=fr(a*c,b*d);
+ return mq(`${a}/${b} × ${c}/${d} = ?(最簡分數)`,ans,{opts:[ans,fr(a+c,b+d),fr(a*d,b*c),fr(a*c+1,b*d)],big:false});}
+function genVol5(){const a=rnd(2,12),b=rnd(2,10),c=rnd(2,10);
+ if(Math.random()<.4)return mq(`邊長 ${a} 公分的正方體,體積是幾立方公分?`,a**3,{big:false});
+ return mq(`長 ${a}、寬 ${b}、高 ${c} 公分的長方體,體積是幾立方公分?`,a*b*c,{big:false});}
+function genDec5(){const a=rnd(11,99),b=rnd(2,9);
+ if(Math.random()<.5)return mq(`${fmtN(a/10)} × ${fmtN(b/10)} = ?`,a*b/100);
+ return mq(`${fmtN(a/10)} × ${b} = ?`,a*b/10);}
+function genBigUnit5(){const U=[["公噸","公斤",1000],["公頃","平方公尺",10000],["平方公里","公頃",100],["公畝","平方公尺",100]],[B,S,r]=pick(U),a=rnd(2,9);
+ if(Math.random()<.6)return mq(`${a} ${B} = ? ${S}`,a*r,{big:false});return mq(`${a*r} ${S} = ? ${B}`,a,{big:false});}
+function genTimeMD5(){if(Math.random()<.5){const h=rnd(1,3),m=rnd(10,50),k=rnd(2,4),T=(h*60+m)*k,ans=`${Math.floor(T/60)} 時 ${T%60} 分`;
+  return mq(`${h} 時 ${m} 分 × ${k} = ?`,ans,{opts:[ans,`${h*k} 時 ${m*k} 分`,`${Math.floor(T/60)+1} 時 ${T%60} 分`,`${Math.floor(T/60)} 時 ${(T%60+20)%60} 分`],big:false});}
+ const k=rnd(2,5),per=rnd(15,50),T=per*k;return mq(`${Math.floor(T/60)} 時 ${T%60} 分 ÷ ${k} = ? 分`,per,{big:false});}
+function genCapacity5(){const t=rnd(0,2);
+ if(t===0){const a=rnd(2,9);return mq(`${a} 公升 = ? 立方公分`,a*1000,{big:false});}
+ if(t===1){const a=rnd(5,30),b=rnd(5,20),c=rnd(5,20);return wordQ(`一個水族箱內部長 ${a}、寬 ${b}、高 ${c} 公分,容積是幾立方公分?`,a*b*c);}
+ const v=rnd(1,9)*500;return mq(`${v} 立方公分 = ? 公升`,v/1000,{big:false});}
+function genPercent5(){const t=rnd(0,3);
+ if(t===0){const p=rnd(1,99);return mq(`${fmtN(p/100)} = ?%`,p,{big:false});}
+ if(t===1){const p=pick([10,20,25,40,50,75]),n=pick([20,40,80,100,200]);return wordQ(`全班 ${n} 人中有 ${n*p/100} 人戴眼鏡,佔全班的百分之幾?`,p);}
+ if(t===2){const z=pick([7,8,9]),pr=rnd(2,9)*100;return wordQ(`一件衣服原價 ${pr} 元,打 ${z} 折後要幾元?`,pr*z/10);}
+ const p=pick([5,15,35,45,65]);return mq(`${p}% 寫成小數是?`,p/100,{big:false});}
+function genSurface5(){const a=rnd(2,10),b=rnd(2,8),c=rnd(2,8);
+ if(Math.random()<.4)return mq(`邊長 ${a} 公分的正方體,表面積是幾平方公分?`,6*a*a,{big:false});
+ return mq(`長 ${a}、寬 ${b}、高 ${c} 公分的長方體,表面積是幾平方公分?`,2*(a*b+b*c+a*c),{big:false});}
+function genSym5(){return bankQ([["正方形有幾條對稱軸?","4",["2","1","0"]],["長方形(不是正方形)有幾條對稱軸?","2",["4","1","0"]],["正三角形有幾條對稱軸?","3",["1","2","6"]],["等腰三角形(不是正三角形)有幾條對稱軸?","1",["2","3","0"]],["圓有幾條對稱軸?","無數條",["1 條","2 條","4 條"]],["下面哪一個英文大寫字母是線對稱圖形?","A",["F","G","J"]],["線對稱圖形沿著對稱軸對摺後,兩邊會怎樣?","完全疊合",["一大一小","不能重疊","剛好差一半"]]]);}
+/* ===== 六年級 ===== */
+function genFracDiv6(){const t=rnd(0,1),a=rnd(1,5),b=rnd(a+1,9),c=rnd(1,5),d=rnd(c+1,9);
+ if(t===0){const ans=fr(a*d,b*c);return mq(`${a}/${b} ÷ ${c}/${d} = ?(最簡分數)`,ans,{opts:[ans,fr(a*c,b*d),fr(b*c,a*d),fr(a*d+1,b*c)],big:false});}
+ const k=rnd(2,9),n=rnd(1,4),m=rnd(n+1,6);if(gcd(n,m)>1)return genFracDiv6();const ans=fr(k*m,n);return mq(`${k} ÷ ${n}/${m} = ?`,ans,{opts:[ans,fr(k*n,m),fr(k*m+1,n),fr(k,n*m)],big:false});}
+function genDecDiv6(){const q=rnd(2,40),d=rnd(2,9)/pick([10,1]),a=+(q*d).toFixed(2);
+ if(Math.random()<.5)return mq(`${fmtN(a)} ÷ ${fmtN(d)} = ?`,q);const b=rnd(2,9),x=rnd(11,99)/10;return mq(`${fmtN(x*b)} ÷ ${b} = ?`,x);}
+function genRatio6(){const t=rnd(0,2),a=rnd(1,9),b=rnd(2,9);
+ if(t===0){if(a===b)return genRatio6();const ans=fr(a,b);return mq(`${a} : ${b} 的比值是?`,ans,{opts:[ans,fr(b,a),String(a+b),fr(a,a+b)],big:false});}
+ if(t===1){const g=gcd(a,b),k=rnd(2,6),ans=`${a/g} : ${b/g}`;return mq(`${a*k} : ${b*k} 化成最簡整數比`,ans,{opts:[ans,`${b/g} : ${a/g}`,`${a*k/2|0||1} : ${b*k/2|0||1}`,`${a/g+1} : ${b/g}`],big:false});}
+ const k=rnd(2,6);return mq(`${a} : ${b} = ${a*k} : ?`,b*k,{big:false});}
+function genTwoQty6(){const k=rnd(2,12),x=rnd(4,12);
+ if(Math.random()<.5)return wordQ(`每本簿子 ${k} 元。買 1 本 ${k} 元、2 本 ${2*k} 元、3 本 ${3*k} 元……買 ${x} 本要幾元?`,k*x);
+ return wordQ(`y = ${k} × x。當 x = ${x} 時,y 是多少?`,k*x);}
+function genCircum6(){const t=rnd(0,1),r=rnd(1,10);
+ if(t===0)return mq(`直徑 ${2*r} 公分的圓,圓周長是幾公分?(圓周率 3.14)`,+(2*r*3.14).toFixed(2),{big:false});
+ return mq(`半徑 ${r} 公分的圓,圓周長是幾公分?(圓周率 3.14)`,+(2*r*3.14).toFixed(2),{big:false});}
+function genScale6(){const t=rnd(0,1);
+ if(t===0){const s=pick([100,500,1000]),c=rnd(2,9);return wordQ(`比例尺 1 : ${s},圖上 ${c} 公分,實際是幾公尺?`,c*s/100);}
+ const k=pick([2,3,4]),a=rnd(2,6);return wordQ(`把一個邊長 ${a} 公分的正方形放大 ${k} 倍,新的邊長是幾公分?`,a*k);}
+function genSolve6(){const t=rnd(0,3);
+ if(t===0){const big=rnd(15,40),small=rnd(5,big-2);return wordQ(`兩個數的和是 ${big+small},差是 ${big-small},大的數是多少?`,big);}
+ if(t===1){const gap=pick([2,4,5]),n=rnd(4,10);return wordQ(`一條路長 ${gap*(n-1)} 公尺,每隔 ${gap} 公尺種一棵樹,兩端都要種,一共種幾棵?`,n);}
+ if(t===2){const r=rnd(2,8),c=rnd(3,10);return wordQ(`🐔 雞和 🐰 兔共 ${r+c} 隻,腳一共 ${2*c+4*r} 隻,兔子有幾隻?`,r);}
+ const kid=rnd(8,12),d=rnd(24,32),y=rnd(2,8);return wordQ(`${pick(MNAME)}今年 ${kid} 歲,媽媽比他大 ${d} 歲,${y} 年後媽媽幾歲?`,kid+d+y);}
+function genMix6(){const P=[["1/2",.5],["1/4",.25],["3/4",.75],["1/5",.2],["2/5",.4]],[f,v]=pick(P),x=rnd(1,9)/10;
+ if(Math.random()<.5)return mq(`${fmtN(x)} + ${f} = ?(寫成小數)`,+(x+v).toFixed(2),{big:false});
+ const k=pick([2,4,8]);if(v*k<=x)return mq(`${f} × ${k} + ${fmtN(x)} = ?`,+(v*k+x).toFixed(2),{big:false});return mq(`${f} × ${k} − ${fmtN(x)} = ?`,+(v*k-x).toFixed(2),{big:false});}
+function genCArea6(){const r=rnd(1,10);
+ if(Math.random()<.6)return mq(`半徑 ${r} 公分的圓,面積是幾平方公分?(圓周率 3.14)`,+(r*r*3.14).toFixed(2),{big:false});
+ const rr=rnd(1,5)*2;return mq(`半徑 ${rr} 公分的半圓,面積是幾平方公分?(圓周率 3.14)`,+(rr*rr*3.14/2).toFixed(2),{big:false});}
+function genSpeed6(){const t=rnd(0,2);
+ if(t===0){const v=rnd(4,12)*10,h=rnd(2,5);return wordQ(`汽車時速 ${v} 公里,${h} 小時可以走幾公里?`,v*h);}
+ if(t===1){const v=rnd(3,9),s=rnd(5,20);return wordQ(`${pick(MNAME)}跑 ${v*s} 公尺用了 ${s} 秒,秒速是幾公尺?`,v);}
+ const v=pick([50,60,70,80]),m=rnd(3,12);return wordQ(`分速 ${v} 公尺,走 ${v*m} 公尺要幾分鐘?`,m);}
+function genPie6(){const n=pick([20,40,50,200]),p=pick([10,20,25,30,40,50]);if((n*p)%100)return genPie6();
+ return wordQ(`🥧 圓形圖顯示:全校 ${n} 人中,喜歡籃球的佔 ${p}%。喜歡籃球的有幾人?`,n*p/100);}
+function genSolve6b(){const t=rnd(0,1);
+ if(t===0){const a=rnd(5,9)*10,b=rnd(5,9)*10,m=rnd(2,6);return wordQ(`甲乙相距 ${(a+b)*m} 公尺,同時面對面走,甲分速 ${a} 公尺、乙分速 ${b} 公尺,幾分鐘後相遇?`,m);}
+ const k=rnd(3,5),kid=rnd(6,12);return wordQ(`爸爸的年齡是${pick(MNAME)}的 ${k} 倍,兩人年齡和是 ${kid*(k+1)} 歲,孩子幾歲?`,kid);}
+function genPrism6(){const t=rnd(0,1);
+ if(t===0){const b=rnd(2,8)*2,h=rnd(2,8),H=rnd(3,12);return mq(`三角柱底面是底 ${b}、高 ${h} 公分的三角形,柱高 ${H} 公分,體積是幾立方公分?`,b*h/2*H,{big:false});}
+ const r=rnd(1,5),H=rnd(2,10);return mq(`圓柱底面半徑 ${r} 公分、高 ${H} 公分,體積是幾立方公分?(圓周率 3.14)`,+(r*r*3.14*H).toFixed(2),{big:false});}
+/* ===== 單元表:g 年級、sem 1 上 / 2 下(單元名稱參考翰林版) ===== */
+const MATH_MORE=[
+ {id:"g1seq30",g:1,sem:1,em:"🔢",nm:"30 以內的數",gen:genSeq30},
+ {id:"g1n100",g:1,sem:2,em:"💯",nm:"100 以內的數",gen:genN100},
+ {id:"g1add2d",g:1,sem:2,em:"➕",nm:"兩位數的加減",gen:genAdd2d},
+ {id:"g1cal",g:1,sem:2,em:"📅",nm:"幾月幾日星期幾",gen:genCal1},
+ {id:"g1sort",g:1,sem:2,em:"🗂️",nm:"分類整理",gen:genSort1},
+ // 二上
+ {id:"g2n200",g:2,sem:1,em:"🔢",nm:"200 以內的數",gen:()=>genPV(100,200)},
+ {id:"g2as",g:2,sem:1,em:"➕",nm:"二位數的加減法",gen:()=>genAddSub(10,99)},
+ {id:"g2cm",g:2,sem:1,em:"📏",nm:"認識公分",gen:genCm},
+ {id:"g2app",g:2,sem:1,em:"📖",nm:"加減應用",gen:genAddApp2},
+ {id:"g2cap",g:2,sem:1,em:"🥛",nm:"容量",gen:genCap2},
+ {id:"g2two",g:2,sem:1,em:"👣",nm:"加減兩步驟",gen:genTwoStep2},
+ {id:"g2mul1",g:2,sem:1,em:"✖️",nm:"乘法(2、5、4、8)",gen:()=>genTable([2,5,4,8])},
+ {id:"g2time",g:2,sem:1,em:"🕒",nm:"時間(幾點幾分)",gen:genTime2},
+ {id:"g2mul2",g:2,sem:1,em:"✖️",nm:"乘法(3、6、7、9)",gen:()=>genTable([3,6,7,9])},
+ {id:"g2area",g:2,sem:1,em:"🟧",nm:"面的大小比較",gen:genAreaCmp},
+ // 二下
+ {id:"g2n1000",g:2,sem:2,em:"🔢",nm:"1000 以內的數",gen:()=>genPV(100,999)},
+ {id:"g2wt",g:2,sem:2,em:"⚖️",nm:"重量",gen:genWeight2},
+ {id:"g2as3",g:2,sem:2,em:"➕",nm:"加加減減(三位數)",gen:()=>genAddSub(100,499)},
+ {id:"g2shape",g:2,sem:2,em:"🔷",nm:"平面圖形與立體形體",gen:genShape2},
+ {id:"g2mul",g:2,sem:2,em:"✖️",nm:"九九乘法",gen:()=>genTable([1,2,3,4,5,6,7,8,9])},
+ {id:"g2mcm",g:2,sem:2,em:"📏",nm:"公尺與公分",gen:()=>genConv("公尺","公分",100,5)},
+ {id:"g2muladd",g:2,sem:2,em:"👣",nm:"乘與加兩步驟",gen:genMulAdd2},
+ {id:"g2ymd",g:2,sem:2,em:"📅",nm:"年、月、日",gen:genYMD},
+ {id:"g2div",g:2,sem:2,em:"🍪",nm:"分裝與平分",gen:genDivShare},
+ {id:"g2frac",g:2,sem:2,em:"🍕",nm:"認識分數",gen:genFrac2},
+ // 三上
+ {id:"g3n10000",g:3,sem:1,em:"🔢",nm:"10000 以內的數",gen:()=>genPV(1000,9999)},
+ {id:"g3as",g:3,sem:1,em:"➕",nm:"10000 以內的加減",gen:()=>genAddSub(1000,4999)},
+ {id:"g3mm",g:3,sem:1,em:"📏",nm:"毫米",gen:()=>genConv("公分","毫米",10,20)},
+ {id:"g3mul",g:3,sem:1,em:"✖️",nm:"乘法",gen:genMul3},
+ {id:"g3angle",g:3,sem:1,em:"📐",nm:"角與形狀",gen:genAngle3},
+ {id:"g3div",g:3,sem:1,em:"➗",nm:"除法",gen:()=>genDivRem(81,[2,3,4,5,6,7,8,9],true)},
+ {id:"g3kg",g:3,sem:1,em:"⚖️",nm:"公斤與公克",gen:()=>genConv("公斤","公克",1000,5)},
+ {id:"g3frac",g:3,sem:1,em:"🍕",nm:"分數",gen:genFrac3},
+ {id:"g3pat",g:3,sem:1,em:"🔁",nm:"列表與規律",gen:genPattern},
+ // 三下
+ {id:"g3div2",g:3,sem:2,em:"➗",nm:"除法(二、三位數)",gen:genDiv3b},
+ {id:"g3L",g:3,sem:2,em:"🧃",nm:"公升與毫升",gen:()=>genConv("公升","毫升",1000,5)},
+ {id:"g3fadd",g:3,sem:2,em:"🍕",nm:"分數與加法",gen:genFracAdd3},
+ {id:"g3circle",g:3,sem:2,em:"⭕",nm:"圓",gen:genCircle3},
+ {id:"g3two",g:3,sem:2,em:"👣",nm:"兩步驟應用問題",gen:genTwoStep3},
+ {id:"g3dec",g:3,sem:2,em:"🔟",nm:"一位小數",gen:genDec1},
+ {id:"g3md",g:3,sem:2,em:"✖️",nm:"乘與除",gen:genMulDiv3},
+ {id:"g3time",g:3,sem:2,em:"⏱️",nm:"時間",gen:genTime3},
+ {id:"g3area",g:3,sem:2,em:"🟩",nm:"面積",gen:genArea3},
+ // 四上
+ {id:"g4n",g:4,sem:1,em:"🔢",nm:"一億以內的數",gen:()=>genPV(10000,99999999)},
+ {id:"g4mul",g:4,sem:1,em:"✖️",nm:"乘法(三位×二位)",gen:genMul4},
+ {id:"g4angle",g:4,sem:1,em:"📐",nm:"角度",gen:genAngle4},
+ {id:"g4imp",g:4,sem:1,em:"🍕",nm:"假分數與帶分數",gen:genImpFrac},
+ {id:"g4km",g:4,sem:1,em:"🛣️",nm:"公里",gen:()=>genConv("公里","公尺",1000,9)},
+ {id:"g4div",g:4,sem:1,em:"➗",nm:"除法(除以二位數)",gen:genDiv4},
+ {id:"g4tri",g:4,sem:1,em:"🔺",nm:"三角形與全等",gen:genTri4},
+ {id:"g4br",g:4,sem:1,em:"🧮",nm:"兩步驟問題與併式",gen:genBracket4},
+ {id:"g4dec",g:4,sem:1,em:"🔟",nm:"二位小數",gen:genDec2},
+ {id:"g4chart",g:4,sem:1,em:"📊",nm:"統計圖表",gen:()=>genChart(false)},
+ // 四下
+ {id:"g4apx",g:4,sem:2,em:"≈",nm:"概數",gen:genApprox},
+ {id:"g4ops",g:4,sem:2,em:"🧮",nm:"四則運算",gen:genOps4},
+ {id:"g4quad",g:4,sem:2,em:"▱",nm:"垂直、平行與四邊形",gen:genQuad4},
+ {id:"g4fa",g:4,sem:2,em:"🍕",nm:"分數(一)",gen:genFrac4a},
+ {id:"g4vol",g:4,sem:2,em:"🧊",nm:"形體的大小",gen:genVol4},
+ {id:"g4dm",g:4,sem:2,em:"🔟",nm:"小數乘法",gen:genDecMul4},
+ {id:"g4per",g:4,sem:2,em:"⬜",nm:"周長與面積",gen:genPerim4},
+ {id:"g4fb",g:4,sem:2,em:"🍕",nm:"分數(二)",gen:genFrac4b},
+ {id:"g4tc",g:4,sem:2,em:"⏱️",nm:"時間的計算",gen:genTimeCalc4},
+ {id:"g4pat",g:4,sem:2,em:"🔁",nm:"規律",gen:genPattern4},
+ // 五上
+ {id:"g5line",g:5,sem:1,em:"📈",nm:"折線圖",gen:()=>genChart(true)},
+ {id:"g5fac",g:5,sem:1,em:"🔢",nm:"倍數與因數",gen:genFactor5},
+ {id:"g5plane",g:5,sem:1,em:"🔷",nm:"平面圖形",gen:genPlane5},
+ {id:"g5gl",g:5,sem:1,em:"🤝",nm:"公倍數與公因數",gen:()=>genGcdLcm(false)},
+ {id:"g5solid",g:5,sem:1,em:"🧊",nm:"立體形體",gen:genSolid5},
+ {id:"g5ops",g:5,sem:1,em:"🧮",nm:"四則運算",gen:genOps5},
+ {id:"g5simp",g:5,sem:1,em:"🍕",nm:"擴分、約分與加減",gen:genFracSimp},
+ {id:"g5area",g:5,sem:1,em:"⬜",nm:"面積",gen:genArea5},
+ {id:"g5fm",g:5,sem:1,em:"🍕",nm:"乘以幾分之一",gen:genFracMul5},
+ {id:"g5sec",g:5,sem:1,em:"🥧",nm:"扇形",gen:genSector5},
+ // 五下
+ {id:"g5ds",g:5,sem:2,em:"🔟",nm:"數的十進位結構",gen:genDecStruct5},
+ {id:"g5fc",g:5,sem:2,em:"🍕",nm:"分數的計算",gen:genFracCalc5},
+ {id:"g5vol",g:5,sem:2,em:"🧊",nm:"長方體與正方體的體積",gen:genVol5},
+ {id:"g5dec",g:5,sem:2,em:"🔟",nm:"小數",gen:genDec5},
+ {id:"g5big",g:5,sem:2,em:"🏞️",nm:"生活中的大單位",gen:genBigUnit5},
+ {id:"g5tmd",g:5,sem:2,em:"⏱️",nm:"時間的乘除",gen:genTimeMD5},
+ {id:"g5cap",g:5,sem:2,em:"🧃",nm:"容積",gen:genCapacity5},
+ {id:"g5pct",g:5,sem:2,em:"%",nm:"比率與百分率",gen:genPercent5},
+ {id:"g5sur",g:5,sem:2,em:"📦",nm:"表面積",gen:genSurface5},
+ {id:"g5sym",g:5,sem:2,em:"🦋",nm:"線對稱圖形",gen:genSym5},
+ // 六上
+ {id:"g6gl",g:6,sem:1,em:"🤝",nm:"最大公因數與最小公倍數",gen:()=>genGcdLcm(Math.random()<.5)},
+ {id:"g6fd",g:6,sem:1,em:"🍕",nm:"分數除法",gen:genFracDiv6},
+ {id:"g6dd",g:6,sem:1,em:"🔟",nm:"小數除法",gen:genDecDiv6},
+ {id:"g6ratio",g:6,sem:1,em:"⚖️",nm:"比與比值",gen:genRatio6},
+ {id:"g6two",g:6,sem:1,em:"📈",nm:"兩量關係",gen:genTwoQty6},
+ {id:"g6cir",g:6,sem:1,em:"⭕",nm:"圓周長與扇形周長",gen:genCircum6},
+ {id:"g6scale",g:6,sem:1,em:"🗺️",nm:"放大、縮小與比例尺",gen:genScale6},
+ {id:"g6solve",g:6,sem:1,em:"🧠",nm:"怎樣解題",gen:genSolve6},
+ // 六下
+ {id:"g6mix",g:6,sem:2,em:"🧮",nm:"小數與分數的四則運算",gen:genMix6},
+ {id:"g6carea",g:6,sem:2,em:"⭕",nm:"圓面積與扇形面積",gen:genCArea6},
+ {id:"g6speed",g:6,sem:2,em:"🚄",nm:"速率",gen:genSpeed6},
+ {id:"g6pie",g:6,sem:2,em:"🥧",nm:"統計圖表",gen:genPie6},
+ {id:"g6solve2",g:6,sem:2,em:"🧠",nm:"怎樣解題(二)",gen:genSolve6b},
+ {id:"g6prism",g:6,sem:2,em:"🛢️",nm:"角柱與圓柱",gen:genPrism6}
+];
 const MATH_UNITS=[
  {id:"count10",sem:1,em:"🍎",nm:"數一數 1~10",gen:genCount10},
  {id:"cmp10",sem:1,em:"⚖️",nm:"比大小",gen:genCmp10},
@@ -3789,15 +4309,26 @@ const MATH_UNITS=[
  {id:"clock",sem:2,em:"🕒",nm:"認識時鐘",gen:genClock},
  {id:"money",sem:2,em:"🪙",nm:"認識錢幣",gen:genMoney},
  {id:"story",sem:2,em:"📖",nm:"生活應用題",gen:genStory},
- {id:"mix",sem:2,em:"🎲",nm:"綜合挑戰",gen:()=>pick(MATH_UNITS.filter(u=>u.id!=="mix")).gen()}
+ {id:"mix",sem:2,em:"🎲",nm:"綜合挑戰",gen:()=>pick(MATH_UNITS.filter(u=>u.g===1&&!/^mix/.test(u.id))).gen()}
 ];
+MATH_UNITS.forEach(u=>{u.g=u.g||1;});
+{const mix=MATH_UNITS.pop();MATH_UNITS.push(...MATH_MORE,mix);
+ for(let g=2;g<=6;g++)MATH_UNITS.push({id:"mix"+g,g,sem:2,em:"🎲",nm:"綜合挑戰",gen:()=>pick(MATH_UNITS.filter(u=>u.g===g&&!/^mix/.test(u.id))).gen()});}
+const GRADE_NM=["","一","二","三","四","五","六"];
+let mathGrade=null;
+function setMathGrade(g){mathGrade=g;renderMathUnits();}
 let mathAnsMode=localStorage.getItem("wh_mathAns")||"choice";
 let mathState=null;
 function stars(n){return n?"⭐".repeat(n)+"☆".repeat(3-n):"☆☆☆";}
 function renderMathUnits(){
+ const G=mathGrade||childGrade();
  const btn=u=>`<button onclick="mathStart('${u.id}')"><span class="ue">${u.em}</span>${u.nm}<span class="us">${stars(mathRec[u.id]||0)}</span></button>`;
- document.getElementById("mathUnits1").innerHTML=MATH_UNITS.filter(u=>u.sem===1).map(btn).join("");
- document.getElementById("mathUnits2").innerHTML=MATH_UNITS.filter(u=>u.sem===2).map(btn).join("");
+ const gb=document.getElementById("mathGrades");
+ if(gb)gb.innerHTML=[1,2,3,4,5,6].map(g=>`<button class="${g===G?"on":""}" onclick="setMathGrade(${g})">${g===childGrade()?"⭐":""}${GRADE_NM[g]}年級 <small>${MATH_UNITS.filter(u=>u.g===g).length}</small></button>`).join("");
+ document.getElementById("mathSem1H").textContent=`📗 ${GRADE_NM[G]}年級上學期`;
+ document.getElementById("mathSem2H").textContent=`📘 ${GRADE_NM[G]}年級下學期`;
+ document.getElementById("mathUnits1").innerHTML=MATH_UNITS.filter(u=>u.g===G&&u.sem===1).map(btn).join("");
+ document.getElementById("mathUnits2").innerHTML=MATH_UNITS.filter(u=>u.g===G&&u.sem===2).map(btn).join("");
  document.getElementById("mathAnsChoice").classList.toggle("active",mathAnsMode==="choice");
  document.getElementById("mathAnsKey").classList.toggle("active",mathAnsMode==="key");
 }
@@ -3808,12 +4339,13 @@ function mathStart(id){
  document.getElementById("mathSetup").classList.add("hidden");
  document.getElementById("mathResult").classList.add("hidden");
  document.getElementById("mathPlay").classList.remove("hidden");
- document.getElementById("mathUnitName").textContent=unit.em+" "+unit.nm;
+ document.getElementById("mathUnitName").textContent=unit.em+" "+(unit.g>1||mathGrade?GRADE_NM[unit.g]+"年 ":"")+unit.nm;
  document.getElementById("mathOk").textContent=0;
  mathNextQ();
  document.getElementById("sec-math").scrollIntoView({behavior:"smooth"});
 }
 function mathNextQ(){
+ autoNextCancel();
  if(!mathState)return;
  if(mathState.i>=mathState.total)return mathEnd();
  const q=mathState.unit.gen();
@@ -3844,7 +4376,7 @@ function mathKey(k){
  if(!mathState||mathState.answered)return;
  if(k==="del")mathState.typed=mathState.typed.slice(0,-1);
  else if(k==="ok"){if(mathState.typed!=="")mathAnswer(String(Number(mathState.typed)));return;}
- else if(mathState.typed.length<3)mathState.typed+=String(k);
+ else if(mathState.typed.length<7)mathState.typed+=String(k);
  document.getElementById("mathKeyDisp").textContent=mathState.typed;
 }
 function mathAnswer(v,btn){
@@ -3863,13 +4395,14 @@ function mathAnswer(v,btn){
  }else{
   stats.daily[d].wrong++;stats.totalWrong++;stats.mathAcc[uid].w++;
   if(btn)btn.style.background="var(--ng)";
-  document.getElementById("mathFb").innerHTML=`<span class="ngt">💪 再想想!正確答案是:<b>${escapeHtml(q.ans)}</b></span>`;
+  document.getElementById("mathFb").innerHTML=`<span class="ngt">💪 再想想!正確答案是:<b>${q.labels?.[q.ans]||escapeHtml(q.ans)}</b></span>`;
   document.querySelectorAll("#mathA button").forEach(b=>{if(q.opts[Number(b.dataset.i)]===q.ans)b.style.outline="3px solid var(--ok-text)";});
  }
  document.getElementById("mathOk").textContent=mathState.ok;
  const last=mathState.i>=mathState.total;
  document.getElementById("mathNext").textContent=last?"看結果 🏁":"下一題 ➜";
  document.getElementById("mathNext").classList.remove("hidden");
+ autoNext(document.getElementById("mathNext"),ok);
  checkBadges();save();
 }
 function mathEnd(){
@@ -3900,7 +4433,7 @@ function renderMathReport(){
  const box=document.getElementById("mathAcc");if(!box)return;
  const rows=MATH_UNITS.filter(u=>stats.mathAcc?.[u.id]).map(u=>{
   const s=stats.mathAcc[u.id];const t=s.c+s.w;const r=t?Math.round(s.c*100/t):0;
-  return `<div class="catrow"><span>${u.em} ${u.nm} ${stars(mathRec[u.id]||0)}</span><span>${r}% (${s.c}/${t})</span></div><div class="hbar"><div style="width:${r}%"></div></div>`;
+  return `<div class="catrow"><span>${u.em} ${GRADE_NM[u.g]}年・${u.nm} ${stars(mathRec[u.id]||0)}</span><span>${r}% (${s.c}/${t})</span></div><div class="hbar"><div style="width:${r}%"></div></div>`;
  });
  box.innerHTML=rows.join("")||'<p class="small">還沒有數學紀錄,去「🔢 數學冒險」玩一回吧!</p>';
 }
@@ -4056,7 +4589,7 @@ async function checkShareHash(){
 }
 
 /* ==================== 導覽 ==================== */
-/* ==================== 📖 國語(翰林一上) ==================== */
+/* ==================== 📖 國語(翰林 1~6 年級) ==================== */
 // 課次與生字:翰林版國小國語第一冊(一上)115 學年度。語詞是常用語詞,不一定和課本、習作完全相同。
 const ZH_HANLIN=[
  {id:"h1",n:1,nm:"一起走",em:"🚶",d:"起ㄑㄧˇ:一起,起來|走ㄗㄡˇ:走路,走開|你ㄋㄧˇ:你好,你們|在ㄗㄞˋ:在家,現在|左ㄗㄨㄛˇ:左手,左邊|我ㄨㄛˇ:我們,我的|右ㄧㄡˋ:右手,右邊|和ㄏㄜˊ:和好,和平|向ㄒㄧㄤˋ:向前,方向|前ㄑㄧㄢˊ:前面,以前"},
@@ -4067,6 +4600,7 @@ const ZH_HANLIN=[
  {id:"h6",n:6,nm:"秋千",em:"🍂",d:"秋ㄑㄧㄡ:秋天,秋千|千ㄑㄧㄢ:一千,千萬|子ㄗˇ:王子,子女|空ㄎㄨㄥ:天空,空中|說ㄕㄨㄛ:說話,說好|早ㄗㄠˇ:早上,早安|田ㄊㄧㄢˊ:田地,水田|是ㄕˋ:不是,是的|誰ㄕㄟˊ:是誰,誰的|陪ㄆㄟˊ:陪伴,陪你|他ㄊㄚ:他們,其他"},
  {id:"h7",n:7,nm:"回音",em:"🏞️",d:"回ㄏㄨㄟˊ:回家,回來|音ㄧㄣ:音樂,回音|到ㄉㄠˋ:到了,看到|谷ㄍㄨˇ:山谷,谷口|叫ㄐㄧㄠˋ:大叫,叫人|人ㄖㄣˊ:大人,好人|嗎˙ㄇㄚ:好嗎,是嗎|也ㄧㄝˇ:也是,也有|笑ㄒㄧㄠˋ:大笑,笑話|哈ㄏㄚ:哈哈,哈欠"}
 ];
+const ZH_BOOKS=[{"b":2,"s":"一下","L":[[1,"春天來了","🌸","春ㄔㄨㄣ:春天,春秋|裡ㄌㄧˇ:這裡,裡面|綠ㄌㄩˋ:綠色,綠地|美ㄇㄟˇ:完美,美好|呀˙ㄧㄚ:啊呀|媽ㄇㄚ:媽媽,乾媽|弟ㄉㄧˋ:弟弟,弟子|坐ㄗㄨㄛˋ:坐在,坐下|還ㄏㄞˊ:還有,還是|路ㄌㄨˋ:路上,路人|著˙ㄓㄜ:看著,接著|氣ㄑㄧˋ:天氣,空氣|暖ㄋㄨㄢˇ:溫暖,暖氣|就ㄐㄧㄡˋ:就是,就要"],[2,"小雨","🌧️","雨ㄩˇ:下雨,大雨|唱ㄔㄤˋ:唱歌,唱片|歌ㄍㄜ:歌手,唱歌|過ㄍㄨㄛˋ:不過,過去|河ㄏㄜˊ:河流,水河|輕ㄑㄧㄥ:年輕,輕輕|快ㄎㄨㄞˋ:快樂,很快|樂ㄌㄜˋ:快樂,娛樂|街ㄐㄧㄝ:街上,街道|興ㄒㄧㄥ:興起,興奮|魚ㄩˊ:帶魚,打魚|朋ㄆㄥˊ:朋友,親朋|友ㄧㄡˇ:朋友,好友|招ㄓㄠ:招生,招來|手ㄕㄡˇ:手中,歌手"],[3,"美好的一天","📘","涼ㄌㄧㄤˊ:涼快,涼水|地ㄉㄧˋ:土地,地區|真ㄓㄣ:真正,真是|朵ㄉㄨㄛˇ:花朵,耳朵|拍ㄆㄞ:拍照,拍攝|照ㄓㄠˋ:照片,拍照|粉ㄈㄣˇ:粉紅,粉色|紅ㄏㄨㄥˊ:紅色,紅包|色ㄙㄜˋ:綠色,紅色|衣ㄧ:衣服,上衣|服ㄈㄨˊ:衣服,服務|妹ㄇㄟˋ:妹妹,姐妹|像ㄒㄧㄤˋ:好像,像是|會ㄏㄨㄟˋ:不會,社會|動ㄉㄨㄥˋ:動物,推動|帶ㄉㄞˋ:帶來,帶動|給ㄍㄟˇ:送給,帶給"],[4,"送什麼呢","📘","送ㄙㄨㄥˋ:送給,送到|什ㄕㄣˊ:什麼|呢˙ㄋㄜ:你呢,好呢|生ㄕㄥ:學生,先生|日ㄖˋ:今日,日日|要ㄧㄠˋ:需要,不要|爸ㄅㄚˋ:爸爸,老爸|姐ㄐㄧㄝˇ:姐姐,姐妹|束ㄕㄨˋ:結束,約束|做ㄗㄨㄛˋ:做出,做到|張ㄓㄤ:主張,一張|卡ㄎㄚˇ:卡車,千卡|片ㄆㄧㄢˋ:圖片,片段|畫ㄏㄨㄚˋ:動畫,畫面|寫ㄒㄧㄝˇ:小寫,書寫|話ㄏㄨㄚˋ:說話,電話"],[5,"窗外的小麻雀","📘","窗ㄔㄨㄤ:窗外,窗口|外ㄨㄞˋ:意外,以外|麻ㄇㄚˊ:麻雀,麻煩|雀ㄑㄩㄝˋ:麻雀,雲雀|找ㄓㄠˇ:找到,好找|字ㄗˋ:名字,數字|但ㄉㄢˋ:但是,不但|課ㄎㄜˋ:上課,課程|才ㄘㄞˊ:才能,人才|可ㄎㄜˇ:可以,可能|以ㄧˇ:可以,以後|急ㄐㄧˊ:緊急,急需|跳ㄊㄧㄠˋ:心跳,跳高|先ㄒㄧㄢ:先生,先進|再ㄗㄞˋ:不再,再也"],[6,"毛毛蟲過河","🏞️","毛ㄇㄠˊ:毛子,羊毛|陽ㄧㄤˊ:陽間,少陽|光ㄍㄨㄤ:時光,光學|兒ㄦˊ:兒子,這兒|站ㄓㄢˋ:網站,車站|中ㄓㄨㄥ:中心,不中|游ㄧㄡˊ:下游,上游|青ㄑㄧㄥ:青年,青天|幫ㄅㄤ:幫忙,幫助|忙ㄇㄤˊ:幫忙,大忙|面ㄇㄧㄢˋ:裡面,全面|葉ㄧㄝˋ:葉片,樹葉|船ㄔㄨㄢˊ:船長,船上|拉ㄌㄚ:拉車,拉手|推ㄊㄨㄟ:推動,推出"],[7,"借筆","📘","借ㄐㄧㄝˋ:借用,借給|筆ㄅㄧˇ:筆記,筆下|跟ㄍㄣ:跟進,跟班|她ㄊㄚ:她們,她家|把ㄅㄚˇ:把住,車把|拿ㄋㄚˊ:拿到,拿出|很ㄏㄣˇ:很多,很大|都ㄉㄡ:全都,都行|每ㄇㄟˇ:每個,每天|家ㄐㄧㄚ:大家,國家|今ㄐㄧㄣ:今天,今日|自ㄗˋ:自己,來自|己ㄐㄧˇ:自己,知己|背ㄅㄟˋ:背後,背景|書ㄕㄨ:書後,書寫|包ㄅㄠ:包括,包含"],[8,"兩張卡片","💌","兩ㄌㄧㄤˇ:兩個,兩天|教ㄐㄧㄠˋ:教學,教育|室ㄕˋ:教室,室友|見ㄐㄧㄢˋ:意見,看見|桌ㄓㄨㄛ:桌子,桌上|等ㄉㄥˇ:不等,等等|意ㄧˋ:意見,意思|思ㄙ:思想,思路|忍ㄖㄣˇ:忍受,不忍|住ㄓㄨˋ:記住,把住|忽ㄏㄨ:忽然,忽視|然ㄖㄢˊ:然後,自然|啊˙ㄚ:啊呀,啊哈|忘ㄨㄤˋ:忘記,忘我|用ㄩㄥˋ:使用,不用|吧˙ㄅㄚ:好吧,走吧"],[9,"友情的枴杖","📘","情ㄑㄧㄥˊ:事情,情況|杖ㄓㄤˋ:手杖,鐵杖|時ㄕˊ:時間,同時|受ㄕㄡˋ:受到,受傷|傷ㄕㄤ:傷害,受傷|疼ㄊㄥˊ:心疼,疼痛|直ㄓˊ:直到,一直|步ㄅㄨˋ:進步,同步|健ㄐㄧㄢˋ:健康,健全|康ㄎㄤ:健康,保康|覺ㄐㄩㄝˊ:覺得,感覺|得ㄉㄜˊ:得到,獲得|溫ㄨㄣ:溫暖,氣溫|雙ㄕㄨㄤ:雙手,雙方"],[10,"一棵小樹","🌳","棵ㄎㄜ:一棵,兩棵|樹ㄕㄨˋ:樹上,大樹|打ㄉㄚˇ:打開,打住|雷ㄌㄟˊ:打雷,手雷|土ㄊㄨˇ:土地,出土|抖ㄉㄡˇ:抖動,發抖|害ㄏㄞˋ:傷害,害怕|怕ㄆㄚˋ:害怕,可怕|長ㄔㄤˊ:長期,時長|咬ㄧㄠˇ:咬傷,咬咬|羊ㄧㄤˊ:羊毛,羊皮|吃ㄔ:好吃,不吃|勇ㄩㄥˇ:勇氣,勇敢|敢ㄍㄢˇ:不敢,勇敢|這ㄓㄜˋ:這個,這麼"],[11,"鉛筆和橡皮擦","📘","鉛ㄑㄧㄢ:鉛筆,鉛球|皮ㄆㄧˊ:皮膚,皮帶|常ㄔㄤˊ:正常,非常|錯ㄘㄨㄛˋ:不錯,沒錯|久ㄐㄧㄡˇ:不久,多久|哭ㄎㄨ:哭叫,大哭|加ㄐㄧㄚ:加上,參加|油ㄧㄡˊ:加油,石油|試ㄕˋ:試試,面試|後ㄏㄡˋ:然後,以後|正ㄓㄥˋ:正在,真正|漂ㄆㄧㄠ:漂流,漂浮|亮ㄌㄧㄤˋ:漂亮,照亮|進ㄐㄧㄣˋ:進行,先進|需ㄒㄩ:需要,需求|學ㄒㄩㄝˊ:學生,大學"],[12,"上臺說故事","📖","故ㄍㄨˋ:故事,事故|事ㄕˋ:事情,故事|期ㄑㄧˊ:時期,期間|全ㄑㄩㄢˊ:完全,全面|班ㄅㄢ:上班,下班|記ㄐㄧˋ:記得,忘記|麼˙ㄇㄜ:什麼,這麼|能ㄋㄥˊ:可能,不能|決ㄐㄩㄝˊ:決定,解決|定ㄉㄧㄥˋ:決定,一定|狼ㄌㄤˊ:野狼,大野狼|間ㄐㄧㄢ:時間,期間|完ㄨㄢˊ:完全,完美|段ㄉㄨㄢˋ:片段,階段|物ㄨˋ:人物,動物|同ㄊㄨㄥˊ:同時,不同"]]},{"b":3,"s":"二上","L":[[1,"我的心情","❤️","候ㄏㄡˋ:時候,氣候|颳ㄍㄨㄚ:颳風|冷ㄌㄥˇ:冷卻,冷淡|躲ㄉㄨㄛˇ:躲開,躲過|閃ㄕㄢˇ:閃電,閃亮|電ㄉㄧㄢˋ:電話,電子|難ㄋㄢˊ:難道,難以|烏ㄨ:烏力,烏魚|雲ㄩㄣˊ:風雲,雲室|密ㄇㄧˋ:緊密,秘密|布ㄅㄨˋ:布面,布包|盆ㄆㄣˊ:盆地,花盆|充ㄔㄨㄥ:充滿,充分|滿ㄇㄢˇ:充滿,滿意|放ㄈㄤˋ:開放,放在|晴ㄑㄧㄥˊ:晴好,晴朗|現ㄒㄧㄢˋ:現在,發現|虹ㄏㄨㄥˊ:"],[2,"彩色的天空","🌌","老ㄌㄠˇ:老師,老人|師ㄕ:老師,教師|新ㄒㄧㄣ:新聞,更新|希ㄒㄧ:希望,希求|望ㄨㄤˋ:希望,失望|卻ㄑㄩㄝˋ:卻是,冷卻|始ㄕˇ:開始,始終|緊ㄐㄧㄣˇ:緊張,緊急|因ㄧㄣ:因為,原因|為ㄨㄟˊ:成為,認為|知ㄓ:知道,知識|道ㄉㄠˋ:知道,難道|怎ㄗㄣˇ:怎麼,怎樣|消ㄒㄧㄠ:消失,消息|失ㄕ:失去,消失|習ㄒㄧˊ:學習,習慣|最ㄗㄨㄟˋ:最後,最大|掛ㄍㄨㄚˋ:掛名,掛心"],[3,"國王做新衣","👑","國ㄍㄨㄛˊ:國家,全國|王ㄨㄤˊ:國王,王室|喜ㄒㄧˇ:喜歡,喜愛|歡ㄏㄨㄢ:喜歡,歡迎|穿ㄔㄨㄢ:穿越,穿過|只ㄓˇ:只是,只有|件ㄐㄧㄢˋ:事件,這件|點ㄉㄧㄢˇ:有點,地點|改ㄍㄞˇ:改變,改進|領ㄌㄧㄥˇ:領導,帶領|越ㄩㄝˋ:穿越,越是|設ㄕㄜˋ:設計,設立|計ㄐㄧˋ:設計,會計|發ㄈㄚ:發生,發現|方ㄈㄤ:地方,方法|法ㄈㄚˇ:方法,想法|分ㄈㄣ:分別,分享|享ㄒㄧㄤˇ:分享,享受"],[4,"水草下的呱呱","🌿","呱ㄍㄨ:|聞ㄨㄣˊ:新聞,聞名|聲ㄕㄥ:聲音,聲明|猜ㄘㄞ:猜想,猜中|蛙ㄨㄚ:青蛙,蛙人|別ㄅㄧㄝˊ:別人,分別|靠ㄎㄠˋ:可靠,靠近|近ㄐㄧㄣˋ:最近,接近|抓ㄓㄨㄚ:抓住,抓緊|如ㄖㄨˊ:如果,如何|果ㄍㄨㄛˇ:如果,結果|乖ㄍㄨㄞ:乖乖,乖覺|腦ㄋㄠˇ:電腦,腦袋|袋ㄉㄞˋ:腦袋,口袋|瓜ㄍㄨㄚ:黃瓜,地瓜|證ㄓㄥˋ:證明,保證|明ㄇㄧㄥˊ:說明,證明|頂ㄉㄧㄥˇ:屋頂,山頂"],[5,"沙灘上的畫","🎨","沙ㄕㄚ:沙子,沙漠|灘ㄊㄢ:灘地,灘頭|海ㄏㄞˇ:海外,海上|邊ㄅㄧㄢ:身邊,旁邊|退ㄊㄨㄟˋ:退出,倒退|遠ㄩㄢˇ:永遠,遠遠|螃ㄆㄤˊ:螃蟹|蟹ㄒㄧㄝˋ:螃蟹,河蟹|愛ㄞˋ:愛情,可愛|注ㄓㄨˋ:注意,關注|夕ㄒㄧˋ:前夕,除夕|腳ㄐㄧㄠˇ:腳步,腳下|丫ㄧㄚ:丫頭,腳丫|橫ㄏㄥˊ:橫向,橫越|留ㄌㄧㄡˊ:留下,保留|印ㄧㄣˋ:印象,印記|挖ㄨㄚ:挖出,挖掘|麗ㄌㄧˋ:亮麗,明麗"],[6,"草叢裡的星星","⭐","月ㄩㄝˋ:上月,日月|奶ㄋㄞˇ:奶奶,奶粉|晚ㄨㄢˇ:晚上,今晚|飯ㄈㄢˋ:吃飯,做飯|散ㄙㄢˋ:分散,散發|屋ㄨ:屋頂,屋子|竹ㄓㄨˊ:竹子,竹節|林ㄌㄧㄣˊ:森林,樹林|頭ㄊㄡˊ:街頭,回頭|溪ㄒㄧ:溪水,溪口|旁ㄆㄤˊ:旁邊,身旁|暗ㄢˋ:黑暗,暗中|眼ㄧㄢˇ:眼睛,眼前|睛ㄐㄧㄥ:眼睛,定睛|那ㄋㄚˋ:那麼,那個|聚ㄐㄩˋ:聚會,聚集|成ㄔㄥˊ:成為,完成|顆ㄎㄜ:顆粒,一顆"],[7,"不一樣的美食","🍱","樣ㄧㄤˋ:這樣,怎樣|食ㄕˊ:食物,美食|郊ㄐㄧㄠ:郊外,郊區|活ㄏㄨㄛˊ:活動,生活|奇ㄑㄧˊ:奇怪,好奇|筒ㄊㄨㄥˇ:話筒,聽筒|香ㄒㄧㄤ:香味,香氣|味ㄨㄟˋ:味道,口味|便ㄅㄧㄢˋ:方便,便是|當ㄉㄤ:當時,當然|盒ㄏㄜˊ:盒子,飯盒|客ㄎㄜˋ:客人,客氣|清ㄑㄧㄥ:清楚,清水|節ㄐㄧㄝˊ:細節,情節|保ㄅㄠˇ:保證,保護|平ㄆㄧㄥˊ:平等,平時|安ㄢ:安全,平安|南ㄋㄢˊ:南方,指南"],[8,"美食分享日","🌅","介ㄐㄧㄝˋ:介紹,簡介|圓ㄩㄢˊ:圓滿,圓形|形ㄒㄧㄥˊ:形成,情形|白ㄅㄞˊ:白色,白天|紙ㄓˇ:報紙,紙張|米ㄇㄧˇ:千米,大米|變ㄅㄧㄢˋ:改變,變成|軟ㄖㄨㄢˇ:軟體,微軟|搶ㄑㄧㄤˇ:搶先,搶走|材ㄘㄞˊ:題材,教材|蝦ㄒㄧㄚ:大蝦,對蝦|線ㄒㄧㄢˋ:路線,在線|各ㄍㄜˋ:各種,各國|種ㄓㄨㄥˇ:這種,各種|菜ㄘㄞˋ:蔬菜,上菜|接ㄐㄧㄝ:直接,接受|聽ㄊㄧㄥ:聽到,聽說|更ㄍㄥˋ:更加,更好"],[9,"好味道","🍲","黃ㄏㄨㄤˊ:黃色,地黃|沖ㄔㄨㄥ:沖天,沖走|澡ㄗㄠˇ:洗澡,澡堂|蘿ㄌㄨㄛˊ:蘿蔔,菠蘿|蔔˙ㄅㄛ:蘿蔔|哪ㄋㄚˇ:哪裡,哪個|粒ㄌㄧˋ:粒子,顆粒|熱ㄖㄜˋ:熱情,熱愛|浴ㄩˋ:浴室,浴池|蒸ㄓㄥ:蒸發,蒸氣|胖ㄆㄤˋ:胖子,肥胖|名ㄇㄧㄥˊ:名字,知名|苔ㄊㄞˊ:綠苔,青苔|蛋ㄉㄢˋ:蛋白,蛋糕|蔬ㄕㄨ:蔬菜,蔬果|通ㄊㄨㄥ:通過,通常|細ㄒㄧˋ:細節,詳細|淡ㄉㄢˋ:淡水,冷淡"],[10,"加加減減","📘","減ㄐㄧㄢˇ:減少,減輕|表ㄅㄧㄠˇ:表現,發表|讀ㄉㄨˊ:讀書,閱讀|認ㄖㄣˋ:認為,認識|識ㄕˋ:認識,知識|謎ㄇㄧˊ:謎底,猜謎|答ㄉㄚˊ:回答,答案|搖ㄧㄠˊ:動搖,搖頭|百ㄅㄞˇ:數百,百姓|嘴ㄗㄨㄟˇ:嘴裡,嘴巴|哥ㄍㄜ:大哥,表哥|數ㄕㄨˋ:人數,數字|題ㄊㄧˊ:問題,主題|趕ㄍㄢˇ:趕緊,趕快|突ㄊㄨˊ:突然,突出|異ㄧˋ:異常,怪異|口ㄎㄡˇ:人口,出口|對ㄉㄨㄟˋ:不對,面對"],[11,"奇怪的門","🚪","怪ㄍㄨㄞˋ:奇怪,怪物|門ㄇㄣˊ:門口,部門|扇ㄕㄢˋ:風扇,扇子|立ㄌㄧˋ:成立,設立|刻ㄎㄜˋ:時刻,立刻|閒ㄒㄧㄢˊ:休閒,空閒|馬ㄇㄚˇ:馬上,走馬|闖ㄔㄨㄤˇ:闖進,闖入|耳ㄦˇ:耳朵,耳邊|主ㄓㄨˇ:主要,主題|播ㄅㄛˋ:直播,播放|報ㄅㄠˋ:報紙,日報|力ㄌㄧˋ:能力,動力|竟ㄐㄧㄥˋ:竟然,畢竟|巴ㄅㄚ:巴士,巴掌|東ㄉㄨㄥ:東方,東風|西ㄒㄧ:西方,西部|底ㄉㄧˇ:到底,月底"],[12,"詠鵝","🦢","念ㄋㄧㄢˋ:想念,概念|曲ㄑㄩ:曲線,扭曲|項ㄒㄧㄤˋ:各項,項目|浮ㄈㄨˊ:浮現,浮動|掌ㄓㄤˇ:掌握,掌聲|撥ㄅㄛ:撥打,撥款|波ㄅㄛ:波動,風波|詩ㄕ:詩人,詩歌|作ㄗㄨㄛˋ:作為,作用|首ㄕㄡˇ:首先,首都|指ㄓˇ:指出,指數|伸ㄕㄣ:伸出,伸手|脖ㄅㄛˊ:脖子,脖頸|身ㄕㄣ:身體,身上|體ㄊㄧˇ:身體,體現|隻ㄓ:船隻,一隻|倒ㄉㄠˋ:倒退,倒數|肚ㄉㄨˋ:肚皮,下肚"]]},{"b":4,"s":"二下","L":[[1,"種子旅行真奇妙","🌱","旅ㄌㄩˇ:旅行,旅客|行ㄒㄧㄥˊ:進行,行為|妙ㄇㄧㄠˋ:奇妙,美妙|公ㄍㄨㄥ:公開,公司|園ㄩㄢˊ:公園,校園|針ㄓㄣ:針對,方針|尖ㄐㄧㄢ:頂尖,尖叫|狗ㄍㄡˇ:狼狗,狗肉|士ㄕˋ:人士,女士|貓ㄇㄠ:山貓,白貓|探ㄊㄢˋ:探索,探險|險ㄒㄧㄢˇ:風險,保險|黑ㄏㄟ:黑暗,黑色|傘ㄙㄢˇ:雨傘,跳傘|由ㄧㄡˊ:由於,自由|哇ㄨㄚ:哇哇,哇塞|世ㄕˋ:世界,世紀|界ㄐㄧㄝˋ:世界,邊界"],[2,"小水滴愛上探險","💧","滴ㄉㄧ:點滴,水滴|躺ㄊㄤˇ:躺椅|次ㄘˋ:這次,再次|落ㄌㄨㄛˋ:落後,落地|荷ㄏㄜˊ:荷花,荷包|珍ㄓㄣ:珍貴,珍珠|珠ㄓㄨ:珍珠,珠子|第ㄉㄧˋ:第一,次第|被ㄅㄟˋ:被動,花被|轉ㄓㄨㄢˇ:轉變,轉向|甩ㄕㄨㄞˇ:甩掉,甩手|浪ㄌㄤˋ:浪費,浪漫|救ㄐㄧㄡˋ:救助,急救|植ㄓˊ:植物,種植|提ㄊㄧˊ:提出,提高|漠ㄇㄛˋ:沙漠,冷漠|令ㄌㄧㄥˋ:指令,命令|及ㄐㄧˊ:以及,及時"],[3,"紫斑蝶向北飛","🦋","紫ㄗˇ:紫色,紫菜|北ㄅㄟˇ:北方,以北|悄ㄑㄧㄠ:悄悄|擔ㄉㄢ:擔心,負擔|翅ㄔˋ:翅膀,魚翅|膀ㄅㄤˇ:翅膀,肩膀|讓ㄖㄤˋ:不讓,受讓|溜ㄌㄧㄡ:溜走,溜滑|滑ㄏㄨㄚˊ:下滑,光滑|梯ㄊㄧ:電梯,梯子|碰ㄆㄥˋ:碰到,碰上|遇ㄩˋ:遇到,遇見|鳥ㄋㄧㄠˇ:小鳥,水鳥|終ㄓㄨㄥ:最終,終於|於ㄩˊ:對於,由於|木ㄇㄨˋ:木材,樹木|些ㄒㄧㄝ:這些,那些|伴ㄅㄢˋ:同伴,陪伴"],[4,"一場雨","🌧️","場ㄔㄤˇ:現場,立場|農ㄋㄨㄥˊ:農場,農業|夫ㄈㄨ:丈夫,農夫|渴ㄎㄜˇ:渴望,渴求|稻ㄉㄠˋ:水稻,稻草|喝ㄏㄜ:喝水,好喝|飽ㄅㄠˇ:飽和,飽滿|洗ㄒㄧˇ:清洗,洗澡|蚯ㄑㄧㄡ:蚯蚓|蚓ㄧㄣˇ:蚯蚓|扭ㄋㄧㄡˇ:扭曲,扭轉|尾ㄨㄟˇ:尾巴,尾聲|泥ㄋㄧˊ:水泥,泥土|蝌ㄎㄜ:蝌蚪|蚪ㄉㄡˇ:蝌蚪|努ㄋㄨˇ:努力|爺ㄧㄝˊ:爺爺,大爺|剛ㄍㄤ:剛剛,剛才"],[5,"笑容回來了","😄","容ㄖㄨㄥˊ:內容,形容|丟ㄉㄧㄡ:丟臉,丟失|負ㄈㄨˋ:負責,負擔|責ㄗㄜˊ:負責,指責|收ㄕㄡ:收到,收費|漸ㄐㄧㄢˋ:漸漸,逐漸|臉ㄌㄧㄢˇ:臉上,丟臉|雖ㄙㄨㄟ:雖然,雖說|換ㄏㄨㄢˋ:轉換,更換|工ㄍㄨㄥ:工作,工人|總ㄗㄨㄥˇ:總是,總會|親ㄑㄧㄣ:母親,親自|切ㄑㄧㄝ:切斷,切口|慢ㄇㄢˋ:慢慢,緩慢|利ㄌㄧˋ:利用,有利|合ㄏㄜˊ:合作,合法|式ㄕˋ:方式,正式|露ㄌㄨˋ:露出,露天"],[6,"好好的說話","📘","從ㄘㄨㄥˊ:從來,自從|台ㄊㄞˊ:舞台,講台|夠ㄍㄡˋ:能夠,不夠|昨ㄗㄨㄛˊ:昨天,昨晚|球ㄑㄧㄡˊ:全球,足球|捧ㄆㄥˇ:捧場,捧得|腹ㄈㄨˋ:腹部,腹瀉|告ㄍㄠˋ:報告,告訴|訴ㄙㄨˋ:告訴,上訴|整ㄓㄥˇ:整個,調整|廁ㄘㄜˋ:廁所,公廁|所ㄙㄨㄛˇ:所以,所有|踢ㄊㄧ:踢球,踢腿|足ㄗㄨˊ:足球,滿足|比ㄅㄧˇ:比如,比較|校ㄒㄧㄠˋ:學校,校長|信ㄒㄧㄣˋ:信心,相信|祝ㄓㄨˋ:慶祝,預祝"],[7,"色彩變變變","🎨","調ㄉㄧㄠˋ:調查,強調|盤ㄆㄢˊ:盤子,光盤|配ㄆㄟˋ:配合,分配|藍ㄌㄢˊ:藍色,淡藍|顏ㄧㄢˊ:顏色,顏料|魔ㄇㄛˊ:魔法,魔力|料ㄌㄧㄠˋ:材料,資料|幾ㄐㄧˇ:幾個,幾天|已ㄧˇ:已經,早已|經ㄐㄧㄥ:已經,經過|趣ㄑㄩˋ:興趣,有趣|呵ㄏㄜ:呵呵,呵護|將ㄐㄧㄤ:將來,將近|混ㄏㄨㄣˋ:混合,混亂|橙ㄔㄥˊ:橙色,橙子|棒ㄅㄤˋ:棒球,棒頭|神ㄕㄣˊ:神經,神話"],[8,"孵蛋的男孩","📘","男ㄋㄢˊ:男人,男子|孩ㄏㄞˊ:孩子,女孩|靜ㄐㄧㄥˋ:冷靜,平靜|晨ㄔㄣˊ:早晨,清晨|傳ㄔㄨㄢˊ:傳播,傳說|雞ㄐㄧ:雞蛋,小雞|吵ㄔㄠˇ:吵鬧,吵架|雜ㄗㄚˊ:複雜,雜誌|女ㄋㄩˇ:女人,女兒|窩ㄨㄛ:被窩,心窩|根ㄍㄣ:根據,根本|羽ㄩˇ:羽毛,尾羽|啄ㄓㄨㄛˊ:啄食|母ㄇㄨˇ:母親,字母|求ㄑㄧㄡˊ:要求,需求|助ㄓㄨˋ:幫助,補助|凡ㄈㄢˊ:凡是,平凡"],[9,"點亮世界的人","🌍","歲ㄙㄨㄟˋ:歲月,多歲|燈ㄉㄥ:燈光,紅燈|賣ㄇㄞˋ:買賣,拍賣|非ㄈㄟ:非常,非法|貴ㄍㄨㄟˋ:珍貴,高貴|買ㄇㄞˇ:買賣,購買|燒ㄕㄠ:發燒,火燒|壞ㄏㄨㄞˋ:破壞,壞人|功ㄍㄨㄥ:成功,功能|費ㄈㄟˋ:消費,費用|絲ㄙ:絲線,絲帶|敗ㄅㄞˋ:失敗,打敗|實ㄕˊ:實現,事實|驗ㄧㄢˋ:經驗,實驗|呼ㄏㄨ:歡呼,呼聲|良ㄌㄧㄤˊ:良好,不良|持ㄔˊ:保持,支持|宜ㄧˊ:不宜,適宜"],[10,"醜小鴨","🦆","醜ㄔㄡˇ:醜陋,醜行|鴨ㄧㄚ:鴨子,鴨蛋|其ㄑㄧˊ:其他,其中|特ㄊㄜˋ:特別,特色|抱ㄅㄠˋ:抱住,抱負|破ㄆㄛˋ:破壞,突破|碗ㄨㄢˇ:飯碗,大碗|煩ㄈㄢˊ:麻煩,煩惱|雪ㄒㄩㄝˇ:雪白,雪花|餓ㄜˋ:飢餓,捱餓|縮ㄙㄨㄛ:縮小,收縮|孤ㄍㄨ:孤立,孤單|單ㄉㄢ:名單,單位|掉ㄉㄧㄠˋ:賣掉,丟掉|淚ㄌㄟˋ:眼淚,淚水|鵝ㄜˊ:企鵝,鵝黃|飛ㄈㄟ:飛行,飛機|迎ㄧㄥˊ:歡迎,迎接"],[11,"蜘蛛救蛋","🕷️","蜘ㄓ:蜘蛛|蛛ㄓㄨ:蜘蛛,蛛網|鴿ㄍㄜ:鴿子,信鴿|裂ㄌㄧㄝˋ:分裂,破裂|痕ㄏㄣˊ:傷痕,痕跡|拜ㄅㄞˋ:拜見,拜別|託ㄊㄨㄛ:信託,請託|寶ㄅㄠˇ:寶物,寶盒|貝ㄅㄟˋ:分貝,扇貝|處ㄔㄨˋ:到處,好處|補ㄅㄨˇ:補充,補助|內ㄋㄟˋ:內容,國內|石ㄕˊ:石油,石頭|算ㄙㄨㄢˋ:計算,打算|吐ㄊㄨˇ:回吐,吐氣|顧ㄍㄨˋ:照顧,回顧|離ㄌㄧˊ:離開,分離"],[12,"玉兔搗藥","🐰","玉ㄩˋ:玉帶,玉門|兔ㄊㄨˋ:兔子,野兔|搗ㄉㄠˇ:搗蛋,搗亂|藥ㄧㄠˋ:藥物,農藥|姑ㄍㄨ:姑姑,姑媽|娘ㄋㄧㄤˊ:姑娘,新娘|養ㄧㄤˇ:培養,養成|仙ㄒㄧㄢ:神仙,仙女|重ㄓㄨㄥˋ:重要,重點|鬧ㄋㄠˋ:熱鬧,鬧事|桂ㄍㄨㄟˋ:桂皮,肉桂|砍ㄎㄢˇ:砍掉,砍傷|嚇ㄒㄧㄚˋ:嚇壞,嚇人|棍ㄍㄨㄣˋ:棍子,棍棒|操ㄘㄠ:操作,操心|夜ㄧㄝˋ:夜晚,夜間|運ㄩㄣˋ:運動,運用"]]},{"b":5,"s":"三上","L":[[1,"時間是什麼","📘","待ㄉㄞˋ:等待,對待|蝸ㄨㄛ:蝸牛|牛ㄋㄧㄡˊ:牛奶,老牛|牠ㄊㄚ:牠們|吞ㄊㄨㄣ:吞沒,吞噬|寸ㄘㄨㄣˋ:尺寸,英寸|碌ㄌㄨˋ:忙碌,勞碌|奔ㄅㄣ:奔跑,奔波|彈ㄉㄢˋ:導彈,子彈|簧ㄏㄨㄤˊ:彈簧|它ㄊㄚ:它們|短ㄉㄨㄢˇ:短期,短片|悲ㄅㄟ:悲傷,可悲|流ㄌㄧㄡˊ:交流,流行|永ㄩㄥˇ:永遠,永久"],[2,"妙用便利貼","📘","貼ㄊㄧㄝ:補貼,貼近|使ㄕˇ:使用,使得|醒ㄒㄧㄥˇ:提醒,清醒|準ㄓㄨㄣˇ:準備,標準|睡ㄕㄨㄟˋ:睡覺,入睡|鐘ㄓㄨㄥ:分鐘,時鐘|效ㄒㄧㄠˋ:有效,效果|序ㄒㄩˋ:排序,秩序|而ㄦˊ:而且,然而|且ㄑㄧㄝˇ:而且,並且|排ㄆㄞˊ:安排,排名|冰ㄅㄧㄥ:冰箱,冰雪|箱ㄒㄧㄤ:冰箱,箱子|原ㄩㄢˊ:原因,原來|條ㄊㄧㄠˊ:條件,一條"],[3,"提早五分鐘","📘","統ㄊㄨㄥˇ:傳統,統計|票ㄆㄧㄠˋ:投票,門票|角ㄐㄧㄠˇ:角落,視角|板ㄅㄢˇ:地板,平板|業ㄧㄝˋ:工業,農業|本ㄅㄣˇ:根本,本來|況ㄎㄨㄤˋ:情況,狀況|該ㄍㄞ:應該,該是|喊ㄏㄢˇ:大喊,呼喊|文ㄨㄣˊ:文件,文學|具ㄐㄩˋ:具有,工具|理ㄌㄧˇ:處理,理解|此ㄘˇ:因此,如此|備ㄅㄟˋ:準備,設備|易ㄧˋ:容易,交易"],[4,"水滾了","💧","堂ㄊㄤˊ:教堂,天堂|鈴ㄌㄧㄥˊ:鈴聲,門鈴|徒ㄊㄨˊ:信徒,教徒|傅ㄈㄨˋ:太傅|撿ㄐㄧㄢˇ:撿拾|柴ㄔㄞˊ:柴油,火柴|鍋ㄍㄨㄛ:火鍋,下鍋|冒ㄇㄠˋ:冒險,冒充|騰ㄊㄥˊ:奔騰,騰出|揚ㄧㄤˊ:發揚,表揚|湯ㄊㄤ:雞湯,熱湯|止ㄓˇ:停止,為止|抽ㄔㄡ:抽出,抽查|解ㄐㄧㄝˇ:解決,理解|薪ㄒㄧㄣ:薪水,月薪"],[5,"為梨花撐傘用","🌼","梨ㄌㄧˊ:梨花,梨子|撐ㄔㄥ:支撐,撐開|甜ㄊㄧㄢˊ:甜美,甜點|汁ㄓ:果汁,汁水|綿ㄇㄧㄢˊ:海綿,綿綿|腐ㄈㄨˇ:腐敗,腐爛|爛ㄌㄢˋ:腐爛,破爛|結ㄐㄧㄝˊ:結果,結束|筷ㄎㄨㄞˋ:筷子|膠ㄐㄧㄠ:膠帶,膠片|綁ㄅㄤˇ:綁架,綁定|夾ㄐㄧㄚ:夾雜,夾道|遮ㄓㄜ:遮住,遮蓋|固ㄍㄨˋ:固定,固然|景ㄐㄧㄥˇ:背景,場景"],[6,"小鉛筆大學問","📘","墨ㄇㄛˋ:墨鏡,石墨|製ㄓˋ:製作,製做|部ㄅㄨˋ:部分,部門|芯ㄒㄧㄣ:芯片,燈芯|斷ㄉㄨㄢˋ:不斷,切斷|機ㄐㄧ:機會,手機|器ㄑㄧˋ:機器,武器|凹ㄠ:山凹,凹陷|槽ㄘㄠˊ:跳槽,水槽|入ㄖㄨˋ:進入,加入|另ㄌㄧㄥˋ:另外,另類|治ㄓˋ:政治,統治|桿ㄍㄢˇ:槓桿,連桿|削ㄒㄩㄝ:削減,剝削"],[7,"風的味道","🌬️","鹹ㄒㄧㄢˊ:鹹魚,鹹菜|蔚ㄨㄟˋ:蔚藍|航ㄏㄤˊ:航空,航班|乘ㄔㄥˊ:乘客,乘坐|橇ㄑㄧㄠ:雪橇|坡ㄆㄛ:坡道,坡地|野ㄧㄝˇ:野生,視野|閉ㄅㄧˋ:倒閉,關閉|深ㄕㄣ:深入,深刻|吸ㄒㄧ:吸收,呼吸|欣ㄒㄧㄣ:欣賞,欣喜|賞ㄕㄤˇ:欣賞,賞識|瞞ㄇㄢˊ:隱瞞,欺瞞"],[8,"寄居蟹找新家","🏠","寄ㄐㄧˋ:寄託,寄生|居ㄐㄩ:居住,居然|幕ㄇㄨˋ:開幕,幕後|杯ㄅㄟ:杯子,杯中|殼ㄎㄜˊ:外殼,彈殼|類ㄌㄟˋ:人類,分類|瓶ㄆㄧㄥˊ:瓶子,花瓶|蓋ㄍㄞˋ:覆蓋,蓋起|淨ㄐㄧㄥˋ:乾淨,淨土|志ㄓˋ:同志,意志|垃ㄌㄜˋ:垃圾|圾ㄙㄜˋ:垃圾|位ㄨㄟˋ:單位,位於|護ㄏㄨˋ:保護,護士|應ㄧㄥ:應當,應天"],[9,"阿塱壹古道","📘","挑ㄊㄧㄠ:挑起,挑選|戰ㄓㄢˋ:挑戰,作戰|交ㄐㄧㄠ:交易,交通|隨ㄙㄨㄟˊ:隨後,隨時|導ㄉㄠˇ:領導,指導|鳳ㄈㄥˋ:鳳頭|投ㄊㄡˊ:投入,投票|繼ㄐㄧˋ:繼續,繼承|續ㄒㄩˋ:繼續,持續|岸ㄢˋ:兩岸,海岸|淺ㄑㄧㄢˇ:淺色,深淺|沿ㄧㄢˊ:沿海,沿岸|踩ㄘㄞˇ:踩踏|疊ㄉㄧㄝˊ:重疊,疊加|般ㄅㄢ:一般,這般"],[10,"秋千上的婚禮","🍂","婚ㄏㄨㄣ:結婚,婚姻|飾ㄕˋ:服飾,首飾|郎ㄌㄤˊ:女郎,太郎|參ㄘㄢ:參加,參與|響ㄒㄧㄤˇ:影響,響應|代ㄉㄞˋ:代表,時代|福ㄈㄨˊ:幸福,福音|連ㄌㄧㄢˊ:連續,連結|酒ㄐㄧㄡˇ:喝酒,酒精|敬ㄐㄧㄥˋ:敬意,敬重|藏ㄘㄤˊ:收藏,後藏|俗ㄙㄨˊ:習俗,風俗|惜ㄒㄧˊ:可惜,珍惜|互ㄏㄨˋ:互動,互助|精ㄐㄧㄥ:精神,精彩"],[11,"一路平安","🛤️","除ㄔㄨˊ:解除,除非|嬸ㄕㄣˇ:嬸嬸,大嬸|煙ㄧㄢ:煙火,煙花|陣ㄓㄣˋ:陣地,陣容|附ㄈㄨˋ:附近,附加|店ㄉㄧㄢˋ:飯店,書店|休ㄒㄧㄡ:休息,退休|息ㄒㄧˊ:消息,休息|修ㄒㄧㄡ:修改,修理|廠ㄔㄤˇ:工廠,廠家|檢ㄐㄧㄢˇ:檢查,檢驗|查ㄔㄚˊ:調查,檢查|托ㄊㄨㄛ:托起,托盤|幸ㄒㄧㄥˋ:幸福,幸運|零ㄌㄧㄥˊ:零件,零星"],[12,"不一樣的團圓","📘","團ㄊㄨㄢˊ:團體,團結|剩ㄕㄥˋ:剩下,過剩|默ㄇㄛˋ:默默,默認|樓ㄌㄡˊ:大樓,樓下|視ㄕˋ:電視,重視|訊ㄒㄩㄣˋ:訊息,資訊|叔ㄕㄨ:叔叔,大叔|鏡ㄐㄧㄥˋ:鏡頭,眼鏡|逗ㄉㄡˋ:逗留,挑逗|娃ㄨㄚˊ:娃娃,女娃|壓ㄧㄚ:壓力,壓縮|錢ㄑㄧㄢˊ:有錢,錢包|透ㄊㄡˋ:透過,透露|握ㄨㄛˋ:掌握,把握"]]},{"b":6,"s":"三下","L":[[1,"拔不起來的筆","📘","拔ㄅㄚˊ:海拔,提拔|牆ㄑㄧㄤˊ:牆上,城牆|壁ㄅㄧˋ:牆壁,壁畫|往ㄨㄤˇ:前往,往往|究ㄐㄧㄡˋ:研究,究竟|父ㄈㄨˋ:父親,父母|練ㄌㄧㄢˋ:教練,練習|肯ㄎㄣˇ:肯定,不肯|願ㄩㄢˋ:願意,願望|即ㄐㄧˊ:即使,立即|專ㄓㄨㄢ:專業,專家|仍ㄖㄥˊ:仍然,仍舊|牢ㄌㄠˊ:坐牢,牢固|嚇ㄒㄧㄚˋ:嚇壞,嚇人|勁ㄐㄧㄣˋ:使勁,差勁"],[2,"還差一點","📘","差ㄔㄚ:差異,差別|擋ㄉㄤˇ:擋住,阻擋|祕ㄇㄧˋ:祕密,神祕|藏ㄘㄤˊ:收藏,後藏|管ㄍㄨㄢˇ:管理,不管|橫ㄏㄥˊ:橫向,橫行|埋ㄇㄞˊ:埋藏,埋頭|模ㄇㄛˊ:模式,模型|感ㄍㄢˇ:感覺,感到|奮ㄈㄣˋ:興奮,奮鬥|示ㄕˋ:表示,展示|範ㄈㄢˋ:範圍,示範|苦ㄎㄨˇ:痛苦,苦難|讚ㄗㄢˋ:讚揚,讚賞|微ㄨㄟˊ:微軟,微笑"],[3,"用膝蓋跳舞的女孩","📘","演ㄧㄢˇ:表演,導演|姿ㄗ:姿勢,姿態|病ㄅㄧㄥˋ:病人,生病|引ㄧㄣˇ:引起,吸引|克ㄎㄜˋ:克服,坦克|肢ㄓ:肢體,下肢|夾ㄐㄧㄚ:夾雜,夾道|琴ㄑㄧㄣˊ:鋼琴,彈琴|雙ㄕㄨㄤ:雙方,雙手|骨ㄍㄨˇ:骨頭,頭骨|敲ㄑㄧㄠ:敲門,敲打|疼ㄊㄥˊ:疼痛,頭疼|痛ㄊㄨㄥˋ:痛苦,疼痛|戰ㄓㄢˋ:挑戰,作戰|環ㄏㄨㄢˊ:環境,環節"],[4,"靜靜的淡水河","🏞️","廣ㄍㄨㄤˇ:廣告,廣場|松ㄙㄨㄥ:松鼠,松下|妳ㄋㄧˇ:妳好,妳們|染ㄖㄢˇ:感染,傳染|媚ㄇㄟˋ:明媚,嫵媚|市ㄕˋ:市場,市長|映ㄧㄥˋ:上映,反映|躍ㄩㄝˋ:活躍,飛躍|茫ㄇㄤˊ:茫茫,茫然|暮ㄇㄨˋ:暮色,暮春|祥ㄒㄧㄤˊ:不祥|耀ㄧㄠˋ:閃耀,耀眼|金ㄐㄧㄣ:黃金,現金|泰ㄊㄞˋ:泰然|銀ㄧㄣˊ:銀行,銀河"],[5,"茶鄉鹿谷","🦌","茶ㄔㄚˊ:茶葉,喝茶|鄉ㄒㄧㄤ:家鄉,城鄉|城ㄔㄥˊ:城鄉,城裡|參ㄘㄢ:參加,參與|烏ㄨ:烏力,烏魚|龍ㄌㄨㄥˊ:龍頭,人龍|程ㄔㄥˊ:過程,工程|傅ㄈㄨˋ:太傅|摘ㄓㄞ:摘要,摘自|晒ㄕㄞˋ:晒衣,晒太陽|酵ㄒㄧㄠˋ:發酵,酵母|乾ㄍㄢ:乾淨,乾燥|燥ㄗㄠˋ:乾燥,枯燥|嘆ㄊㄢˋ:感嘆,嘆息|驗ㄧㄢˋ:經驗,實驗"],[6,"月世界之旅","🌙","之ㄓ:之後,之間|境ㄐㄧㄥˋ:環境,境內|懷ㄏㄨㄞˊ:懷疑,懷念|訪ㄈㄤˇ:訪問,訪談|目ㄇㄨˋ:目前,項目|丘ㄑㄧㄡ:土丘,丘腦|象ㄒㄧㄤˋ:現象,對象|灰ㄏㄨㄟ:灰色,灰心|許ㄒㄩˇ:許多,也許|紋ㄨㄣˊ:指紋,條紋|濃ㄋㄨㄥˊ:濃縮,濃度|密ㄇㄧˋ:密切,緊密|漿ㄐㄧㄤ:漿果,泥漿|驚ㄐㄧㄥ:驚人,驚喜|集ㄐㄧˊ:集團,集中"],[7,"做泡菜","📘","漬ㄗˋ:鹽漬|疑ㄧˊ:懷疑,無疑|惑ㄏㄨㄛˋ:困惑,疑惑|產ㄔㄢˇ:生產,產生|適ㄕˋ:適合,適應|益ㄧˋ:利益,日益|腸ㄔㄤˊ:腸道,香腸|健ㄐㄧㄢˋ:健康,健全|康ㄎㄤ:健康,保康|裝ㄓㄨㄤ:裝備,安裝|封ㄈㄥ:封閉,封面|厲ㄌㄧˋ:厲害,嚴厲|騙ㄆㄧㄢˋ:騙子,騙人|承ㄔㄥˊ:承認,承擔|貪ㄊㄢ:貪汙,貪心"],[8,"行人的守護者","📘","護ㄏㄨˋ:保護,維護|者ㄓㄜˇ:記者,或者|展ㄓㄢˇ:發展,開展|潑ㄆㄛ:活潑,潑皮|談ㄊㄢˊ:談話,會談|秩ㄓˋ:秩序|倍ㄅㄟˋ:兩倍,多倍|疾ㄐㄧˊ:疾病,疾苦|徐ㄒㄩˊ:徐徐,徐風|抬ㄊㄞˊ:抬頭,抬起|胸ㄒㄩㄥ:胸前,胸懷|或ㄏㄨㄛˋ:或者,或許|某ㄇㄡˇ:某些,某個|扮ㄅㄢˋ:扮演,打扮|型ㄒㄧㄥˊ:大型,類型"],[9,"就愛兩兩在一起","📘","湯ㄊㄤ:雞湯,熱湯|筷ㄎㄨㄞˋ:筷子|慣ㄍㄨㄢˋ:習慣,慣用|較ㄐㄧㄠˋ:比較,較為|圍ㄨㄟˊ:範圍,包圍|餐ㄘㄢ:早餐,晚餐|套ㄊㄠˋ:配套,套餐|煮ㄓㄨˇ:煮飯,蒸煮|端ㄉㄨㄢ:高端,終端|免ㄇㄧㄢˇ:免費,避免|取ㄑㄩˇ:取得,取消|垃ㄌㄜˋ:垃圾|圾ㄙㄜˋ:垃圾|化ㄏㄨㄚˋ:文化,變化|舉ㄐㄩˇ:舉行,選舉"],[10,"飛行員和小王子","✈️","員ㄩㄢˊ:人員,成員|幕ㄇㄨˋ:開幕,幕後|無ㄨˊ:無法,不無|際ㄐㄧˋ:國際,實際|幅ㄈㄨˊ:大幅,橫幅|帽ㄇㄠˋ:帽子,草帽|圖ㄊㄨˊ:圖片,地圖|蛇ㄕㄜˊ:水蛇,蛇類|瞪ㄉㄥˋ:瞪視,瞪眼|呆ㄉㄞ:呆坐,呆子|揮ㄏㄨㄟ:發揮,指揮|既ㄐㄧˋ:既然,既有|胃ㄨㄟˋ:胃口,腸胃|瞧ㄑㄧㄠˊ:瞧瞧,小瞧|豎ㄕㄨˋ:豎立,豎起"],[11,"畫龍點睛","🎨","維ㄨㄟˊ:維護,維持|肖ㄒㄧㄠˋ:肖像,不肖|寺ㄙˋ:寺裡,寺廟|尚ㄕㄤˋ:時尚,尚書|困ㄎㄨㄣˋ:困難,困境|擾ㄖㄠˇ:困擾,打擾|邀ㄧㄠ:邀請,受邀|逼ㄅㄧ:逼近,進逼|孫ㄙㄨㄣ:公孫,兒孫|追ㄓㄨㄟ:追求,追蹤|旦ㄉㄢˋ:一旦,約旦|相ㄒㄧㄤ:相信,相當|朗ㄌㄤˇ:晴朗,朗讀|布ㄅㄨˋ:布面,布包|蹤ㄗㄨㄥ:失蹤,追蹤"],[12,"掉進一個兔子洞","🐰","夏ㄒㄧㄚˋ:夏天,夏日|聊ㄌㄧㄠˊ:無聊,聊聊|幻ㄏㄨㄢˋ:幻想,夢幻|糕ㄍㄠ:蛋糕,糟糕|跌ㄉㄧㄝˊ:下跌,跌倒|央ㄧㄤ:中央,央求|鼠ㄕㄨˇ:老鼠,松鼠|咦ㄧˊ:|刺ㄘˋ:刺激,刺客|牌ㄆㄞˊ:金牌,掛牌|后ㄏㄡˋ:皇后|脾ㄆㄧˊ:脾氣,心脾|令ㄌㄧㄥˋ:指令,命令|夢ㄇㄥˋ:夢想,做夢|兵ㄅㄧㄥ:士兵,步兵"]]},{"b":7,"s":"四上","L":[[1,"美麗島","🏝️","島ㄉㄠˇ:島上,小島|唾ㄊㄨㄛˋ:唾液,唾棄|沫ㄇㄛˋ:泡沫,白沫|忠ㄓㄨㄥ:忠實,忠於|衛ㄨㄟˋ:衛生,保衛|寒ㄏㄢˊ:寒冷,寒流|椰ㄧㄝ:椰子,椰島|隊ㄉㄨㄟˋ:部隊,團隊|蕉ㄐㄧㄠ:香蕉,芭蕉|街ㄐㄧㄝ:街道,街頭|灣ㄨㄢ:灣流|甜ㄊㄧㄢˊ:甜美,甜點|糖ㄊㄤˊ:糖果,多糖|童ㄊㄨㄥˊ:兒童,童話"],[2,"請到我的家鄉來","🏠","泉ㄑㄩㄢˊ:熱泉,流泉|抹ㄇㄛˇ:抹黑,抹掉|訝ㄧㄚˋ:驚訝,訝異|牙ㄧㄚˊ:牙齒,月牙|齒ㄔˇ:牙齒,齒輪|架ㄐㄧㄚˋ:綁架,吵架|速ㄙㄨˋ:速度,快速|彷ㄆㄤˊ:|彿ㄈㄨˊ:彷彿|汽ㄑㄧˋ:汽車,汽油|區ㄑㄩ:地區,區別|恐ㄎㄨㄥˇ:恐怕,恐嚇|陀ㄊㄨㄛˊ:陀螺,頭陀|螺ㄌㄨㄛˊ:螺絲,螺紋|聚ㄐㄩˋ:聚集,聚會"],[3,"鏡頭下的家鄉","🏠","鏡ㄐㄧㄥˋ:鏡頭,眼鏡|軌ㄍㄨㄟˇ:軌道,出軌|樓ㄌㄡˊ:大樓,樓下|與ㄩˇ:給與,送與|耕ㄍㄥ:耕地,耕作|耘ㄩㄣˊ:耕耘|蔬ㄕㄨ:蔬菜,蔬果|鼓ㄍㄨˇ:鼓勵,鼓吹|腮ㄙㄞ:腮幫|烤ㄎㄠˇ:燒烤,烤制|柳ㄌㄧㄡˇ:柳家,柳條|丁ㄉㄧㄥ:人丁,丁當|粉ㄈㄣˇ:奶粉,粉紅|網ㄨㄤˇ:網站,網友|錄ㄌㄨˋ:記錄,紀錄"],[4,"飛行夢","✈️","兄ㄒㄩㄥ:兄弟,弟兄|翔ㄒㄧㄤˊ:翔實,風翔|鷹ㄧㄥ:獵鷹,鷹派|論ㄌㄨㄣˋ:理論,無論|控ㄎㄨㄥˋ:控制,指控|制ㄓˋ:控制,制度|命ㄇㄧㄥˋ:生命,命令|義ㄧˋ:意義,主義|標ㄅㄧㄠ:目標,標準|良ㄌㄧㄤˊ:良好,不良|研ㄧㄢˊ:研究,科研|靈ㄌㄧㄥˊ:心靈,靈活|升ㄕㄥ:提升,上升|紀ㄐㄧˋ:世紀,紀念|碑ㄅㄟ:石碑,口碑"],[5,"月光下","🌙","掛ㄍㄨㄚˋ:掛牌,掛名|皎ㄐㄧㄠˇ:皎然,皎潔|凝ㄋㄧㄥˊ:凝聚,凝結|曾ㄘㄥˊ:曾經,不曾|考ㄎㄠˇ:考試,參考|輪ㄌㄨㄣˊ:輪流,首輪|徘ㄆㄞˊ:徘徊|徊ㄏㄨㄞˊ:徘徊|瑤ㄧㄠˊ:瑤家,瑤池|妝ㄓㄨㄤ:化妝,紅妝|科ㄎㄜ:科學,學科|登ㄉㄥ:登記,登上|循ㄒㄩㄣˊ:循環,遵循|尋ㄒㄩㄣˊ:尋找,尋求|案ㄢˋ:方案,案件"],[6,"又遠又近的月亮","🌙","館ㄍㄨㄢˇ:旅館,賓館|億ㄧˋ:億個,多億|隕ㄩㄣˇ:隕石,隕星|撞ㄓㄨㄤˋ:碰撞,撞擊|擊ㄐㄧˊ:射擊,擊敗|坑ㄎㄥ:大坑,坑口|射ㄕㄜˋ:發射,射擊|狀ㄓㄨㄤˋ:狀況,現狀|距ㄐㄩˋ:距離,差距|萬ㄨㄢˋ:千萬,萬把|里ㄌㄧˇ:公里,多里|均ㄐㄩㄣ:平均,均分|騎ㄑㄧˊ:騎士,騎兵|餅ㄅㄧㄥˇ:餅乾,月餅|揭ㄐㄧㄝ:揭露,揭開"],[7,"松鼠先生的麵包","📘","麵ㄇㄧㄢˋ:麵包,麵點|焦ㄐㄧㄠ:焦點,聚焦|揉ㄖㄡˊ:揉搓|批ㄆㄧ:大批,批評|爐ㄌㄨˊ:出爐,鍋爐|徵ㄓㄥ:特徵,象徵|啟ㄑㄧˇ:啟動,開啟|禁ㄐㄧㄣˋ:禁止,禁令|沾ㄓㄢ:沾滿,沾染|依ㄧ:依然,依法|度ㄉㄨˋ:制度,程度|滋ㄗ:滋味,滋生|必ㄅㄧˋ:必要,必須"],[8,"平凡的大俠","📘","俠ㄒㄧㄚˊ:俠客,女俠|頓ㄉㄨㄣˋ:整頓,頓時|江ㄐㄧㄤ:江心,沿江|鞋ㄒㄧㄝˊ:鞋子,皮鞋|濕ㄕ:潮濕,濕地|柱ㄓㄨˋ:柱子,圓柱|止ㄓˇ:停止,禁止|措ㄘㄨㄛˋ:措施,舉措|撐ㄔㄥ:支撐,撐開|概ㄍㄞˋ:概念,大概|折ㄓㄜˊ:曲折,轉折|根ㄍㄣ:根本,根據|脫ㄊㄨㄛ:脫離,解脫|愣ㄌㄥˋ:發愣,愣住|帥ㄕㄨㄞˋ:統帥,帥氣"],[9,"王子折箭","👑","箭ㄐㄧㄢˋ:火箭,射箭|善ㄕㄢˋ:改善,完善|民ㄇㄧㄣˊ:人民,民主|爭ㄓㄥ:戰爭,爭取|復ㄈㄨˋ:修復,報復|祈ㄑㄧˊ:祈求,祈禱|惱ㄋㄠˇ:煩惱,苦惱|鬥ㄉㄡˋ:戰鬥,鬥爭|博ㄅㄛˊ:博士,博彩|弓ㄍㄨㄥ:弓箭,彈弓|欺ㄑㄧ:欺負,欺壓|惡ㄜˋ:惡化,惡意|懶ㄌㄢˇ:懶得,懶散|晉ㄐㄧㄣˋ:東晉,西晉|盡ㄐㄧㄣˇ:想盡,用盡"],[10,"海中的熱帶雨林","🌧️","珊ㄕㄢ:珊瑚|瑚ㄏㄨˊ:珊瑚|礁ㄐㄧㄠ:礁石,島礁|積ㄐㄧ:面積,積極|存ㄘㄨㄣˊ:存在,生存|稱ㄔㄥ:稱為,名稱|株ㄓㄨ:植株,兩株|縫ㄈㄥˋ:裂縫,縫隙|隙ㄒㄧˋ:縫隙,空隙|繽ㄅㄧㄣ:繽紛|紛ㄈㄣ:紛紛,紛爭|捕ㄅㄨˇ:被捕,捕魚|撈ㄌㄠ:捕撈,打撈|汙ㄨ:汙染,貪汙|藻ㄗㄠˇ:藻類,海藻"],[11,"美食島","🍱","闊ㄎㄨㄛˋ:廣闊,開闊|鯊ㄕㄚ:鯊魚|拼ㄆㄧㄣ:拼命,拼音|虎ㄏㄨˇ:虎將,虎子|鯨ㄐㄧㄥ:鯨魚,捕鯨|叼ㄉㄧㄠ:叼著|餵ㄨㄟˋ:餵養,餵食|嘗ㄔㄤˊ:嘗試,飽嘗|鮮ㄒㄧㄢ:鮮明,鮮花|籠ㄌㄨㄥˊ:燈籠,籠子|沉ㄔㄣˊ:沉默,沉重|豚ㄊㄨㄣˊ:海豚,河豚|鑽ㄗㄨㄢ:鑽研,鑽進|纏ㄔㄢˊ:纏身,纏綿|潮ㄔㄠˊ:潮流,浪潮"],[12,"寧靜的意樂會","🎶","寧ㄋㄧㄥˊ:寧靜,安寧|譯ㄧˋ:翻譯,音譯|脣ㄔㄨㄣˊ:嘴脣|達ㄉㄚˊ:達到,表達|愉ㄩˊ:愉快,愉悅|悅ㄩㄝˋ:喜悅,愉悅|章ㄓㄤ:文章,章程|齊ㄑㄧˊ:整齊,看齊|載ㄗㄞˋ:下載,記載|嘉ㄐㄧㄚ:嘉靖,柔嘉|賓ㄅㄧㄣ:賓館,來賓|辦ㄅㄢˋ:辦法,舉辦|優ㄧㄡ:優先,優化|籟ㄌㄞˋ:天籟"]]},{"b":8,"s":"四下","L":[[1,"稻間鴨","🦆","苗ㄇㄧㄠˊ:疫苗,苗條|雄ㄒㄩㄥˊ:雄心,雄風|赳ㄐㄧㄡ:|昂ㄤˊ:昂貴,激昂|巡ㄒㄩㄣˊ:巡視,巡迴|呷ㄍㄚ:呷飯|甲ㄐㄧㄚˇ:裝甲,指甲|喚ㄏㄨㄢˋ:召喚,喚醒|禾ㄏㄜˊ:禾草|豐ㄈㄥ:豐富,豐滿|季ㄐㄧˋ:賽季,季節|穗ㄙㄨㄟˋ:稻穗,麥穗|燦ㄘㄢˋ:燦爛,燦然"],[2,"綠色魔法學校","🎨","建ㄐㄧㄢˋ:建設,建立|築ㄓㄨˋ:建築,修築|致ㄓˋ:導致,大致|棟ㄉㄨㄥˋ:這棟,一棟|囪ㄘㄨㄥ:煙囪|強ㄑㄧㄤˊ:加強,強調|覽ㄌㄢˇ:展覽,瀏覽|塔ㄊㄚˇ:燈塔,水塔|設ㄕㄜˋ:建設,設計|悶ㄇㄣˋ:沉悶,苦悶|施ㄕ:實施,措施|簾ㄌㄧㄢˊ:窗簾,門簾|瓢ㄆㄧㄠˊ:|僅ㄐㄧㄣˇ:不僅,僅僅|碳ㄊㄢˋ:碳化,碳酸"],[3,"石虎兄妹","📘","傍ㄅㄤˋ:傍晚,依傍|橘ㄐㄩˊ:橘子,柑橘|敏ㄇㄧㄣˇ:敏感,敏捷|捷ㄐㄧㄝˊ:便捷,快捷|朝ㄔㄠˊ:明朝,清朝|舍ㄕㄜˇ:老舍,舍下|伏ㄈㄨˊ:起伏,埋伏|蒼ㄘㄤ:蒼白,蒼老|翠ㄘㄨㄟˋ:翡翠,珠翠|巨ㄐㄩˋ:巨大,巨人|周ㄓㄡ:周圍,周邊|臨ㄌㄧㄣˊ:面臨,臨時|黯ㄢˋ:黯然,黯淡|溪ㄒㄧ:溪水,溪流|迴ㄏㄨㄟˊ:巡迴,迴歸"],[4,"阿里棒棒","📘","艘ㄙㄡ:兩艘,多艘|舟ㄓㄡ:方舟,舟子|列ㄌㄧㄝˋ:列為,系列|戴ㄉㄞˋ:穿戴,推戴|盔ㄎㄨㄟ:頭盔,盔甲|召ㄓㄠˋ:召開,召集|賜ㄘˋ:賜予,賞賜|饒ㄖㄠˊ:求饒,饒有|佑ㄧㄡˋ:保佑|順ㄕㄨㄣˋ:順利,順序|串ㄔㄨㄢˋ:串通,客串|激ㄐㄧ:刺激,激烈|共ㄍㄨㄥˋ:共同,公共|餘ㄩˊ:業餘,剩餘|予ㄩˇ:給予,予以"],[5,"快樂兒童日","🌅","慶ㄑㄧㄥˋ:慶祝,慶幸|褲ㄎㄨˋ:褲子,內褲|華ㄏㄨㄚˊ:華人,訪華|披ㄆㄧ:披露,披上|紗ㄕㄚ:面紗,紗布|袍ㄆㄠˊ:長袍,旗袍|巾ㄐㄧㄣ:頭巾,圍巾|袖ㄒㄧㄡˋ:領袖,袖子|鯉ㄌㄧˇ:鯉魚|庭ㄊㄧㄥˊ:家庭,法庭|旗ㄑㄧˊ:旗下,國旗|偶ㄡˇ:偶像,偶然|未ㄨㄟˋ:未來,尚未|翁ㄨㄥ:漁翁"],[6,"阿公的秘密","📘","簇ㄘㄨˋ:簇新,簇簇|碎ㄙㄨㄟˋ:碎片,粉碎|彎ㄨㄢ:彎曲,轉彎|層ㄘㄥˊ:層面,高層|鋪ㄆㄨˋ:店鋪,鋪就|漫ㄇㄢˋ:漫畫,浪漫|遍ㄅㄧㄢˋ:普遍,遍及|潔ㄐㄧㄝˊ:清潔,整潔|桐ㄊㄨㄥˊ:桐油,油桐|瞬ㄕㄨㄣˋ:瞬間,瞬時|踮ㄉㄧㄢˇ:踮腳|亭ㄊㄧㄥˊ:亭子,街亭|芝ㄓ:芝麻|磨ㄇㄛˊ:折磨,磨難|擂ㄌㄟˊ:"],[7,"棒球英雄夢","⚽","曉ㄒㄧㄠˇ:曉得,知曉|賽ㄙㄞˋ:比賽,決賽|弱ㄖㄨㄛˋ:削弱,弱點|哀ㄞ:悲哀,哀傷|准ㄓㄨㄣˇ:批准,准許|觸ㄔㄨˋ:接觸,觸及|振ㄓㄣˋ:振興,振動|局ㄐㄩˊ:當局,局長|反ㄈㄢˇ:反對,反應|輸ㄕㄨ:運輸,輸入|討ㄊㄠˇ:討論,探討|支ㄓ:支持,支撐|壘ㄌㄟˇ:壁壘,壘球|菠ㄅㄛ:菠蘿,菠菜|勝ㄕㄥˋ:勝利,戰勝"],[8,"夢幻全壘打","💭","領ㄌㄧㄥˇ:領導,領袖|喘ㄔㄨㄢˇ:喘息,喘氣|愈ㄩˋ:愈加,愈發|噪ㄗㄠˋ:噪音,噪聲|拚ㄆㄢˋ:拚命|衝ㄔㄨㄥ:衝突,衝擊|猶ㄧㄡˊ:猶如,猶豫|豫ㄩˋ:猶豫,豫劇|膽ㄉㄢˇ:大膽,膽子|插ㄔㄚ:插入,插圖|腰ㄧㄠ:腰帶,彎腰|贏ㄧㄥˊ:贏得,贏家|硬ㄧㄥˋ:強硬,硬盤|挨ㄞ:挨個,挨次|罵ㄇㄚˋ:叫罵,罵名"],[9,"單車遊日月潭","🌙","盛ㄕㄥˋ:盛大,盛行|劃ㄏㄨㄚˋ:劃分,規劃|選ㄒㄩㄢˇ:選舉,當選|途ㄊㄨˊ:用途,途中|霧ㄨˋ:水霧,霧水|舒ㄕㄨ:舒服,舒適|緩ㄏㄨㄢˇ:緩慢,緩解|巧ㄑㄧㄠˇ:巧合,巧妙|透ㄊㄡˋ:透過,透露|棧ㄓㄢˋ:客棧,棧道|捉ㄓㄨㄛ:捕捉,活捉|似ㄙˋ:類似,相似|眺ㄊㄧㄠˋ:眺望,遠眺|秀ㄒㄧㄡˋ:優秀,秀才|趟ㄊㄤˋ:一趟,兩趟"],[10,"孫悟空三借芭蕉扇","📘","芭ㄅㄚ:芭蕾,芭蕉|焰ㄧㄢˋ:火焰,烈焰|擔ㄉㄢ:擔心,擔任|搧ㄕㄢ:搧風|熄ㄒㄧ:熄燈,熄火|獨ㄉㄨˊ:獨立,獨特|嫂ㄙㄠˇ:嫂子,大嫂|菩ㄆㄨˊ:菩薩,菩提|薩ㄙㄚˋ:菩薩|丹ㄉㄢ:丹心,基丹|關ㄍㄨㄢ:關於,有關|椅ㄧˇ:椅子,輪椅|訣ㄐㄩㄝˊ:口訣,秘訣|乃ㄋㄞˇ:乃是,乃至|聖ㄕㄥˋ:聖經,聖人"],[11,"最後一片葉子","🍃","租ㄗㄨ:出租,租金|蒙ㄇㄥˊ:啟蒙,蒙面|瘦ㄕㄡˋ:瘦小,瘦長|肺ㄈㄟˋ:肺炎,肺部|炎ㄧㄢˊ:肺炎,炎熱|咳ㄎㄜˊ:咳嗽,乾咳|醫ㄧ:醫生,醫學|危ㄨㄟˊ:危險,危機|嚴ㄧㄢˊ:嚴重,嚴厲|藤ㄊㄥˊ:藤本,藤條|磚ㄓㄨㄢ:磚頭,磚場|薄ㄅㄠˊ:薄被,薄層|賺ㄓㄨㄢˋ:賺錢,賺取|搬ㄅㄢ:搬家,搬運|梯ㄊㄧ:電梯,樓梯"],[12,"閱讀課","📖","閱ㄩㄝˋ:閱讀,查閱|扶ㄈㄨˊ:扶持,扶植|捐ㄐㄩㄢ:捐助,捐款|烈ㄌㄧㄝˋ:強烈,激烈|犧ㄒㄧ:犧牲|牲ㄕㄥ:犧牲,牲口|踴ㄩㄥˇ:踴躍|穫ㄏㄨㄛˋ:收穫|任ㄖㄣˋ:任務,責任|務ㄨˋ:服務,任務|鐘ㄓㄨㄥ:分鐘,時鐘|響ㄒㄧㄤˇ:影響,響應|欄ㄌㄢˊ:專欄,欄目"]]},{"b":9,"s":"五上","L":[[1,"你我之間","📘","堅ㄐㄧㄢ:堅持,堅決|耐ㄋㄞˋ:耐心,忍耐|勞ㄌㄠˊ:勞動,勞工|元ㄩㄢˊ:中元,上元|蝟ㄨㄟˋ:刺蝟|擁ㄩㄥ:擁有,擁抱|繩ㄕㄥˊ:繩子,沖繩|刷ㄕㄨㄚ:印刷,刷新|膏ㄍㄠ:牙膏,石膏|遭ㄗㄠ:遭到,遭遇|係ㄒㄧˋ:關係,係數|充ㄔㄨㄥ:充滿,補充|供ㄍㄨㄥ:提供,供應|凸ㄊㄨ:凸現,凸起|彼ㄅㄧˇ:彼時|協ㄒㄧㄝˊ:協會,協助|融ㄖㄨㄥˊ:金融,融合|洽ㄑㄧㄚˋ:洽談,融洽|諦ㄉㄧˋ:真諦,諦聽"],[2,"風起，大家都在","🌬️","笛ㄉㄧˊ:笛子,長笛|奏ㄗㄡˋ:節奏,演奏|簡ㄐㄧㄢˇ:簡單,簡直|旋ㄒㄩㄢˊ:旋轉,旋律|律ㄌㄩˋ:法律,律師|縈ㄧㄥˊ:縈繞|繞ㄖㄠˋ:圍繞,環繞|梢ㄕㄠ:髮梢,梢公|廊ㄌㄤˊ:走廊,畫廊|熟ㄕㄨˊ:成熟,熟悉|悉ㄒㄧ:熟悉,據悉|諧ㄒㄧㄝˊ:和諧,諧音|階ㄐㄧㄝ:階段,階層|須ㄒㄩ:必須,無須|絮ㄒㄩˋ:花絮|伍ㄨˇ:隊伍,退伍|威ㄨㄟ:示威,威脅"],[3,"廉頗與藺相如","📘","璧ㄅㄧˋ:合璧|歸ㄍㄨㄟ:迴歸,歸來|諸ㄓㄨ:諸多,諸位|侯ㄏㄡˊ:公侯|挺ㄊㄧㄥˇ:挺起,挺進|官ㄍㄨㄢ:官方,官員|軍ㄐㄩㄣ:軍隊,軍事|羞ㄒㄧㄡ:羞辱,害羞|辱ㄖㄨˇ:羞辱,恥辱|懦ㄋㄨㄛˋ:懦弱,懦夫|恥ㄔˇ:恥辱,無恥|權ㄑㄩㄢˊ:權力,人權|勢ㄕˋ:優勢,勢力|攻ㄍㄨㄥ:攻擊,進攻|君ㄐㄩㄣ:君主,君子|鎮ㄓㄣˋ:鎮壓,鄉鎮|愧ㄎㄨㄟˋ:羞愧,不愧|荊ㄐㄧㄥ:|肝ㄍㄢ:肝炎,心肝"],[4,"來場快樂的桌遊","🎶","筍ㄙㄨㄣˇ:筍乾,石筍|廳ㄊㄧㄥ:餐廳,大廳|眾ㄓㄨㄥˋ:公眾,民眾|據ㄐㄩˋ:根據,依據|逐ㄓㄨˊ:逐漸,逐步|棋ㄑㄧˊ:棋牌,圍棋|撲ㄆㄨ:撲克,相撲|富ㄈㄨˋ:豐富,富有|純ㄔㄨㄣˊ:單純,純潔|寓ㄩˋ:公寓,寓意|超ㄔㄠ:超過,超越|炒ㄔㄠˇ:炒作,炒制|氛ㄈㄣ:氣氛,氛圍|齡ㄌㄧㄥˊ:年齡,高齡|技ㄐㄧˋ:科技,技術|例ㄌㄧˋ:例如,比例|憶ㄧˋ:記憶,回憶|培ㄆㄟˊ:培養,培訓|患ㄏㄨㄢˋ:患者,隱患"],[5,"超級英雄","📘","英ㄧㄥ:精英,英寸|采ㄘㄞˇ:風采,精采|揚ㄧㄤˊ:讚揚,發揚|媲ㄆㄧˋ:媲美|搜ㄙㄡ:搜尋,搜查|劇ㄐㄩˋ:悲劇,劇情|螢ㄧㄥˊ:螢石|拯ㄓㄥˇ:拯救|預ㄩˋ:預算,預測|脈ㄇㄞˋ:脈衝,動脈|院ㄩㄢˋ:醫院,學院|授ㄕㄡˋ:教授,授權|犯ㄈㄢˋ:冒犯,犯法|吔ㄧㄝˇ:|違ㄨㄟˊ:違法,違反|司ㄙ:公司,司法|潤ㄖㄨㄣˋ:利潤,滋潤|愕ㄜˋ:驚愕|創ㄔㄨㄤˋ:創新,創作"],[6,"世足賽的贏家","🏠","盃ㄅㄟ:盃賽,獎盃|缺ㄑㄩㄝ:缺少,缺點|席ㄒㄧˊ:主席,出席|塑ㄙㄨˋ:塑料,塑膠|廢ㄈㄟˋ:廢除,廢物|質ㄓˊ:物質,本質|飲ㄧㄣˇ:飲食,飲料|掩ㄧㄢˇ:掩蓋,掩飾|焚ㄈㄣˊ:焚燒,自焚|熔ㄖㄨㄥˊ:熔化,熔爐|抽ㄔㄡ:抽象,抽出|紡ㄈㄤˇ:紡織,紡車|極ㄐㄧˊ:積極,極端|複ㄈㄨˋ:複雜,重複|織ㄓ:組織,紡織|耗ㄏㄠˋ:消耗,耗費|至ㄓˋ:至少,至今|摩ㄇㄛˊ:按摩,摩擦|屆ㄐㄧㄝˋ:本屆,首屆"],[7,"美景閒情—詩兩首","📜","返ㄈㄢˇ:返回,重返|寨ㄓㄞˋ:寨裡,水寨|曠ㄎㄨㄤˋ:空曠,曠野|寂ㄐㄧˋ:寂靜,寂寞|茂ㄇㄠˋ:茂名,茂盛|鳴ㄇㄧㄥˊ:共鳴,耳鳴|澗ㄐㄧㄢˋ:溪澗|悠ㄧㄡ:悠久,悠閒|乎ㄏㄨ:似乎,在乎|谷ㄍㄨˇ:山谷,水谷|描ㄇㄧㄠˊ:描寫,掃描|幽ㄧㄡ:幽默,幽靈|隱ㄧㄣˇ:隱藏,隱瞞|貌ㄇㄠˋ:面貌,外貌|漆ㄑㄧ:油漆,漆黑|乍ㄓㄚˋ:乍看,乍暖|添ㄊㄧㄢ:添加,增添"],[8,"葫蘆瓜","📘","葫ㄏㄨˊ:葫蘆|蘆ㄌㄨˊ:葫蘆,蘆葦|幼ㄧㄡˋ:幼兒,幼女|鄰ㄌㄧㄣˊ:鄰居,鄰近|蔓ㄇㄢˋ:蔓延|攀ㄆㄢ:攀升,攀登|莖ㄐㄧㄥ:球莖,根莖|蜂ㄈㄥ:蜂窩,蜂擁|營ㄧㄥˊ:經營,運營|蝴ㄏㄨˊ:蝴蝶|蝶ㄉㄧㄝˊ:蝴蝶,金蝶|翩ㄆㄧㄢ:|吱ㄓ:吱聲|喳ㄓㄚ:喳喳|灌ㄍㄨㄢˋ:灌溉,灌輸|溉ㄍㄞˋ:灌溉|誠ㄔㄥˊ:忠誠,真誠|盼ㄆㄢˋ:盼望,期盼"],[9,"窗邊的鳴聲","📘","玻ㄅㄛ:玻璃,玻殼|璃ㄌㄧˊ:玻璃,琉璃|測ㄘㄜˋ:測試,預測|棲ㄑㄧ:棲息,兩棲|覓ㄇㄧˋ:尋覓,覓食|昆ㄎㄨㄣ:昆蟲|誘ㄧㄡˋ:誘惑,誘人|繡ㄒㄧㄡˋ:刺繡,繡花|尊ㄗㄨㄣ:尊重,尊嚴|慮ㄌㄩˋ:考慮,焦慮|側ㄘㄜˋ:兩側,東側|褐ㄏㄜˋ:褐色,黃褐|掀ㄒㄧㄢ:掀起,掀開|暑ㄕㄨˇ:暑期,暑假|圃ㄆㄨˇ:花圃,苗圃|籬ㄌㄧˊ:籬笆|戀ㄌㄧㄢˋ:戀愛,戀人|捨ㄕㄜˇ:捨得,取捨|淋ㄌㄧㄣˊ:淋浴,淋巴"],[10,"敏銳觀察","📘","銳ㄖㄨㄟˋ:尖銳,敏銳|膩ㄋㄧˋ:細膩,油膩|偉ㄨㄟˇ:偉大,偉哥|格ㄍㄜˊ:風格,嚴格|納ㄋㄚˋ:納入,接納|德ㄉㄜˊ:以德,今德|洲ㄓㄡ:綠洲,洲際|洋ㄧㄤˊ:洋人,洋行|湊ㄘㄡˋ:緊湊,湊合|陸ㄌㄨˋ:大陸,陸續|移ㄧˊ:移民,移動|評ㄆㄧㄥˊ:評論,批評|飾ㄕˋ:裝飾,服飾|髮ㄈㄚˇ:頭髮,生髮|詞ㄘˊ:歌詞,名詞|丈ㄓㄤˋ:丈夫,方丈|銷ㄒㄧㄠ:銷售,推銷|售ㄕㄡˋ:銷售,出售|臘ㄌㄚˋ:臘月,臘肉"],[11,"你一定會聽見的","📘","蒲ㄆㄨˊ:蒲團,蒲扇|梳ㄕㄨ:梳理,梳子|蓬ㄆㄥˊ:蓬亂,蓬鬆|砂ㄕㄚ:砂石,砂金|螞ㄇㄚˇ:螞蟻|蟻ㄧˇ:螞蟻,白蟻|楓ㄈㄥ:楓葉,楓樹|噗ㄆㄨ:噗通,噗嗤|炸ㄓㄚˋ:炸掉,炸傷|逃ㄊㄠˊ:逃離,逃脫|拂ㄈㄨˊ:拂面,吹拂|狂ㄎㄨㄤˊ:瘋狂,狂熱|掃ㄙㄠˇ:掃描,打掃|颱ㄊㄞˊ:颱風|溝ㄍㄡ:溝通,水溝|籃ㄌㄢˊ:籃球,籃板|聰ㄘㄨㄥ:聰明,聰慧|擇ㄗㄜˊ:選擇,擇優|脆ㄘㄨㄟˋ:脆弱,乾脆|編ㄅㄧㄢ:編制,改編"],[12,"藍色連身裙","🎨","裙ㄑㄩㄣˊ:裙子,短裙|煦ㄒㄩˋ:和煦|置ㄓˋ:位置,設置|髒ㄗㄤ:骯髒,髒話|嘈ㄘㄠˊ:嘈雜|塵ㄔㄣˊ:灰塵,塵土|裳˙ㄕㄤ:衣裳|咪ㄇㄧ:咪咪,貓咪|蹈ㄉㄠˇ:舞蹈,重蹈|妻ㄑㄧ:妻子,夫妻|柵ㄓㄚˋ:柵欄|闢ㄆㄧˋ:開闢,精闢|政ㄓㄥˋ:政府,政治|府ㄈㄨˇ:政府,首府|糟ㄗㄠ:糟糕,糟蹋|皆ㄐㄧㄝ:皆是,全皆|蹟ㄐㄧ:"]]},{"b":10,"s":"五下","L":[[1,"鵝鑾鼻詩","🦢","符ㄈㄨˊ:符合,不符|坎ㄎㄢˇ:坎坷,心坎|坷ㄎㄜˇ:坎坷|澎ㄆㄥ:澎湃|湃ㄆㄞˋ:澎湃|垠ㄧㄣˊ:|限ㄒㄧㄢˋ:限制,有限|陵ㄌㄧㄥˊ:陵園,陵區|北ㄅㄟˇ:北部,北方|瞭ㄌㄧㄠˇ:瞭解,瞭然|跡ㄐㄧ:痕跡,跡象|仰ㄧㄤˇ:信仰,仰望|俯ㄈㄨˇ:俯衝,俯視|碧ㄅㄧˋ:碧綠,碧藍|漾ㄧㄤˋ:盪漾|歷ㄌㄧˋ:歷史,經歷|史ㄕˇ:歷史,史料|喻ㄩˋ:比喻,隱喻|遷ㄑㄧㄢ:變遷,遷移"],[2,"山與海的交響樂—東海岸鐵道","🌊","巒ㄌㄨㄢˊ:山巒,峰巒|障ㄓㄤˋ:保障,障礙|喧ㄒㄩㄢ:喧鬧,喧囂|翅ㄔˋ:翅膀,魚翅|膀ㄅㄤˇ:翅膀,肩膀|態ㄊㄞˋ:狀態,態度|翱ㄠˊ:翱翔|隧ㄙㄨㄟˋ:隧道,隧洞|嘩ㄏㄨㄚ:嘩啦|灑ㄙㄚˇ:灑脫,揮灑|綻ㄓㄢˋ:綻放,破綻|降ㄐㄧㄤˋ:下降,降落|掠ㄌㄩㄝˋ:掠奪,掠過|轟ㄏㄨㄥ:轟動,轟然|隆ㄌㄨㄥˊ:隆重,隆慶|震ㄓㄣˋ:地震,震驚|顫ㄔㄢˋ:顫抖,震顫|覆ㄈㄨˋ:覆蓋,反覆|吟ㄧㄣˊ:呻吟,吟唱"],[3,"我眼中的東方之最","📘","廟ㄇㄧㄠˋ:寺廟,神廟|拾ㄕˊ:收拾,撿拾|綴ㄓㄨㄟˋ:點綴,後綴|若ㄖㄨㄛˋ:若是,自若|峰ㄈㄥ:峰會,頂峰|杜ㄉㄨˋ:杜鵑|鵑ㄐㄩㄢ:杜鵑|皇ㄏㄨㄤˊ:皇家,皇后|宇ㄩˇ:宇宙,廟宇|宙ㄓㄡˋ:宇宙|付ㄈㄨˋ:支付,對付|簽ㄑㄧㄢ:簽名,簽證|擅ㄕㄢˋ:擅長,擅自|拘ㄐㄩ:拘留,拘捕|厚ㄏㄡˋ:濃厚,深厚|欲ㄩˋ:欲絕,欲求|璞ㄆㄨˊ:|屬ㄕㄨˇ:屬於,金屬"],[4,"滿修女採訪記","📘","採ㄘㄞˇ:採用,採取|殘ㄘㄢˊ:殘忍,殘疾|藹ㄞˇ:和藹|爽ㄕㄨㄤˇ:涼爽,清爽|撼ㄏㄢˋ:震撼,撼動|慈ㄘˊ:慈悲|驕ㄐㄧㄠ:驕傲,驕人|傲ㄠˋ:驕傲,傲慢|尷ㄍㄢ:尷尬|尬ㄍㄚˋ:尷尬|恢ㄏㄨㄟ:恢復,恢宏|輝ㄏㄨㄟ:輝煌,輝石|甚ㄕㄣˋ:甚至,甚而|佩ㄆㄟˋ:佩服,佩戴|怨ㄩㄢˋ:埋怨,怨氣|悔ㄏㄨㄟˇ:後悔,反悔|偏ㄆㄧㄢ:偏見,偏偏|奉ㄈㄥˋ:信奉,奉行|私ㄙ:私人,隱私"],[5,"誰該被派去非洲","📘","派ㄆㄞˋ:派出,左派|囑ㄓㄨˇ:遺囑,囑咐|咐ㄈㄨˋ:囑咐,吩咐|武ㄨˇ:武器,武裝|肉ㄖㄡˋ:牛肉,大肉|裕ㄩˋ:富裕,充裕|哲ㄓㄜˊ:哲學,哲理|悟ㄨˋ:覺悟,領悟|憐ㄌㄧㄢˊ:可憐,憐憫|講ㄐㄧㄤˇ:講話,演講|役ㄧˋ:戰役,服役|末ㄇㄛˋ:末日,末期|慎ㄕㄣˋ:謹慎,慎重|瞄ㄇㄧㄠˊ:瞄準|錶ㄅㄧㄠˇ:手錶,金錶|礙ㄞˋ:障礙,阻礙|攔ㄌㄢˊ:攔住,攔截|阻ㄗㄨˇ:阻止,阻礙|乞ㄑㄧˇ:乞討,乞求"],[6,"幸福的味道","🍲","瀰ㄇㄧˊ:瀰漫|暫ㄓㄢˋ:暫時,暫停|耍ㄕㄨㄚˇ:玩耍,耍笑|猛ㄇㄥˇ:猛烈,猛虎|索ㄙㄨㄛˇ:探索,搜索|煞ㄕㄚ:煞氣,抹煞|肅ㄙㄨˋ:嚴肅,肅清|替ㄊㄧˋ:代替,替代|否ㄈㄡˇ:是否,否認|鬼ㄍㄨㄟˇ:鬼才,小鬼|蓆ㄒㄧˊ:草蓆,蓆棚|嗅ㄒㄧㄡˋ:嗅覺,嗅到|股ㄍㄨˇ:股東,股票|聯ㄌㄧㄢˊ:聯合,聯絡|絡ㄌㄨㄛˋ:聯絡,脈絡|簿ㄅㄨˋ:簿記,賬簿|塗ㄊㄨˊ:塗料,塗層"],[7,"生活有感—詩兩首","📜","縷ㄌㄩˇ:一縷,縷縷|勸ㄑㄩㄢˋ:勸說,勸告|莫ㄇㄛˋ:莫名,莫不|堪ㄎㄢ:不堪,難堪|編ㄅㄧㄢ:編輯,編制|禿ㄊㄨ:禿頭,禿子|椏ㄧㄚ:|畝ㄇㄨˇ:英畝,多畝|鑑ㄐㄧㄢˋ:鑑定,鑑於|渠ㄑㄩˊ:渠道,溝渠|澈ㄔㄜˋ:清澈|陰ㄧㄣ:陰道,陰莖|遺ㄧˊ:遺憾,遺產|憾ㄏㄢˋ:遺憾,缺憾|繪ㄏㄨㄟˋ:繪畫,描繪|竭ㄐㄧㄝˊ:竭力,竭盡|絕ㄐㄩㄝˊ:絕對,絕不"],[8,"懶人包大解密","📘","媒ㄇㄟˊ:媒體,傳媒|謂ㄨㄟˋ:所謂,可謂|詳ㄒㄧㄤˊ:詳細,詳情|泛ㄈㄢˋ:廣泛,泛起|繁ㄈㄢˊ:繁榮,繁忙|哏ㄍㄣˊ:|詼ㄏㄨㄟ:詼諧|瀏ㄌㄧㄡˊ:瀏覽|略ㄌㄩㄝˋ:戰略,忽略|刪ㄕㄢ:刪除,刪掉|篇ㄆㄧㄢ:短篇,長篇|婦ㄈㄨˋ:婦女,夫婦|頁ㄧㄝˋ:網頁,頁面|價ㄐㄧㄚˋ:價格,評價|擷ㄒㄧㄝˊ:|誤ㄨˋ:錯誤,失誤|澄ㄔㄥˊ:澄清|謠ㄧㄠˊ:民謠,謠言|妨ㄈㄤˊ:妨礙,不妨"],[9,"良言一句三冬暖","⛄","疏ㄕㄨ:疏散,疏忽|謹ㄐㄧㄣˇ:謹慎,嚴謹|懇ㄎㄣˇ:懇求,誠懇|誼ㄧˋ:情誼,交誼|訓ㄒㄩㄣˋ:訓練,培訓|委ㄨㄟˇ:委員,委託|婉ㄨㄢˇ:委婉,婉拒|懈ㄒㄧㄝˋ:不懈,懈怠|刀ㄉㄠ:刀子,刀把|迥ㄐㄩㄥˇ:迥異|恰ㄑㄧㄚˋ:恰當,恰好|勵ㄌㄧˋ:鼓勵,激勵|渾ㄏㄨㄣˊ:渾身,渾象|獲ㄏㄨㄛˋ:獲得,獲取|敵ㄉㄧˊ:敵人,無敵|仗ㄓㄤˋ:打仗,勝仗|榮ㄖㄨㄥˊ:繁榮,虛榮|劍ㄐㄧㄢˋ:長劍,刀劍"],[10,"擅長推理的人","📘","呎ㄔˇ:|鼻ㄅㄧˊ:鼻子,鼻炎|廓ㄎㄨㄛˋ:輪廓,耳廓|劑ㄐㄧˋ:調劑,試劑|娓ㄨㄟˇ:娓娓|邏ㄌㄨㄛˊ:邏輯,巡邏|輯ㄐㄧˊ:編輯,邏輯|瀑ㄆㄨˋ:瀑布,飛瀑|謬ㄇㄧㄡˋ:謬誤,荒謬|露ㄌㄨˋ:透露,揭露|釋ㄕˋ:解釋,釋放|黝ㄧㄡˇ:黝黑|腕ㄨㄢˋ:手腕,大腕|皙ㄒㄧ:|臂ㄅㄧˋ:手臂,雙臂"],[11,"草船借箭","🌿","帳ㄓㄤˋ:帳號,帳戶|辭ㄘˊ:辭去,辭職|督ㄉㄨ:總督,監督|殺ㄕㄚ:刺殺,殺頭|侍ㄕˋ:服侍,侍者|酬ㄔㄡˊ:報酬,薪酬|詐ㄓㄚˋ:欺詐,敲詐|匠ㄐㄧㄤˋ:工匠,木匠|延ㄧㄢˊ:延長,延伸|幔ㄇㄢˋ:|紮ㄓㄚ:紮實,紮營|牽ㄑㄧㄢ:牽引,牽連|吶ㄋㄚˋ:吶喊|率ㄌㄩˋ:效率,利率|抵ㄉㄧˇ:抵達,抵制|擋ㄉㄤˇ:阻擋,擋住|恍ㄏㄨㄤˇ:恍惚,恍如|丞ㄔㄥˊ:丞相,中丞|庫ㄎㄨˋ:庫存,水庫"],[12,"三個問題","📘","佳ㄐㄧㄚ:最佳,絕佳|避ㄅㄧˋ:避免,逃避|儘ㄐㄧㄣˇ:儘管,儘快|茅ㄇㄠˊ:茅臺,前茅|睿ㄖㄨㄟˋ:睿智|鏟ㄔㄢˇ:鏟子,鐵鏟|鬍ㄏㄨˊ:鬍鬚|虛ㄒㄩ:空虛,虛弱|呻ㄕㄣ:呻吟|血ㄒㄩㄝˋ:血管,熱血|疲ㄆㄧˊ:疲勞,疲軟|累ㄌㄟˋ:勞累,疲累|檻ㄎㄢˇ:門檻|諒ㄌㄧㄤˋ:諒解,體諒|財ㄘㄞˊ:財產,財富|誓ㄕˋ:發誓,宣誓|仇ㄔㄡˊ:報仇,復仇|宮ㄍㄨㄥ:皇宮,後宮|豁ㄏㄨㄛ:"]]},{"b":11,"s":"六上","L":[[1,"遇見自己","📘","漣ㄌㄧㄢˊ:漣漪|漪ㄧ:漣漪|皺ㄓㄡˋ:皺紋,皺眉|晃ㄏㄨㄤˇ:晃眼,一晃|弄ㄋㄨㄥˋ:玩弄,弄權|摯ㄓˋ:誠摯,摯愛|蛹ㄩㄥˇ:蠶蛹|翼ㄧˋ:右翼,機翼|註ㄓㄨˋ:註定,註冊|噴ㄆㄣ:噴射,噴發|儲ㄔㄨˇ:儲存,儲備|勉ㄇㄧㄢˇ:勉強,勉勵|邁ㄇㄞˋ:邁進,邁向|詢ㄒㄩㄣˊ:詢問,查詢|惘ㄨㄤˇ:迷惘|赴ㄈㄨˋ:開赴,分赴|恆ㄏㄥˊ:永恆,恆心"],[2,"為什麼大家不理我？","🏠","眶ㄎㄨㄤˋ:眼眶|固ㄍㄨˋ:固定,固然|執ㄓˊ:執行,執政|辯ㄅㄧㄢˋ:辯論,辯護|胞ㄅㄠ:細胞,同胞|胎ㄊㄞ:輪胎,胎兒|郵ㄧㄡˊ:郵件,郵政|暈ㄩㄣ:頭暈,暈倒|稚ㄓˋ:幼稚,稚氣|溜ㄌㄧㄡ:溜達,溜走|慘ㄘㄢˇ:悲慘,慘案|憤ㄈㄣˋ:憤怒,憤慨|慨ㄎㄞˇ:憤慨,感慨|狠ㄏㄣˇ:狠狠,狠抓|憂ㄧㄡ:擔憂,憂慮|涕ㄊㄧˋ:鼻涕|寬ㄎㄨㄢ:寬容,放寬|慰ㄨㄟˋ:安慰,自慰|寞ㄇㄛˋ:寂寞"],[3,"孔子說的話","📘","杏ㄒㄧㄥˋ:杏仁,杏子|婆ㄆㄛˊ:婆婆,外婆|娑ㄙㄨㄛ:婆娑|鏗ㄎㄥ:|鏘ㄑㄧㄤ:|撫ㄈㄨˇ:撫養,巡撫|壇ㄊㄢˊ:論壇,文壇|徒ㄊㄨˊ:信徒,教徒|鍊ㄌㄧㄢˋ:鍛鍊,拉鍊|曰ㄩㄝ:名曰|矣ㄧˇ:|舊ㄐㄧㄡˋ:依舊,仍舊|焉ㄧㄢ:|亦ㄧˋ:亦可|辨ㄅㄧㄢˋ:分辨,辨別|警ㄐㄧㄥˇ:警方,警告|惕ㄊㄧˋ:警惕|慧ㄏㄨㄟˋ:聰慧"],[4,"向大自然學習","📘","鰭ㄑㄧˊ:背鰭,尾鰭|奧ㄠˋ:奧祕,奧運|仿ㄈㄤˇ:模仿,仿真|迫ㄆㄛˋ:被迫,迫害|蚊ㄨㄣˊ:蚊子,蚊蟲|叮ㄉㄧㄥ:叮囑,叮噹|膚ㄈㄨ:皮膚,膚色|組ㄗㄨˇ:組織,組成|鋸ㄐㄩˋ:鋸齒,電鋸|擴ㄎㄨㄛˋ:擴大,擴展|液ㄧˋ:血液,液體|蓮ㄌㄧㄢˊ:蓮花,蓮子|奈ㄋㄞˋ:無奈,怎奈|構ㄍㄡˋ:機構,結構|藉ㄐㄧˊ:狼藉|鵰ㄉㄧㄠ:大鵰|霸ㄅㄚˋ:霸權,爭霸|翹ㄑㄧㄠˋ:翹起,翹翹板|垂ㄔㄨㄟˊ:垂直,下垂"],[5,"樹的聯想","🌳","濘ㄋㄧㄥˋ:泥濘|躁ㄗㄠˋ:煩躁,急躁|霎ㄕㄚˋ:|呈ㄔㄥˊ:呈現,進呈|淘ㄊㄠˊ:淘汰,淘氣|蔭ㄧㄣ:樹蔭,綠蔭|賀ㄏㄜˋ:慶賀,可賀|遮ㄓㄜ:遮住,遮掩|踏ㄊㄚˋ:踏上,踏實|穩ㄨㄣˇ:穩定,平穩|稀ㄒㄧ:稀有,稀少|襟ㄐㄧㄣ:|初ㄔㄨ:當初,初期|仁ㄖㄣˊ:杏仁,仁者|酥ㄙㄨ:酥油,酥脆|栽ㄗㄞ:栽培,栽種|駐ㄓㄨˋ:進駐,駐地|庇ㄅㄧˋ:庇護,包庇"],[6,"善用自嘲，展現幽默","📘","嘲ㄔㄠˊ:嘲笑,嘲諷|揶ㄧㄝˊ:|揄ㄩˊ:|僵ㄐㄧㄤ:僵局,僵硬|侃ㄎㄢˇ:調侃|競ㄐㄧㄥˋ:競爭,競選|醜ㄔㄡˇ:醜惡,醜陋|哄ㄏㄨㄥˇ:哄騙|判ㄆㄢˋ:判斷,談判|倘ㄊㄤˇ:倘若|諷ㄈㄥˇ:諷刺,嘲諷|丐ㄍㄞˋ:乞丐,丐幫|屑ㄒㄧㄝˋ:不屑,碎屑|貶ㄅㄧㄢˇ:貶值,貶低|捏ㄋㄧㄝ:拿捏,捏造|吻ㄨㄣˇ:吻合,口吻|坦ㄊㄢˇ:坦克,坦誠|窘ㄐㄩㄥˇ:窘境,窘迫|魅ㄇㄟˋ:魅力"],[7,"跟著公共藝術去旅行","🧳","姨ㄧˊ:姨媽,大姨|雕ㄉㄧㄠ:雕像,雕塑|拓ㄊㄨㄛˋ:拓展,開拓|蒐ㄙㄡ:蒐集,蒐括|蕨ㄐㄩㄝˊ:蕨類,蕨菜|梅ㄇㄟˊ:臘梅|鹿ㄌㄨˋ:鹿肉,馴鹿|佇ㄓㄨˋ:|冽ㄌㄧㄝˋ:|澤ㄗㄜˊ:光澤,色澤|錦ㄐㄧㄣˇ:集錦,錦繡|眨ㄓㄚˇ:眨眼,眨巴|鏽ㄒㄧㄡˋ:生鏽,鐵鏽|鋼ㄍㄤ:鋼琴,鋼材|涵ㄏㄢˊ:內涵,涵蓋|銅ㄊㄨㄥˊ:銅牌,青銅|籍ㄐㄧˊ:書籍,國籍|迭ㄉㄧㄝˊ:更迭,迭代"],[8,"街頭藝術家","🏠","墩ㄉㄨㄣ:墩子,土墩|撇ㄆㄧㄝ:撇開,撇下|咧ㄌㄧㄝˇ:咧嘴|攏ㄌㄨㄥˇ:靠攏,拉攏|副ㄈㄨˋ:兩副,全副|羈ㄐㄧ:不羈,羈押|伙ㄏㄨㄛˇ:團伙,伙食|鈔ㄔㄠ:鈔票,偽鈔|幣ㄅㄧˋ:貨幣,硬幣|喇ㄌㄚˇ:喇叭,喇嘛|脹ㄓㄤˋ:膨脹,腫脹|筋ㄐㄧㄣ:鋼筋,腦筋|吉ㄐㄧˊ:吉象,吉凶|儼ㄧㄢˇ:儼然|按ㄢˋ:按照,按摩|廂ㄒㄧㄤ:車廂,包廂|弦ㄒㄧㄢˊ:正弦,弦子|矩ㄐㄩˇ:矩陣,規矩|羨ㄒㄧㄢˋ:羨慕"],[9,"戲臺上的她與他","📘","份ㄈㄣˋ:身份,股份|鬟ㄏㄨㄢˊ:|涯ㄧㄚˊ:生涯,天涯|辛ㄒㄧㄣ:辛苦,艱辛|劈ㄆㄧ:劈開,劈手|腿ㄊㄨㄟˇ:雙腿,火腿|獅ㄕ:獅子,雄獅|丑ㄔㄡˇ:文丑,丑角|甘ㄍㄢ:甘心,甘願|井ㄐㄧㄥˇ:水井,鑽井|騰ㄊㄥˊ:圖騰,奔騰|素ㄙㄨˋ:因素,素質|絢ㄒㄩㄢˋ:絢麗,絢爛|典ㄉㄧㄢˇ:經典,典型|吊ㄉㄧㄠˋ:吊銷,上吊|蘭ㄌㄢˊ:蘭花,木蘭|尤ㄧㄡˊ:尤為,蚩尤"],[10,"過故人莊","📘","莊ㄓㄨㄤ:村莊,莊嚴|村ㄘㄨㄣ:農村,鄉村|暢ㄔㄤˋ:暢銷,流暢|黍ㄕㄨˇ:玉黍|郭ㄍㄨㄛ:城郭|斜ㄒㄧㄝˊ:傾斜,斜坡|軒ㄒㄩㄢ:軒機,軒轅|桑ㄙㄤ:農桑,蠶桑|菊ㄐㄩˊ:菊花,菊科|穀ㄍㄨˇ:穀物,穀類|曆ㄌㄧˋ:農曆,日曆|綿ㄇㄧㄢˊ:海綿,綿延|殷ㄧㄣ:殷切,殷墟|勤ㄑㄧㄣˊ:後勤,勤勞|樸ㄆㄨˇ:樸實,淳樸|訂ㄉㄧㄥˋ:簽訂,修訂|恬ㄊㄧㄢˊ:"],[11,"來一碗溫暖的羹湯","📘","羹ㄍㄥ:羹湯,調羹|芡ㄑㄧㄢˋ:|稠ㄔㄡˊ:稠密|鍋ㄍㄨㄛ:鍋爐,火鍋|喉ㄏㄡˊ:喉嚨,喉舌|巷ㄒㄧㄤˋ:小巷,巷子|袪ㄑㄩ:|販ㄈㄢˋ:販賣,小販|醬ㄐㄧㄤˋ:醬油,果醬|攪ㄐㄧㄠˇ:攪拌,攪和|拌ㄅㄢˋ:攪拌,拌嘴|狹ㄒㄧㄚˊ:狹小,狹義|蹲ㄉㄨㄣ:蹲下,蹲坐|縱ㄗㄨㄥˋ:縱然,縱橫|餃ㄐㄧㄠˇ:餃子,水餃|裹ㄍㄨㄛˇ:包裹,裹挾|菇ㄍㄨ:香菇,蘑菇|塞ㄙㄞ:活塞,塞入|嬌ㄐㄧㄠ:嬌小,撒嬌"],[12,"存根","📘","擬ㄋㄧˇ:模擬,虛擬|銜ㄒㄧㄢˊ:頭銜,銜接|豪ㄏㄠˊ:豪華,自豪|碩ㄕㄨㄛˋ:碩士,豐碩|割ㄍㄜ:分割,切割|嫁ㄐㄧㄚˋ:出嫁,嫁妝|竊ㄑㄧㄝˋ:竊取,失竊|賊ㄗㄟˊ:反賊,流賊|攤ㄊㄢ:攤位,攤販|憑ㄆㄧㄥˊ:文憑,憑證|鑿ㄗㄠˊ:開鑿,確鑿|傢ㄐㄧㄚ:傢伙,傢俱|駁ㄅㄛˊ:反駁,駁回|誣ㄨ:誣告,誣陷|監ㄐㄧㄢ:監督,監管|蒂ㄉㄧˋ:|粗ㄘㄨ:粗大,粗俗|毫ㄏㄠˊ:毫無,毫米|虧ㄎㄨㄟ:幸虧,多虧"]]},{"b":12,"s":"六下","L":[[1,"遊走在世界的市場裡","🌍","遛ㄌㄧㄡˊ:|逛ㄍㄨㄤˋ:逛街,逛逛|繫ㄒㄧˋ:聯繫,維繫|陌ㄇㄛˋ:陌生,陌路|俐ㄌㄧˋ:|醬ㄐㄧㄤˋ:醬油,果醬|咖ㄎㄚ:咖啡|啡ㄈㄟ:咖啡|倚ㄧˇ:倚靠,倚重|貨ㄏㄨㄛˋ:貨幣,貨物|築ㄓㄨˋ:建築,構築|恨ㄏㄣˋ:仇恨,痛恨|贈ㄗㄥˋ:捐贈,贈送|剌ㄌㄚˊ:|豔ㄧㄢˋ:鮮豔,豔遇|辣ㄌㄚˋ:麻辣,辛辣|襯ㄔㄣˋ:襯衣,襯衫|托ㄊㄨㄛ:托起,托盤|彰ㄓㄤ:表彰,彰化|購ㄍㄡˋ:購買,收購"],[2,"到不來梅當個樂師吧","🎶","疆ㄐㄧㄤ:邊疆,疆域|港ㄍㄤˇ:港口,港元|摒ㄅㄧㄥˇ:摒棄|諺ㄧㄢˋ:諺語|罐ㄍㄨㄢˋ:罐頭,罐子|驢ㄌㄩˊ:驢子,叫驢|馱ㄊㄨㄛˊ:馱運|衰ㄕㄨㄞ:衰退,衰落|盜ㄉㄠˋ:海盜,強盜|頤ㄧˊ:|怖ㄅㄨˋ:恐怖,可怖|嘶ㄙ:嘶叫,馬嘶|啞ㄧㄚˇ:啞巴,啞劇|嗓ㄙㄤˇ:嗓子,嗓音|嚥ㄧㄢˋ:下嚥,嚥下|爪ㄓㄠˇ:爪子,前爪|梁ㄌㄧㄤˊ:大梁,季梁|喻ㄩˋ:比喻,隱喻|惦ㄉㄧㄢˋ:惦記|初ㄔㄨ:當初,初期"],[3,"大小剛好的鞋子","📘","踝ㄏㄨㄞˊ:腳踝,足踝|絨ㄖㄨㄥˊ:絨毛,絨線|號ㄏㄠˋ:信號,大號|濺ㄐㄧㄢˋ:飛濺,四濺|屈ㄑㄩ:屈服,委屈|嫌ㄒㄧㄢˊ:嫌疑,涉嫌|埃ㄞ:塵埃|縱ㄗㄨㄥˋ:縱然,縱橫|攝ㄕㄜˋ:拍攝,攝影|氏ㄕˋ:攝氏,人氏|逢ㄈㄥˊ:每逢,重逢|倨ㄐㄩˋ:|嗤ㄔ:噗嗤|欠ㄑㄧㄢˋ:欠缺,虧欠|陋ㄌㄡˋ:醜陋,簡陋|寡ㄍㄨㄚˇ:寡頭,多寡|嗯ㄣˊ:嗯嗯"],[4,"王戎辨苦李","👑","戎ㄖㄨㄥˊ:戎裝|李ㄌㄧˇ:行李,桃李|劉ㄌㄧㄡˊ:|彙ㄏㄨㄟˋ:詞彙,彙集|晉ㄐㄧㄣˋ:東晉,西晉|軼ㄧˋ:軼事,軼聞|撰ㄓㄨㄢˋ:撰寫,撰文|遣ㄑㄧㄢˇ:派遣,遣返|辭ㄘˊ:辭職,辭去|栩ㄒㄩˇ:|唯ㄨㄟˊ:唯一,唯有|濬ㄐㄩㄣˋ:|致ㄓˋ:導致,大致|纍ㄌㄟˊ:|澀ㄙㄜˋ:羞澀,苦澀|賅ㄍㄞ:|敘ㄒㄩˋ:敘述,敘事|述ㄕㄨˋ:描述,上述"],[5,"童年‧夏日‧棉花糖","☀️","巷ㄒㄧㄤˋ:小巷,巷子|凰ㄏㄨㄤˊ:|葵ㄎㄨㄟˊ:葵花,海葵|巔ㄉㄧㄢ:巔峰|盎ㄤˋ:盎司,盎然|梭ㄙㄨㄛ:穿梭,梭子|緯ㄨㄟˇ:北緯,緯度|勺ㄕㄠˊ:勺子,一勺|晶ㄐㄧㄥ:水晶,結晶|瑩ㄧㄥˊ:|攪ㄐㄧㄠˇ:攪拌,攪和|拌ㄅㄢˋ:攪拌,拌嘴|剪ㄐㄧㄢˇ:剪輯,剪刀|裁ㄘㄞˊ:總裁,制裁|鋁ㄌㄩˇ:鋁製,鋁廠|防ㄈㄤˊ:防止,預防|鈴ㄌㄧㄥˊ:鈴聲,門鈴|逝ㄕˋ:逝世,逝去|恆ㄏㄥˊ:永恆,恆心|恬ㄊㄧㄢˊ:"],[6,"兒童的保護傘","📘","輔ㄈㄨˇ:輔助,輔導|仆ㄆㄨ:|傾ㄑㄧㄥ:傾向,傾斜|窘ㄐㄩㄥˇ:窘境,窘迫|貧ㄆㄧㄣˊ:貧困,扶貧|兼ㄐㄧㄢ:兼職,兼任|職ㄓˊ:職業,職務|畢ㄅㄧˋ:畢業,畢竟|飢ㄐㄧ:飢餓,飢渴|刊ㄎㄢ:刊登,期刊|斤ㄐㄧㄣ:公斤,兩斤|貸ㄉㄞˋ:信貸,貸款|捍ㄏㄢˋ:捍衛|含ㄏㄢˊ:包含,含有|歧ㄑㄧˊ:歧視,分歧|抑ㄧˋ:抑制,壓抑|濟ㄐㄧˋ:經濟,救濟|績ㄐㄧ:|凌ㄌㄧㄥˊ:凌晨,欺凌|妨ㄈㄤˊ:妨礙,不妨"],[7,"你為何而學","📘","驅ㄑㄩ:驅動,驅逐|衷ㄓㄨㄥ:熱衷,初衷|迭ㄉㄧㄝˊ:更迭,迭代|滯ㄓˋ:停滯,滯留|崗ㄍㄤˇ:崗位,下崗|謂ㄨㄟˋ:所謂,可謂|秉ㄅㄧㄥˇ:秉承,秉公|俱ㄐㄩˋ:傢俱,俱全|誕ㄉㄢˋ:誕生,聖誕|旺ㄨㄤˋ:旺盛,旺季|鑰ㄧㄠˋ:鑰匙,密鑰|匙ㄔˊ:鑰匙,湯匙|挫ㄘㄨㄛˋ:挫折,挫敗|蔽ㄅㄧˋ:隱蔽,遮蔽|域ㄩˋ:區域,領域|侷ㄐㄩˊ:侷限,侷促|掘ㄐㄩㄝˊ:發掘,挖掘|釐ㄌㄧˊ:釐米,公釐|燃ㄖㄢˊ:燃料,燃燒"],[8,"我的武俠大夢","💭","駕ㄐㄧㄚˋ:駕車,駕駛|拈ㄋㄧㄢ:拈香|豬ㄓㄨ:豬肉,豬頭|蜘ㄓ:蜘蛛|蛛ㄓㄨ:蜘蛛,蛛網|詫ㄔㄚˋ:詫異,驚詫|啼ㄊㄧˊ:|抉ㄐㄩㄝˊ:抉擇|苛ㄎㄜ:苛刻,苛求|塌ㄊㄚ:倒塌,塌陷|稿ㄍㄠˇ:投稿,手稿|湛ㄓㄢˋ:精湛,湛藍|鍛ㄉㄨㄢˋ:鍛鍊,鍛造|旨ㄓˇ:旨在,主旨|柢ㄉㄧˇ:|茁ㄓㄨㄛˊ:茁壯|懵ㄇㄥˇ:懵懂|驟ㄗㄡˋ:步驟,驟起"],[9,"雛鳥試飛","🐦","雛ㄔㄨˊ:雛形,雛鳥|膛ㄊㄤˊ:胸膛,開膛|芒ㄇㄤˊ:光芒,芒果|啾ㄐㄧㄡ:啾啾|拙ㄓㄨㄛˊ:笨拙|懼ㄐㄩˋ:恐懼,懼怕|凶ㄒㄩㄥ:吉凶|漲ㄓㄤˇ:上漲,高漲|鷗ㄡ:海鷗|嘹ㄌㄧㄠˊ:|滔ㄊㄠ:滔滔|襲ㄒㄧˊ:襲擊,空襲|陷ㄒㄧㄢˋ:陷入,缺陷|阱ㄐㄧㄥˇ:陷阱"]]}];
 const ZH_EMO={火:"🔥",車:"🚗",山:"⛰️",洞:"🕳️",風:"🌬️",跑:"🏃",走:"🚶",草:"🌿",天:"🌤️",星:"⭐",水:"💧",太:"☀️",花:"🌸",棉:"☁️",泡:"🫧",爬:"🧗",看:"👀",彩:"🌈",秋:"🍂",空:"🌌",說:"💬",早:"🌅",田:"🌾",回:"↩️",音:"🎵",叫:"📢",人:"🧍",笑:"😄",哈:"😆",左:"⬅️",右:"➡️",前:"⬆️",心:"❤️",開:"🔓",大:"🐘",小:"🐭",玩:"🧸",停:"🛑",高:"🗼",下:"⬇️",上:"⬆️",池:"🏊",請:"🙏",問:"❓",我:"🙋",你:"👉",他:"👦",谷:"🏞️",陪:"🤝",吹:"🌬️",千:"🔢",多:"➕",少:"➖"};
 // 37 個注音符號:[符號, 名稱用字(唸符號用), 例詞, emoji, 類別]
 const ZH_BPMF=[
@@ -4088,12 +4622,35 @@ function saveZh(){localStorage.setItem("wh_zh",JSON.stringify(zhData));}
 let zhView={page:"home"},zhQ=null;
 
 function zhParse(d,lesson){return d.split("|").map(x=>{const [h,w]=x.split(":");return {c:h[0],r:h.slice(1),w:(w||"").split(",").filter(Boolean),lesson};});}
+const ZH_BOOK_NM=["","一上","一下","二上","二下","三上","三下","四上","四下","五上","五下","六上","六下"];
+let _zhBuiltin=null,_zhCache=null,_zhCacheKey="";
+function zhBuiltin(){
+ if(!_zhBuiltin)_zhBuiltin=[...ZH_HANLIN.map(l=>({...l,b:1,chars:zhParse(l.d,l.id),title:`第${l.n}課 ${l.nm}`})),
+  ...ZH_BOOKS.flatMap(bk=>bk.L.map(([n,nm,em,d])=>{const id=`b${bk.b}l${n}`;return {id,b:bk.b,n,nm,em,d,chars:zhParse(d,id),title:`第${n}課 ${nm}`};}))];
+ return _zhBuiltin;
+}
 function zhLessons(){
- return [...ZH_HANLIN.map(l=>({...l,chars:zhParse(l.d,l.id),title:`第${l.n}課 ${l.nm}`})),
-  ...zhData.custom.map(l=>({...l,em:"✍️",chars:l.chars.map(x=>({...x,lesson:l.id})),title:l.nm,custom:true}))];
+ const key=JSON.stringify(zhData.custom.map(l=>[l.id,l.nm,l.chars.length,l.chars.map(x=>x.c+x.r).join("")]));
+ if(_zhCache&&key===_zhCacheKey)return _zhCache;
+ _zhCacheKey=key;_zhCharMap=null;
+ _zhCache=[...zhBuiltin(),...zhData.custom.map(l=>({...l,b:0,em:"✍️",chars:l.chars.map(x=>({...x,lesson:l.id})),title:l.nm,custom:true}))];
+ return _zhCache;
+}
+let _zhCharMap=null;
+function zhCharMap(){zhLessons();if(!_zhCharMap){_zhCharMap=new Map();_zhCache.forEach(l=>l.chars.forEach(c=>{if(!_zhCharMap.has(c.c))_zhCharMap.set(c.c,c);}));}return _zhCharMap;}
+function zhDefaultBook(){const m=new Date().getMonth()+1;return Math.min(12,(childGrade()-1)*2+(m>=2&&m<=7?2:1));}
+let zhBook=null;
+function zhCurBook(){return zhBook||zhDefaultBook();}
+function zhSetBook(b){zhBook=b;renderZh();}
+function zhBookOf(lessonId){const l=zhLessons().find(x=>x.id===lessonId);return l?l.b:0;}
+function zhPoolFor(item){ // 干擾選項只用「學過的冊」的字,避免出現還沒學的難字
+ const b=item&&item.lesson?zhBookOf(item.lesson):0,maxB=b||zhCurBook();
+ const pool=zhLessons().filter(l=>l.custom||l.b<=maxB).flatMap(l=>l.chars).filter(c=>c.r);
+ const near=zhLessons().filter(l=>!l.custom&&l.b>=maxB-1&&l.b<=maxB).flatMap(l=>l.chars).filter(c=>c.r);
+ return near.length>=30?near:pool;
 }
 function zhLesson(id){return zhLessons().find(l=>l.id===id);}
-function zhAllChars(){const m=new Map();zhLessons().forEach(l=>l.chars.forEach(c=>{if(!m.has(c.c))m.set(c.c,c);}));return [...m.values()];}
+function zhAllChars(){return [...zhCharMap().values()];}
 function zhTone(r){if(r.startsWith("˙"))return "˙";const t=r.slice(-1);return "ˊˇˋ".includes(t)?t:"";}
 function zhBase(r){return r.replace(/^˙/,"").replace(/[ˊˇˋ]$/,"");}
 function zhRuby(c,r){ // 字 + 直式注音
@@ -4111,7 +4668,7 @@ function zhWordRuby(w,hide){ // 語詞加注音;hide = 要挖空的字
 }
 function zhCharReading(ch,word){ // 生字表裡的讀音優先;語詞中的「子、個」等用字典讀音
  if(word&&word.indexOf(ch)>0&&/[子們的了嗎個]/.test(ch)){const rd=zyReadings(word);return rd[[...word].indexOf(ch)];}
- const f=zhAllChars().find(x=>x.c===ch);return f?f.r:"";
+ const f=zhCharMap().get(ch);return f?f.r:"";
 }
 function sayZh(t,rate){try{const u=new SpeechSynthesisUtterance(t);u.lang="zh-TW";u.rate=rate||.8;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 function zhSayChar(o){sayZh(o.w.length?`${o.c},${o.w[0]}的${o.c}`:o.c);}
@@ -4130,7 +4687,7 @@ function renderZh(){
  if(p==="bpmf")return zhBpmfPage(box);
  if(p==="custom")return zhCustomPage(box);
 }
-function zhGo(page,extra){zhView={page,...(extra||{})};zhQ=null;renderZh();document.getElementById("sec-zh").scrollIntoView({behavior:"smooth"});}
+function zhGo(page,extra){autoNextCancel();zhView={page,...(extra||{})};zhQ=null;renderZh();document.getElementById("sec-zh").scrollIntoView({behavior:"smooth"});}
 function zhHome(box){
  const ls=zhLessons();
  const btn=l=>{const lv=l.chars.map(c=>zhLevel(c.c)),done=lv.filter(x=>x===3).length;
@@ -4143,17 +4700,20 @@ function zhHome(box){
   <button onclick="zhStart('bpmf')"><span class="ue">👂</span>聽音找注音<span class="us">${stars(zhData.rec.bpmf||0)}</span></button>
   <button onclick="zhStart('tone')"><span class="ue">🎵</span>聲調練習<span class="us">${stars(zhData.rec.tone||0)}</span></button>
  </div>
- <h3>📗 翰林一上 生字(115 學年度)</h3>
- <div class="unit-grid">${ls.filter(l=>!l.custom).map(btn).join("")}</div>
- <h3>✍️ 自訂課程 <span class="small">(一下、學校補充的生字都可以自己加)</span></h3>
+ <h3>📗 翰林生字 <span class="small">(選冊別;⭐ 是孩子現在的學期)</span></h3>
+ <div class="wl-grades nozy">${ZH_BOOK_NM.slice(1).map((nm,i)=>{const b=i+1,cnt=ls.filter(l=>l.b===b).length;return `<button class="${zhCurBook()===b?"on":""}" onclick="zhSetBook(${b})">${b===zhDefaultBook()?"⭐":""}${nm} <small>${cnt}課</small></button>`;}).join("")}</div>
+ <h3>${ZH_BOOK_NM[zhCurBook()]} <span class="small">${zhCurBook()%2?"上學期依 115 學年度":"下學期依 114 學年度(115 學年度下學期課本出版後可能有調整)"}</span></h3>
+ <div class="unit-grid">${ls.filter(l=>!l.custom&&l.b===zhCurBook()).map(btn).join("")}</div>
+ <h3>✍️ 自訂課程 <span class="small">(學校補充、或課本不一樣的生字可以自己加)</span></h3>
  <div class="unit-grid">${ls.filter(l=>l.custom).map(btn).join("")}<button onclick="zhGo('custom',{edit:null})"><span class="ue">➕</span>新增課程</button></div>
  ${weak.length?`<h3>🔁 弱點複習</h3><p class="small">答錯比較多的字:${weak.slice(0,20).map(c=>zhRuby(c.c,c.r)).join(" ")}</p><button onclick="zhStart('weak')">🔁 練習這些字(10 題)</button>`:""}
- <p class="small">⚪ 還沒練 🔴 要加油 🟡 學習中 🟢 學會了。課次和生字依翰林 115 學年度一上;語詞是常用語詞,和課本可能不完全一樣。</p>`;
+ <div class="auto-cfg">${autoCfgHTML()}</div>
+ <p class="small">⚪ 還沒練 🔴 要加油 🟡 學習中 🟢 學會了。生字依翰林版課次(一上是手工整理;其他冊的注音與語詞由程式產生,破音字和語詞可能和課本不同,發現錯誤可以用「自訂課程」修正)。</p>`;
 }
 function zhLessonPage(box){
  const l=zhLesson(zhView.id);if(!l)return zhGo("home");
  box.innerHTML=`<button onclick="zhGo('home')">⬅️ 回國語首頁</button>
- <h3>${l.em} ${escapeHtml(l.title)} <span class="small">${l.chars.length} 個生字 ${stars(zhData.rec[l.id]||0)}</span></h3>
+ <h3>${l.em} ${l.b?ZH_BOOK_NM[l.b]+" ":""}${escapeHtml(l.title)} <span class="small">${l.chars.length} 個生字 ${stars(zhData.rec[l.id]||0)}</span></h3>
  <div class="zh-chips nozy">${l.chars.map((c,i)=>`<button class="zh-chip lv${zhLevel(c.c)}" onclick="zhGo('card',{id:'${l.id}',i:${i}})">${zhRuby(c.c,c.r)}<small>${ZH_LV[zhLevel(c.c)]}</small></button>`).join("")}</div>
  <div class="unit-grid" style="margin-top:10px">
   <button onclick="zhGo('card',{id:'${l.id}',i:0})"><span class="ue">🃏</span>生字卡<span class="small">看字、聽音、讀語詞</span></button>
@@ -4286,10 +4846,10 @@ function zhPickItems(src,n){ // 弱的字比較常出現
 }
 function zhStart(id){
  let items,kind=id,title;
- const all=zhAllChars().filter(c=>c.r);
+ const all=zhLessons().filter(l=>l.custom||l.b===zhCurBook()).flatMap(l=>l.chars).filter(c=>c.r);
  if(id==="bpmf"){items=shuffle(ZH_BPMF.slice()).slice(0,10);title="👂 聽音找注音";}
  else if(id==="tone"){items=zhPickItems(all.filter(c=>zhLevel(c.c)>0).length>=10?all.filter(c=>zhLevel(c.c)>0):all,10);title="🎵 聲調練習";}
- else if(id==="weak"){const wk=all.filter(c=>zhLevel(c.c)===1);items=zhPickItems(wk.length>=4?wk:all,10);title="🔁 弱點複習";kind="weak";}
+ else if(id==="weak"){const wk=zhAllChars().filter(c=>c.r&&zhLevel(c.c)===1);items=zhPickItems(wk.length>=4?wk:all,10);title="🔁 弱點複習";kind="weak";}
  else{const l=zhLesson(id);if(!l)return;items=zhPickItems(l.chars.filter(c=>c.r),10);title=l.em+" "+l.title;}
  {const L=items.length;for(let k=0;L&&items.length<10;k++)items.push(items[k%L]);}
  zhQ={id,kind,title,items,i:0,ok:0,q:null,answered:false,first:true};
@@ -4298,7 +4858,7 @@ function zhStart(id){
  document.getElementById("sec-zh").scrollIntoView({behavior:"smooth"});
 }
 function zhMakeQ(item){
- const pool=zhAllChars().filter(c=>c.r);
+ const pool=zhPoolFor(item&&item.c?item:null);
  if(zhQ.kind==="bpmf"){
   const b=item,typ=b[4],word=b[2],rd=zyReadings(word).join("");
   const others=shuffle(ZH_BPMF.filter(x=>x[0]!==b[0]&&!rd.includes(x[0])&&(typ==="聲"?x[4]==="聲":x[4]!=="聲"))).slice(0,3);
@@ -4325,6 +4885,7 @@ function zhMakeQ(item){
  return {html:`<div class="zh-big">${escapeHtml(c.c)}</div><div>這個字的注音是哪一個?</div>`,opts:shuffle([c.r,...dz]).map(v=>({v,label:zhRead(v)})),ans:c.r,say:null,sayAfter:c.w[0]||c.c,key:c.c};
 }
 function zhNext(){
+ autoNextCancel();
  const box=document.getElementById("zhBox");
  if(zhQ.i>=zhQ.items.length)return zhEnd();
  const q=zhMakeQ(zhQ.items[zhQ.i]);zhQ.q=q;zhQ.answered=false;zhQ.first=true;zhQ.i++;
@@ -4348,6 +4909,7 @@ function zhPick(btn){
   if(q.sayAfter)sayZh(q.sayAfter);
   document.getElementById("zhNextBtn").textContent=zhQ.i>=zhQ.items.length?"看結果 🏁":"下一題 ➜";
   document.getElementById("zhNextBtn").classList.remove("hidden");
+  autoNext(document.getElementById("zhNextBtn"),true);
  }else{
   if(zhQ.first){stats.daily[d].wrong++;stats.totalWrong++;}
   zhQ.first=false;btn.style.background="var(--ng)";btn.disabled=true;
@@ -4359,6 +4921,7 @@ function zhPick(btn){
    document.querySelectorAll(".zh-a button").forEach(b=>{if(q.opts[Number(b.dataset.i)].v===q.ans)b.style.outline="3px solid var(--ok-text)";});
    document.getElementById("zhNextBtn").textContent=zhQ.i>=zhQ.items.length?"看結果 🏁":"下一題 ➜";
    document.getElementById("zhNextBtn").classList.remove("hidden");
+   autoNext(document.getElementById("zhNextBtn"),false);
   }
  }
  saveZh();save();
@@ -4386,6 +4949,34 @@ function renderZhReport(){
  const weak=zhAllChars().filter(c=>zhSt(c.c)[1]>0).sort((a,b)=>zhSt(b.c)[1]-zhSt(a.c)[1]).slice(0,12);
  el.innerHTML=(rows||'<p class="small">還沒有國語練習紀錄。</p>')+(weak.length?`<p class="small">常錯的字:${weak.map(c=>`${c.c}(✗${zhSt(c.c)[1]})`).join("、")}</p>`:"");
 }
+
+/* ==================== ⏱️ 自動下一題 ==================== */
+let autoCfg=Object.assign({ok:3,ng:0},JSON.parse(localStorage.getItem("wh_autoNext")||"{}")); // 秒;0 = 不自動
+let autoTimer=null;
+function autoNextCancel(){clearInterval(autoTimer);autoTimer=null;document.querySelectorAll(".auto-cd").forEach(e=>e.remove());}
+function autoNext(btn,ok){
+ autoNextCancel();
+ const sec=Number(ok?autoCfg.ok:autoCfg.ng)||0;
+ if(!sec||!btn||btn.classList.contains("hidden"))return;
+ let left=sec;
+ const bar=document.createElement("div");bar.className="auto-cd";
+ bar.innerHTML=`⏱️ <b>${left}</b> 秒後自動下一題 <button type="button">⏸️ 暫停</button>`;
+ bar.querySelector("button").onclick=autoNextCancel;
+ btn.insertAdjacentElement("afterend",bar);
+ autoTimer=setInterval(()=>{
+  if(!document.body.contains(btn)||btn.classList.contains("hidden")){autoNextCancel();return;}
+  if(document.hidden||document.getElementById("modal").classList.contains("show"))return; // 跳出故事或切到別的 App 時先停住
+  left--;
+  if(left<=0){autoNextCancel();btn.click();return;}
+  const b=bar.querySelector("b");if(b)b.textContent=left;
+ },1000);
+}
+function autoCfgHTML(){
+ return `⏱️ 自動下一題:答對後 <select onchange="setAutoCfg('ok',this.value)">${[0,1,2,3,5].map(v=>`<option value="${v}" ${Number(autoCfg.ok)===v?"selected":""}>${v?v+" 秒跳下一題":"不自動(自己按)"}</option>`).join("")}</select>
+ 答錯後 <select onchange="setAutoCfg('ng',this.value)">${[0,3,5,8].map(v=>`<option value="${v}" ${Number(autoCfg.ng)===v?"selected":""}>${v?v+" 秒跳下一題":"暫停(看完答案自己按)"}</option>`).join("")}</select>`;
+}
+function setAutoCfg(k,v){autoCfg[k]=Number(v);localStorage.setItem("wh_autoNext",JSON.stringify(autoCfg));fillAutoCfg();}
+function fillAutoCfg(){document.querySelectorAll(".auto-cfg").forEach(e=>e.innerHTML=autoCfgHTML());}
 
 const NAV=[
  {id:"sec-dash",t:"🏆 狀態"},{id:"sec-focus",t:"🌟 專注學習"},{id:"sec-today",t:"📝 今日單字"},{id:"sec-pet",t:"🐾 寵物"},{id:"sec-daily",t:"📅 每日"},{id:"sec-learn",t:"📚 學習"},
@@ -4420,8 +5011,8 @@ function openAndScroll(id){
 }
 
 /* 主題 */
-const ZY_DATA={"˙ㄅㄚ":"吧","˙ㄅㄛ":"卜","˙ㄇㄚ":"嗎嘛","˙ㄇㄜ":"么麼","˙ㄇㄣ":"們","˙ㄉㄜ":"得的","˙ㄋㄜ":"呢","˙ㄌㄚ":"啦","˙ㄌㄜ":"了","˙ㄒㄩ":"蓿","˙ㄓㄜ":"著","˙ㄕ":"匙","˙ㄕㄤ":"裳","˙ㄗ":"子","˙ㄙㄨㄛ":"嗦","˙ㄚ":"啊","˙ㄧㄚ":"呀","˙ㄨㄚ":"哇","ㄅㄚ":"八叭巴扒捌疤笆芭","ㄅㄚˇ":"把靶","ㄅㄚˊ":"拔跋","ㄅㄚˋ":"壩灞爸罷耙霸","ㄅㄛ":"剝啵撥波玻缽菠","ㄅㄛˇ":"簸跛","ㄅㄛˊ":"亳伯勃博帛搏渤箔脖膊舶蔔鈸鉑駁","ㄅㄛˋ":"播檗蘗","ㄅㄞ":"擘","ㄅㄞˇ":"佰擺柏百襬","ㄅㄞˊ":"白","ㄅㄞˋ":"拜敗","ㄅㄟ":"卑悲揹杯盃碑陂","ㄅㄟˇ":"北","ㄅㄟˋ":"倍備孛悖憊焙狽背蓓被貝輩邶鋇","ㄅㄠ":"包胞苞褒","ㄅㄠˇ":"保堡寶葆褓飽","ㄅㄠˊ":"薄雹","ㄅㄠˋ":"報抱暴爆豹鉋鑤鮑","ㄅㄢ":"扳搬斑班瘢般頒","ㄅㄢˇ":"板版舨鈑闆阪","ㄅㄢˋ":"伴半姅扮拌瓣絆辦","ㄅㄣ":"奔","ㄅㄣˇ":"本畚苯","ㄅㄣˋ":"笨","ㄅㄤ":"幫梆邦","ㄅㄤˇ":"榜綁膀","ㄅㄤˋ":"傍棒磅蚌謗鎊","ㄅㄥ":"崩","ㄅㄥˇ":"繃","ㄅㄥˊ":"甭","ㄅㄥˋ":"泵蹦迸","ㄅㄧ":"逼","ㄅㄧˇ":"俾匕妣彼比沘筆箄鄙","ㄅㄧˊ":"荸鼻","ㄅㄧˋ":"嗶壁婢幣庇弊弼必愎敝斃璧畢痺碧篦臂蔽薜裨襞詖賁蹕避鉍閉陛","ㄅㄧㄝ":"鱉","ㄅㄧㄝˇ":"癟","ㄅㄧㄝˊ":"別","ㄅㄧㄝˋ":"彆","ㄅㄧㄠ":"彪杓標膘鏢鑣驃","ㄅㄧㄠˇ":"婊表錶","ㄅㄧㄠˋ":"鰾","ㄅㄧㄢ":"砭編蝙邊鞭","ㄅㄧㄢˇ":"匾扁褊貶","ㄅㄧㄢˋ":"便卞弁汴變辨辮辯遍釆","ㄅㄧㄣ":"儐彬檳濱瀕繽豳賓","ㄅㄧㄣˋ":"殯臏鬢","ㄅㄧㄥ":"兵冰","ㄅㄧㄥˇ":"丙摒柄炳秉稟鉼餅","ㄅㄧㄥˋ":"並併并病","ㄅㄨ":"誧鈽","ㄅㄨˇ":"哺捕補","ㄅㄨˋ":"不佈埠布怖步簿部","ㄆㄚ":"啪葩趴","ㄆㄚˊ":"杷爬琶","ㄆㄚˋ":"帕怕","ㄆㄛ":"坡泊潑頗","ㄆㄛˇ":"叵","ㄆㄛˊ":"婆鄱","ㄆㄛˋ":"珀破粕迫釙魄","ㄆㄞ":"拍","ㄆㄞˊ":"俳徘排牌","ㄆㄞˋ":"派湃","ㄆㄟ":"呸胚","ㄆㄟˊ":"培裴賠陪","ㄆㄟˋ":"佩沛珮轡配","ㄆㄠ":"拋","ㄆㄠˇ":"跑","ㄆㄠˊ":"刨匏咆庖袍","ㄆㄠˋ":"泡炮皰砲","ㄆㄡ":"剖","ㄆㄡˊ":"裒","ㄆㄢ":"攀潘","ㄆㄢˊ":"槃盤磐蟠蹣","ㄆㄢˋ":"判叛拚畔盼","ㄆㄣ":"噴","ㄆㄣˊ":"盆","ㄆㄤ":"乓滂","ㄆㄤˊ":"彷徬旁螃龐","ㄆㄤˋ":"胖","ㄆㄥ":"抨澎烹砰","ㄆㄥˇ":"捧","ㄆㄥˊ":"彭朋棚硼篷膨蓬鵬","ㄆㄥˋ":"碰踫","ㄆㄧ":"丕劈批披紕鈹霹","ㄆㄧˇ":"仳匹疋痞癖","ㄆㄧˊ":"啤埤枇毗琵疲皮脾陴鼙","ㄆㄧˋ":"僻媲屁睥譬辟闢","ㄆㄧㄝ":"撇瞥","ㄆㄧㄠ":"剽漂飄","ㄆㄧㄠˇ":"瞟縹","ㄆㄧㄠˊ":"嫖瓢","ㄆㄧㄠˋ":"票","ㄆㄧㄢ":"偏篇翩","ㄆㄧㄢˊ":"胼駢","ㄆㄧㄢˋ":"片騙","ㄆㄧㄣ":"姘拼","ㄆㄧㄣˇ":"品","ㄆㄧㄣˊ":"嬪貧頻顰","ㄆㄧㄣˋ":"牝聘","ㄆㄧㄥ":"乒娉","ㄆㄧㄥˊ":"坪屏平憑枰瓶萍蘋評","ㄆㄨ":"仆噗扑撲","ㄆㄨˇ":"圃埔普朴樸浦溥譜蹼","ㄆㄨˊ":"僕匍濮璞脯莆菩葡蒲","ㄆㄨˋ":"曝瀑鋪","ㄇㄚ":"媽嬤","ㄇㄚˇ":"瑪碼螞馬","ㄇㄚˊ":"痲蟆麻","ㄇㄚˋ":"罵","ㄇㄛ":"摸","ㄇㄛˇ":"抹","ㄇㄛˊ":"摩摹模磨糢膜蘑謨魔","ㄇㄛˋ":"墨寞末歿沫漠秣茉莫貊陌驀默","ㄇㄞˇ":"買","ㄇㄞˊ":"埋霾","ㄇㄞˋ":"脈賣邁麥","ㄇㄟˇ":"每美鎂","ㄇㄟˊ":"媒枚梅楣沒湄煤玫眉莓霉黴","ㄇㄟˋ":"妹媚寐昧沬袂魅","ㄇㄠ":"貓","ㄇㄠˇ":"卯泖鉚","ㄇㄠˊ":"毛犛矛茅茆錨髦","ㄇㄠˋ":"冒帽懋瑁耄茂貌貿","ㄇㄡ":"哞","ㄇㄡˇ":"某","ㄇㄡˊ":"牟眸繆謀","ㄇㄢˇ":"屘滿","ㄇㄢˊ":"瞞蠻饅鰻","ㄇㄢˋ":"幔慢曼漫縵蔓鏝","ㄇㄣˊ":"捫門","ㄇㄣˋ":"悶懣燜","ㄇㄤˇ":"莽蟒","ㄇㄤˊ":"忙杗氓盲芒茫","ㄇㄥˇ":"懵猛艋蜢錳","ㄇㄥˊ":"朦檬濛甍盟矇萌蒙虻","ㄇㄥˋ":"夢孟","ㄇㄧ":"咪瞇","ㄇㄧˇ":"弭敉米羋","ㄇㄧˊ":"彌瀰糜謎迷靡麋","ㄇㄧˋ":"冪密汨泌祕秘糸蜜覓謐","ㄇㄧㄝ":"咩","ㄇㄧㄝˋ":"滅篾蔑","ㄇㄧㄠ":"喵","ㄇㄧㄠˇ":"杪渺眇秒緲藐邈","ㄇㄧㄠˊ":"描瞄苗","ㄇㄧㄠˋ":"妙廟","ㄇㄧㄡˋ":"謬","ㄇㄧㄢˇ":"偭免冕勉娩沔湎澠緬","ㄇㄧㄢˊ":"棉眠綿","ㄇㄧㄢˋ":"面麵","ㄇㄧㄣˇ":"愍憫抿敏泯湣皿閔閩","ㄇㄧㄣˊ":"岷民","ㄇㄧㄥˇ":"酩","ㄇㄧㄥˊ":"冥名明暝瞑茗螟銘鳴","ㄇㄧㄥˋ":"命","ㄇㄨˇ":"姆拇母牡畝","ㄇㄨˋ":"募墓幕慕暮木沐牧目睦穆苜","ㄈㄚ":"發醱","ㄈㄚˇ":"法髮","ㄈㄚˊ":"乏伐砝筏罰閥","ㄈㄚˋ":"琺","ㄈㄟ":"啡妃扉菲霏非飛","ㄈㄟˇ":"匪斐翡誹","ㄈㄟˊ":"肥腓","ㄈㄟˋ":"吠屝廢沸痱肺芾費","ㄈㄡˇ":"否缶","ㄈㄢ":"幡番繙翻蕃藩","ㄈㄢˇ":"反返釩","ㄈㄢˊ":"凡墦帆樊煩礬繁","ㄈㄢˋ":"梵氾汎泛犯範范販飯","ㄈㄣ":"分吩棻氛紛芬","ㄈㄣˇ":"粉","ㄈㄣˊ":"墳汾焚","ㄈㄣˋ":"份奮忿憤糞","ㄈㄤ":"坊方枋芳","ㄈㄤˇ":"仿倣紡舫訪","ㄈㄤˊ":"妨房肪防","ㄈㄤˋ":"放","ㄈㄥ":"丰封峰楓烽瘋蜂豐鋒風","ㄈㄥˇ":"諷","ㄈㄥˊ":"逢馮","ㄈㄥˋ":"俸奉縫鳳","ㄈㄨ":"伕夫孵敷膚趺鈇麩","ㄈㄨˇ":"俯府撫斧甫腐腑輔釜頫","ㄈㄨˊ":"伏佛俘匐孚幅弗彿怫扶拂服氟浮涪福符紱紼芙芣菔蝠袱輻","ㄈㄨˋ":"付傅副咐婦富復父縛腹複覆訃負賦賻赴阜附馥駙","ㄉㄚ":"搭瘩褡","ㄉㄚˇ":"打","ㄉㄚˊ":"怛答躂達靼韃","ㄉㄚˋ":"大","ㄉㄜˊ":"德","ㄉㄞ":"呆","ㄉㄞˇ":"歹逮","ㄉㄞˋ":"代岱帶待怠戴殆玳袋貸迨黛","ㄉㄠ":"刀叨","ㄉㄠˇ":"導島搗禱蹈","ㄉㄠˋ":"倒到悼燾盜稻道","ㄉㄡ":"兜都","ㄉㄡˇ":"抖枓蚪陡","ㄉㄡˋ":"斗痘竇脰豆逗鬥","ㄉㄢ":"丹單擔簞耽","ㄉㄢˇ":"撢疸膽","ㄉㄢˋ":"但啖啗彈憚旦氮淡澹蛋誕","ㄉㄤ":"噹當襠鐺","ㄉㄤˇ":"擋讜黨","ㄉㄤˋ":"儅檔盪蕩","ㄉㄥ":"燈登蹬","ㄉㄥˇ":"等","ㄉㄥˋ":"凳嶝瞪磴鄧","ㄉㄧ":"低堤氐滴隄","ㄉㄧˇ":"底抵柢牴砥詆邸","ㄉㄧˊ":"嘀嫡敵滌狄笛翟荻迪鏑","ㄉㄧˋ":"地娣帝弟棣第締蒂諦遞","ㄉㄧㄝ":"爹","ㄉㄧㄝˊ":"喋牒疊碟絰耋蝶諜跌迭","ㄉㄧㄠ":"凋刁叼彫碉貂雕鯛","ㄉㄧㄠˋ":"吊弔掉調釣","ㄉㄧㄡ":"丟","ㄉㄧㄢ":"巔滇甸癲顛","ㄉㄧㄢˇ":"典碘點","ㄉㄧㄢˋ":"佃墊奠店惦殿澱玷電靛","ㄉㄧㄥ":"丁仃叮盯酊釘","ㄉㄧㄥˇ":"頂鼎","ㄉㄧㄥˋ":"定訂錠","ㄉㄨ":"嘟督","ㄉㄨˇ":"堵睹篤賭","ㄉㄨˊ":"櫝毒瀆牘犢獨讀髑黷","ㄉㄨˋ":"妒度杜渡肚蠹鍍","ㄉㄨㄛ":"咄多","ㄉㄨㄛˇ":"朵綞躲","ㄉㄨㄛˊ":"奪踱鐸","ㄉㄨㄛˋ":"剁墮惰舵跺","ㄉㄨㄟ":"堆","ㄉㄨㄟˋ":"兌對碓隊","ㄉㄨㄢ":"端耑","ㄉㄨㄢˇ":"短","ㄉㄨㄢˋ":"斷段緞鍛","ㄉㄨㄣ":"噸墩惇敦蹲","ㄉㄨㄣˇ":"盹躉","ㄉㄨㄣˋ":"囤沌燉盾遁鈍頓","ㄉㄨㄥ":"冬咚東鼕","ㄉㄨㄥˇ":"懂董","ㄉㄨㄥˋ":"凍動峒恫棟洞湩胴","ㄊㄚ":"他塌她它牠","ㄊㄚˇ":"塔獺","ㄊㄚˋ":"撻榻踏蹋遝遢","ㄊㄜˋ":"慝特","ㄊㄞ":"胎","ㄊㄞˊ":"台抬檯臺苔薹跆颱","ㄊㄞˋ":"太態汰泰","ㄊㄠ":"掏滔濤絛韜饕","ㄊㄠˇ":"討","ㄊㄠˊ":"啕桃檮洮淘萄逃陶","ㄊㄠˋ":"套","ㄊㄡ":"偷","ㄊㄡˊ":"投頭骰","ㄊㄡˋ":"透","ㄊㄢ":"坍攤灘癱貪","ㄊㄢˇ":"坦毯袒","ㄊㄢˊ":"壇曇檀潭痰罈覃談譚","ㄊㄢˋ":"嘆探歎炭碳","ㄊㄤ":"湯鏜","ㄊㄤˇ":"倘儻帑淌躺","ㄊㄤˊ":"唐堂塘搪棠瑭糖膛螳醣","ㄊㄤˋ":"燙趟","ㄊㄥˊ":"滕疼籐藤謄騰","ㄊㄧ":"剔梯踢","ㄊㄧˇ":"體","ㄊㄧˊ":"啼提緹蹄銻題","ㄊㄧˋ":"剃嚏屜悌惕替涕逖","ㄊㄧㄝ":"帖貼","ㄊㄧㄝˇ":"鐵","ㄊㄧㄝˋ":"餮","ㄊㄧㄠ":"佻挑","ㄊㄧㄠˇ":"窕","ㄊㄧㄠˊ":"條蜩迢鯈","ㄊㄧㄠˋ":"眺覜跳","ㄊㄧㄢ":"天添","ㄊㄧㄢˇ":"忝腆舔靦","ㄊㄧㄢˊ":"填恬甜田畋鈿闐","ㄊㄧㄥ":"听廳汀聽","ㄊㄧㄥˇ":"挺梃艇","ㄊㄧㄥˊ":"亭停婷庭廷蜓霆","ㄊㄨ":"凸禿突","ㄊㄨˇ":"吐土","ㄊㄨˊ":"圖塗屠徒荼菟途酴","ㄊㄨˋ":"兔","ㄊㄨㄛ":"托拖脫託","ㄊㄨㄛˇ":"妥橢","ㄊㄨㄛˊ":"佗沱跎陀馱駝鴕","ㄊㄨㄛˋ":"唾拓柝","ㄊㄨㄟ":"推","ㄊㄨㄟˇ":"腿","ㄊㄨㄟˊ":"頹","ㄊㄨㄟˋ":"蛻褪退","ㄊㄨㄢ":"湍","ㄊㄨㄢˊ":"團糰","ㄊㄨㄣ":"吞","ㄊㄨㄣˊ":"屯臀豚飩","ㄊㄨㄥ":"通","ㄊㄨㄥˇ":"桶筒統","ㄊㄨㄥˊ":"僮同彤桐潼瞳童銅","ㄊㄨㄥˋ":"慟痛","ㄋㄚˇ":"哪","ㄋㄚˊ":"拿","ㄋㄚˋ":"吶娜捺納那鈉","ㄋㄜˋ":"訥","ㄋㄞˇ":"乃奶氖迺","ㄋㄞˋ":"奈耐","ㄋㄟˇ":"餒","ㄋㄟˋ":"內","ㄋㄠˇ":"惱瑙腦","ㄋㄠˊ":"呶撓蟯鐃","ㄋㄠˋ":"鬧","ㄋㄡˋ":"耨","ㄋㄢˇ":"赧","ㄋㄢˊ":"南喃楠男難","ㄋㄣˋ":"嫩","ㄋㄤˇ":"曩","ㄋㄤˊ":"囊","ㄋㄥˊ":"能","ㄋㄧ":"妮","ㄋㄧˇ":"你妳擬旎","ㄋㄧˊ":"倪尼怩泥霓","ㄋㄧˋ":"匿暱溺睨膩逆","ㄋㄧㄝ":"捏","ㄋㄧㄝˋ":"囁孽涅聶臬躡鎳鑷齧","ㄋㄧㄠˇ":"嬝裊鳥","ㄋㄧㄠˋ":"尿","ㄋㄧㄡ":"妞","ㄋㄧㄡˇ":"忸扭紐鈕","ㄋㄧㄡˊ":"牛","ㄋㄧㄢ":"拈","ㄋㄧㄢˇ":"捻撚攆涊碾輦","ㄋㄧㄢˊ":"年黏","ㄋㄧㄢˋ":"唸廿念","ㄋㄧㄣˊ":"您","ㄋㄧㄤˊ":"娘孃","ㄋㄧㄤˋ":"釀","ㄋㄧㄥˊ":"凝嚀寧擰檸獰苧","ㄋㄧㄥˋ":"佞濘","ㄋㄨˇ":"努弩","ㄋㄨˊ":"奴駑","ㄋㄨˋ":"怒","ㄋㄨㄛˊ":"挪","ㄋㄨㄛˋ":"懦糯諾","ㄋㄨㄢˇ":"暖煖","ㄋㄨㄥˊ":"儂噥濃穠膿農","ㄋㄨㄥˋ":"弄","ㄋㄩˇ":"女","ㄋㄩㄝˋ":"瘧虐","ㄌㄚ":"拉邋","ㄌㄚˇ":"喇","ㄌㄚˊ":"剌","ㄌㄚˋ":"臘蠟辣","ㄌㄜ":"肋","ㄌㄜˋ":"叻垃樂","ㄌㄞˊ":"來徠萊","ㄌㄞˋ":"瀨癩睞籟賴","ㄌㄟ":"勒","ㄌㄟˇ":"儡壘磊耒蕾","ㄌㄟˊ":"嫘擂縲羸鐳雷","ㄌㄟˋ":"淚累類","ㄌㄠ":"撈","ㄌㄠˇ":"佬姥潦老","ㄌㄠˊ":"勞嘮牢癆","ㄌㄠˋ":"烙酪","ㄌㄡˇ":"摟簍","ㄌㄡˊ":"嘍婁樓螻髏","ㄌㄡˋ":"漏瘺鏤陋","ㄌㄢˇ":"懶攬欖纜覽","ㄌㄢˊ":"婪嵐攔斕欄瀾籃籣藍蘭襤闌","ㄌㄢˋ":"濫爛","ㄌㄤˇ":"朗","ㄌㄤˊ":"廊榔狼琅瑯螂郎","ㄌㄤˋ":"浪","ㄌㄥˇ":"冷","ㄌㄥˊ":"楞稜","ㄌㄥˋ":"愣","ㄌㄧ":"哩","ㄌㄧˇ":"俚娌李浬澧理禮裡邐醴里鋰鯉","ㄌㄧˊ":"喱梨漓犁狸琍璃籬罹蜊蠡貍釐離驪黎","ㄌㄧˋ":"例俐儷利力勵厲吏唳壢慄戾曆栗欐歷溧瀝痢癘礪礫立笠粒荔莉蒞蠣酈鎘隸靂麗","ㄌㄧㄚˇ":"倆","ㄌㄧㄝˇ":"咧","ㄌㄧㄝˋ":"冽列劣捩洌烈獵裂鬣","ㄌㄧㄠ":"撩","ㄌㄧㄠˇ":"瞭","ㄌㄧㄠˊ":"僚嘹寥寮暸燎療繚聊遼","ㄌㄧㄠˋ":"廖料","ㄌㄧㄡ":"溜","ㄌㄧㄡˇ":"柳","ㄌㄧㄡˊ":"劉榴流瀏琉留瘤硫遛","ㄌㄧㄡˋ":"六霤餾","ㄌㄧㄢˇ":"斂臉","ㄌㄧㄢˊ":"奩帘廉憐漣濂簾聯蓮連鐮鰱","ㄌㄧㄢˋ":"戀楝殮瀲煉練鍊鏈","ㄌㄧㄣ":"拎","ㄌㄧㄣˇ":"凜懍","ㄌㄧㄣˊ":"林淋燐琳璘痳磷臨轔遴鄰霖鱗麟","ㄌㄧㄣˋ":"吝藺賃躪","ㄌㄧㄤˇ":"兩魎","ㄌㄧㄤˊ":"梁樑涼粱糧良","ㄌㄧㄤˋ":"亮晾諒輛量","ㄌㄧㄥˇ":"嶺領","ㄌㄧㄥˊ":"伶凌昤櫺泠玲綾羚翎聆苓菱蔆蛉鈴陵零靈鴒齡","ㄌㄧㄥˋ":"令另","ㄌㄨˇ":"嚕擄櫓滷虜魯鹵","ㄌㄨˊ":"廬瀘爐盧臚蘆鑪顱鱸","ㄌㄨˋ":"僇戮碌祿穋賂路錄陸露鷺鹿麓","ㄌㄨㄛ":"囉","ㄌㄨㄛˇ":"裸","ㄌㄨㄛˊ":"儸玀籮羅蘿螺邏鏍鑼騾","ㄌㄨㄛˋ":"洛漯犖珞絡落雒駱","ㄌㄨㄢˇ":"卵","ㄌㄨㄢˊ":"孿巒攣灤鑾鸞","ㄌㄨㄢˋ":"亂","ㄌㄨㄣ":"掄","ㄌㄨㄣˊ":"侖倫崙淪綸輪","ㄌㄨㄣˋ":"論","ㄌㄨㄥˇ":"壟攏隴","ㄌㄨㄥˊ":"嚨朧瓏矓窿籠聾隆龍","ㄌㄩˇ":"侶呂屢履旅縷膂褸鋁","ㄌㄩˊ":"櫚閭驢","ㄌㄩˋ":"律慮氯濾率綠","ㄌㄩㄝˋ":"掠略","ㄍㄚ":"伽呷嘎","ㄍㄚˊ":"噶","ㄍㄚˋ":"尬","ㄍㄜ":"割咯哥戈擱歌疙胳鴿","ㄍㄜˊ":"格膈葛閣閤隔革骼鬲","ㄍㄜˋ":"個各箇鉻","ㄍㄞ":"垓該賅","ㄍㄞˇ":"改","ㄍㄞˋ":"丐概溉蓋鈣","ㄍㄟˇ":"給","ㄍㄠ":"皋篙糕羔膏高","ㄍㄠˇ":"搞杲槁稿縞","ㄍㄠˋ":"告誥","ㄍㄡ":"佝勾溝鉤","ㄍㄡˇ":"枸狗苟","ㄍㄡˋ":"垢夠媾搆構詬購遘雊","ㄍㄢ":"坩尷杆柑甘疳竿肝","ㄍㄢˇ":"感敢桿橄稈趕","ㄍㄢˋ":"干幹榦淦贛","ㄍㄣ":"根跟","ㄍㄣˇ":"艮","ㄍㄣˋ":"亙","ㄍㄤ":"剛岡杠綱缸肛釭鋼","ㄍㄤˇ":"崗港","ㄍㄤˋ":"槓","ㄍㄥ":"庚羹耕賡","ㄍㄥˇ":"哽埂梗耿","ㄍㄥˋ":"更","ㄍㄨ":"估呱咕姑孤沽菰蛄辜鴣","ㄍㄨˇ":"古牯瞽穀罟股蠱詁谷轂鈷骨鼓","ㄍㄨˋ":"僱固故錮雇顧","ㄍㄨㄚ":"刮瓜聒颳","ㄍㄨㄚˇ":"寡","ㄍㄨㄚˋ":"卦挂掛褂","ㄍㄨㄛ":"堝蟈郭鍋","ㄍㄨㄛˇ":"果槨猓裹","ㄍㄨㄛˊ":"國幗","ㄍㄨㄛˋ":"過","ㄍㄨㄞ":"乖摑","ㄍㄨㄞˇ":"拐枴","ㄍㄨㄞˋ":"怪","ㄍㄨㄟ":"傀圭歸珪瑰皈規閨鮭龜","ㄍㄨㄟˇ":"晷癸詭軌鬼","ㄍㄨㄟˋ":"劊匱桂檜櫃貴跪鱖","ㄍㄨㄢ":"倌冠官棺觀關鰥","ㄍㄨㄢˇ":"琯管莞館","ㄍㄨㄢˋ":"慣灌盥罐貫鸛","ㄍㄨㄣˇ":"滾袞輥鯀","ㄍㄨㄣˋ":"棍","ㄍㄨㄤ":"光洸胱","ㄍㄨㄤˇ":"廣獷","ㄍㄨㄤˋ":"逛","ㄍㄨㄥ":"供公功宮工弓恭攻肱蚣躬龔","ㄍㄨㄥˇ":"廾拱汞鞏","ㄍㄨㄥˋ":"共貢","ㄎㄚ":"咖喀","ㄎㄚˇ":"卡","ㄎㄜ":"嗑柯棵瞌磕科稞窠苛蝌軻顆髁","ㄎㄜˇ":"可坷渴","ㄎㄜˊ":"咳殼","ㄎㄜˋ":"克刻剋客恪溘緙課","ㄎㄞ":"揩開","ㄎㄞˇ":"凱剴愷慨楷","ㄎㄞˋ":"愒愾","ㄎㄠˇ":"拷烤考","ㄎㄠˋ":"犒銬靠","ㄎㄡˇ":"口","ㄎㄡˋ":"叩寇扣釦","ㄎㄢ":"刊勘堪戡","ㄎㄢˇ":"侃坎檻砍","ㄎㄢˋ":"崁看瞰","ㄎㄣˇ":"啃墾懇肯齦","ㄎㄤ":"康慷糠","ㄎㄤˊ":"扛","ㄎㄤˋ":"亢伉抗炕","ㄎㄥ":"吭坑鏗阬","ㄎㄨ":"哭枯窟骷","ㄎㄨˇ":"苦","ㄎㄨˋ":"庫褲酷","ㄎㄨㄚ":"夸誇","ㄎㄨㄚˇ":"垮","ㄎㄨㄚˋ":"胯跨","ㄎㄨㄛˋ":"廓括擴蛞闊","ㄎㄨㄞˋ":"儈塊快筷膾","ㄎㄨㄟ":"盔窺虧","ㄎㄨㄟˊ":"夔奎揆睽葵逵魁","ㄎㄨㄟˋ":"喟愧潰簣餽","ㄎㄨㄢ":"寬髖","ㄎㄨㄢˇ":"款","ㄎㄨㄣ":"坤崑昆焜琨錕髡","ㄎㄨㄣˇ":"捆梱綑","ㄎㄨㄣˋ":"困睏","ㄎㄨㄤ":"劻匡框筐","ㄎㄨㄤˊ":"狂誑","ㄎㄨㄤˋ":"壙曠況眶礦","ㄎㄨㄥ":"倥崆硿空","ㄎㄨㄥˇ":"孔恐","ㄎㄨㄥˋ":"控","ㄏㄚ":"哈","ㄏㄚˊ":"蛤","ㄏㄜ":"呵喝訶","ㄏㄜˊ":"何劾合和曷核河涸盍盒禾紇翮荷蚵郃闔頜","ㄏㄜˋ":"壑褐賀赫鶴","ㄏㄞ":"嗨","ㄏㄞˇ":"海","ㄏㄞˊ":"孩還骸","ㄏㄞˋ":"亥害氦駭","ㄏㄟ":"嘿黑","ㄏㄠ":"蒿","ㄏㄠˇ":"好郝","ㄏㄠˊ":"嗥嚎壕毫濠蠔豪貉","ㄏㄠˋ":"昊浩皓耗號鄗鎬顥","ㄏㄡˇ":"吼","ㄏㄡˊ":"侯喉猴篌","ㄏㄡˋ":"候厚后堠後逅鱟","ㄏㄢ":"蚶酣鼾","ㄏㄢˇ":"喊罕","ㄏㄢˊ":"函含寒涵韓","ㄏㄢˋ":"悍憾捍撼旱汗漢瀚焊翰銲頷","ㄏㄣˇ":"很狠","ㄏㄣˊ":"痕","ㄏㄣˋ":"恨","ㄏㄤˊ":"杭航","ㄏㄤˋ":"沆","ㄏㄥ":"亨哼","ㄏㄥˊ":"恆桁橫衡","ㄏㄨ":"乎呼忽惚","ㄏㄨˇ":"唬琥虎","ㄏㄨˊ":"囫壺弧斛湖狐瑚糊胡葫蝴鬍鵠","ㄏㄨˋ":"互戶扈楛沍滬瓠護","ㄏㄨㄚ":"嘩花","ㄏㄨㄚˊ":"滑猾華譁","ㄏㄨㄚˋ":"划劃化樺畫話","ㄏㄨㄛ":"豁","ㄏㄨㄛˇ":"伙夥火","ㄏㄨㄛˊ":"活","ㄏㄨㄛˋ":"惑或濩獲禍穫貨霍","ㄏㄨㄞˊ":"徊懷槐淮踝","ㄏㄨㄞˋ":"坏壞","ㄏㄨㄟ":"徽恢揮暉灰虺詼輝麾","ㄏㄨㄟˇ":"悔毀燬","ㄏㄨㄟˊ":"回茴蛔迴","ㄏㄨㄟˋ":"匯卉喙彗彙惠慧晦會燴穢繪蕙誨諱賄","ㄏㄨㄢ":"歡","ㄏㄨㄢˇ":"緩","ㄏㄨㄢˊ":"寰桓洹澴環鍰","ㄏㄨㄢˋ":"喚奐宦幻患換渙煥瘓豢","ㄏㄨㄣ":"婚昏葷","ㄏㄨㄣˊ":"梡渾琿餛魂","ㄏㄨㄣˋ":"混","ㄏㄨㄤ":"慌肓荒","ㄏㄨㄤˇ":"幌恍晃謊","ㄏㄨㄤˊ":"凰徨惶湟煌璜皇磺篁簧蝗遑隍韹黃","ㄏㄨㄥ":"烘薨轟","ㄏㄨㄥˇ":"哄","ㄏㄨㄥˊ":"宏弘泓洪紅虹閎鴻黌","ㄏㄨㄥˋ":"訌鬨","ㄐㄧ":"乩勣唧嘰基姬屐嵇機激犄璣畸畿磯稽積箕緝績羈肌譏跡蹟躋雞飢饑","ㄐㄧˇ":"几己幾戟擠麂","ㄐㄧˊ":"亟伋即及吉嫉岌急戢擊棘楫極汲疾瘠籍級脊藉輯集","ㄐㄧˋ":"冀劑妓季寂寄忌悸技既暨洎濟祭稷紀繼芰薊薺覬計記際霽驥髻","ㄐㄧㄚ":"佳傢加嘉夾家浹痂茄葭袈豭迦","ㄐㄧㄚˇ":"假甲胛賈鉀","ㄐㄧㄚˊ":"戛莢頰","ㄐㄧㄚˋ":"價嫁架稼駕","ㄐㄧㄝ":"嗟接揭皆街階","ㄐㄧㄝˇ":"姐解","ㄐㄧㄝˊ":"傑劫孑截拮捷杰桀潔睫碣竭節結羯訐詰","ㄐㄧㄝˋ":"介借屆戒界疥芥誡","ㄐㄧㄠ":"交姣嬌椒澆焦礁膠蕉蛟跤郊驕鮫","ㄐㄧㄠˇ":"僥剿攪狡皎矯絞繳腳角鉸餃","ㄐㄧㄠˋ":"叫教窖較轎酵醮","ㄐㄧㄡ":"啾揪糾赳鳩","ㄐㄧㄡˇ":"久九灸玖酒韭","ㄐㄧㄡˋ":"咎就廄救柩疚究臼舅舊","ㄐㄧㄢ":"兼堅奸姦尖殲湔煎監箋緘縑肩艱菅間韉","ㄐㄧㄢˇ":"儉剪囝揀撿柬檢減瞼筧簡繭鹼","ㄐㄧㄢˋ":"件健僭劍建毽漸澗濺箭腱艦荐薦見諫賤踐鍵鑑鑒餞","ㄐㄧㄣ":"今巾斤津矜筋襟觔金","ㄐㄧㄣˇ":"僅儘瑾盡緊謹錦饉","ㄐㄧㄣˋ":"勁噤晉浸燼禁縉覲近進","ㄐㄧㄤ":"僵姜將江漿疆薑韁","ㄐㄧㄤˇ":"槳獎蔣講","ㄐㄧㄤˋ":"匠彊絳醬降","ㄐㄧㄥ":"京兢旌晶涇睛粳精經荊莖菁驚鯨","ㄐㄧㄥˇ":"井憬景璟警阱頸","ㄐㄧㄥˋ":"境徑敬淨痙竟競逕鏡靖靜","ㄐㄩ":"居拘掬狙疽砠鞠駒","ㄐㄩˇ":"咀沮矩舉莒齟","ㄐㄩˊ":"侷局桔橘菊跼","ㄐㄩˋ":"俱倨具劇句屨巨懼拒據炬聚苣距踞遽鉅鋸颶","ㄐㄩㄝˊ":"倔劂厥噱嚼孓崛抉掘攫決爵獗玨絕蕨覺觼訣譎蹶鴃","ㄐㄩㄢ":"娟捐涓鐫鵑","ㄐㄩㄢˇ":"卷捲","ㄐㄩㄢˋ":"倦狷眷絹雋","ㄐㄩㄣ":"君均菌軍鈞","ㄐㄩㄣˋ":"俊峻浚濬竣郡駿","ㄐㄩㄥˇ":"炯窘迥","ㄑㄧ":"七妻悽慼戚柒棲槭欺淒漆萋蹊","ㄑㄧˇ":"乞啟杞綺豈起","ㄑㄧˊ":"俟其圻奇岐崎旗期棋歧淇琦琪畦祁祇祈祺耆臍錡騎鰭麒齊","ㄑㄧˋ":"企器契憩棄氣汽泣砌磧訖迄","ㄑㄧㄚˋ":"恰洽","ㄑㄧㄝˇ":"且","ㄑㄧㄝˋ":"切妾怯愜挈竊鍥","ㄑㄧㄠ":"悄敲橇蹺鍬","ㄑㄧㄠˇ":"巧愀","ㄑㄧㄠˊ":"僑喬憔樵橋瞧","ㄑㄧㄠˋ":"俏峭撬竅翹誚譙鞘","ㄑㄧㄡ":"丘秋蚯邱鞦鰍","ㄑㄧㄡˊ":"囚梂毬求泅球裘酋","ㄑㄧㄢ":"仟千愆搴牽簽籤謙遷鉛阡韆騫","ㄑㄧㄢˇ":"淺譴遣","ㄑㄧㄢˊ":"乾前潛箝虔鈐鉗錢黔","ㄑㄧㄢˋ":"倩塹嵌欠歉縴","ㄑㄧㄣ":"侵嶔欽親","ㄑㄧㄣˇ":"寢","ㄑㄧㄣˊ":"勤噙擒琴禽秦芹","ㄑㄧㄣˋ":"撳沁","ㄑㄧㄤ":"嗆戕槍羌腔鎗鏘","ㄑㄧㄤˇ":"搶繈","ㄑㄧㄤˊ":"強檣牆薔","ㄑㄧㄥ":"傾卿氫清蜻輕青","ㄑㄧㄥˇ":"請頃","ㄑㄧㄥˊ":"情擎晴檠","ㄑㄧㄥˋ":"慶磬罄","ㄑㄩ":"區屈嶇曲蛆蛐趨軀驅麴","ㄑㄩˇ":"取娶齲","ㄑㄩˊ":"劬渠璩瞿衢","ㄑㄩˋ":"去趣","ㄑㄩㄝ":"缺","ㄑㄩㄝˊ":"瘸","ㄑㄩㄝˋ":"卻榷確闋闕雀鵲","ㄑㄩㄢ":"圈","ㄑㄩㄢˇ":"犬畎","ㄑㄩㄢˊ":"佺全拳權泉痊荃蜷詮踡銓","ㄑㄩㄢˋ":"券勸","ㄑㄩㄣˊ":"群裙","ㄑㄩㄥˊ":"瓊穹窮","ㄒㄧ":"僖兮吸唏嘻奚嬉希悉晞晰曦析汐淅溪烯熄熙熹犀犧稀羲翕膝蜥蟋西譆谿錫","ㄒㄧˇ":"喜徙洗璽禧","ㄒㄧˊ":"媳席息惜昔檄習蓆襲","ㄒㄧˋ":"係夕戲潟矽系細繫隙","ㄒㄧㄚ":"煆瞎蝦","ㄒㄧㄚˊ":"俠匣峽暇柙狎狹瑕轄遐霞黠","ㄒㄧㄚˋ":"下嚇夏","ㄒㄧㄝ":"些楔歇蠍","ㄒㄧㄝˇ":"寫","ㄒㄧㄝˊ":"偕勰協挾擷攜斜脅諧邪鞋頡","ㄒㄧㄝˋ":"卸屑懈械榭泄洩瀉燮紲蟹褻謝邂","ㄒㄧㄠ":"哮嘐囂宵梟消瀟硝簫蕭逍銷霄驍","ㄒㄧㄠˇ":"小曉篠","ㄒㄧㄠˊ":"崤淆","ㄒㄧㄠˋ":"傚嘯孝效校笑肖詨","ㄒㄧㄡ":"休修咻羞脩","ㄒㄧㄡˇ":"朽","ㄒㄧㄡˋ":"嗅岫溴秀繡袖鏽","ㄒㄧㄢ":"仙先掀暹祆秈纖鮮","ㄒㄧㄢˇ":"蘚銑險顯","ㄒㄧㄢˊ":"咸啣嫌嫻弦涎絃舷賢銜閑閒鹹","ㄒㄧㄢˋ":"僩峴憲獻現線縣羨腺莧蜆限陷霰餡","ㄒㄧㄣ":"心新昕欣芯薪訢辛鋅馨","ㄒㄧㄣˋ":"信釁","ㄒㄧㄤ":"廂湘瓖相箱襄鄉鑲香","ㄒㄧㄤˇ":"享想響餉饗","ㄒㄧㄤˊ":"庠祥翔詳","ㄒㄧㄤˋ":"像向嚮巷橡象項","ㄒㄧㄥ":"惺星猩腥","ㄒㄧㄥˇ":"醒","ㄒㄧㄥˊ":"刑型形硎行邢陘","ㄒㄧㄥˋ":"倖姓幸性悻杏興","ㄒㄩ":"吁噓墟戌胥虛訏需須頊鬚","ㄒㄩˇ":"栩許","ㄒㄩˊ":"徐","ㄒㄩˋ":"勗卹婿序恤敘旭洫煦絮緒續蓄酗","ㄒㄩㄝ":"削薛靴","ㄒㄩㄝˇ":"雪","ㄒㄩㄝˊ":"學","ㄒㄩㄝˋ":"穴血","ㄒㄩㄢ":"喧宣暄萱諼軒","ㄒㄩㄢˇ":"晅癬選","ㄒㄩㄢˊ":"懸旋漩玄璿","ㄒㄩㄢˋ":"渲炫眩絢鉉","ㄒㄩㄣ":"勛勳壎燻薰醺","ㄒㄩㄣˊ":"尋巡循旬洵潯荀詢馴","ㄒㄩㄣˋ":"巽徇殉汛潠蕈訊訓迅遜","ㄒㄩㄥ":"兄兇凶匈洶胸","ㄒㄩㄥˊ":"熊雄","ㄓ":"之卮吱支枝梔汁泜知祗織肢胝脂芝蜘隻","ㄓˇ":"只咫址指旨止祉紙芷衹趾","ㄓˊ":"值執姪摭植殖直職躑","ㄓˋ":"制峙幟志摯擲智櫛治滯炙痔痣秩稚窒緻置至致蛭製誌質躓輊雉","ㄓㄚ":"吒喳扎渣","ㄓㄚˇ":"眨砟","ㄓㄚˊ":"札閘","ㄓㄚˋ":"乍搾柞榨炸蚱詐","ㄓㄜ":"蜇遮","ㄓㄜˇ":"者褶赭","ㄓㄜˊ":"哲折摺謫輒轍","ㄓㄜˋ":"浙蔗這鷓","ㄓㄞ":"摘齋","ㄓㄞˇ":"窄","ㄓㄞˊ":"宅","ㄓㄞˋ":"債寨","ㄓㄠ":"啁招昭釗","ㄓㄠˇ":"找沼爪","ㄓㄠˋ":"兆召棹櫂炤照罩肇詔趙","ㄓㄡ":"周州洲粥舟週","ㄓㄡˇ":"帚肘","ㄓㄡˊ":"妯軸","ㄓㄡˋ":"冑咒宙晝皺籀紂縐胄驟","ㄓㄢ":"氈沾瞻詹譫霑","ㄓㄢˇ":"展嶄斬盞輾","ㄓㄢˋ":"佔占戰暫棧湛站綻蘸","ㄓㄣ":"偵斟楨榛珍甄真砧禎箴臻貞針","ㄓㄣˇ":"枕疹診","ㄓㄣˋ":"圳振朕甽賑鎮陣震鴆","ㄓㄤ":"張彰樟漳獐璋章蟑","ㄓㄤˇ":"掌漲","ㄓㄤˋ":"丈仗帳幛杖瘴脹賬障","ㄓㄥ":"崢征徵怔掙爭猙癥睜箏蒸錚鯖","ㄓㄥˇ":"拯整","ㄓㄥˋ":"幀政正症証諍證鄭","ㄓㄨ":"侏朱株珠硃茱蛛誅諸豬跦銖","ㄓㄨˇ":"主囑拄渚煮矚","ㄓㄨˊ":"燭竹竺躅逐","ㄓㄨˋ":"佇住助杼柱注祝筑箸築蛀註貯鑄駐","ㄓㄨㄚ":"抓","ㄓㄨㄛ":"拙捉桌涿","ㄓㄨㄛˊ":"卓啄擢斫濁濯灼茁酌鐲","ㄓㄨㄞ":"拽","ㄓㄨㄟ":"追錐隹","ㄓㄨㄟˋ":"墜惴綴贅","ㄓㄨㄢ":"專磚顓","ㄓㄨㄢˇ":"轉","ㄓㄨㄢˋ":"僎囀撰篆賺","ㄓㄨㄣ":"肫諄","ㄓㄨㄣˇ":"准準","ㄓㄨㄤ":"妝樁莊裝","ㄓㄨㄤˋ":"壯撞狀","ㄓㄨㄥ":"中忠盅終衷鍾鐘","ㄓㄨㄥˇ":"冢塚種腫踵","ㄓㄨㄥˋ":"仲眾重","ㄔ":"吃喫嗤痴癡笞蚩魑","ㄔˇ":"侈呎尺恥褫齒","ㄔˊ":"墀弛持池踟遲馳","ㄔˋ":"叱啻敕斥熾翅赤飭","ㄔㄚ":"叉插","ㄔㄚˊ":"察搽查茶","ㄔㄚˋ":"岔差詫","ㄔㄜ":"車","ㄔㄜˇ":"扯","ㄔㄜˋ":"坼徹掣撤澈","ㄔㄞ":"拆釵","ㄔㄞˊ":"儕柴豺齜","ㄔㄠ":"勦抄超鈔","ㄔㄠˇ":"吵炒","ㄔㄠˊ":"嘲巢晁朝潮","ㄔㄡ":"抽","ㄔㄡˇ":"丑醜","ㄔㄡˊ":"仇儔惆愁疇稠籌綢裯躊酬","ㄔㄡˋ":"臭","ㄔㄢ":"攙","ㄔㄢˇ":"剷產諂鏟闡","ㄔㄢˊ":"儳嬋巉毚潺澶禪纏蟬蟾讒饞","ㄔㄢˋ":"懺羼顫","ㄔㄣ":"琛瞋縝","ㄔㄣˊ":"塵宸忱晨沉臣諶辰陳","ㄔㄣˋ":"櫬疢襯讖趁","ㄔㄤ":"倀娼昌猖鯧","ㄔㄤˇ":"場廠敞氅","ㄔㄤˊ":"償嘗嚐嫦常徜腸萇長","ㄔㄤˋ":"倡唱悵暢","ㄔㄥ":"撐瞠稱","ㄔㄥˇ":"逞騁","ㄔㄥˊ":"丞乘呈城懲成承橙澄程誠","ㄔㄥˋ":"秤","ㄔㄨ":"出初齣","ㄔㄨˇ":"儲杵楚楮礎褚","ㄔㄨˊ":"廚櫥芻躇鋤除雛","ㄔㄨˋ":"怵歜畜矗絀處觸黜","ㄔㄨㄛ":"戳","ㄔㄨㄛˋ":"綽輟齪","ㄔㄨㄞ":"揣","ㄔㄨㄞˋ":"啜踹","ㄔㄨㄟ":"吹炊","ㄔㄨㄟˊ":"垂捶椎槌箠錘鎚陲","ㄔㄨㄢ":"川穿","ㄔㄨㄢˇ":"喘舛","ㄔㄨㄢˊ":"傳船","ㄔㄨㄢˋ":"串釧","ㄔㄨㄣ":"春","ㄔㄨㄣˇ":"蠢","ㄔㄨㄣˊ":"唇淳純脣醇鶉","ㄔㄨㄤ":"瘡窗","ㄔㄨㄤˇ":"闖","ㄔㄨㄤˊ":"幢床","ㄔㄨㄤˋ":"創愴","ㄔㄨㄥ":"充憧沖舂衝","ㄔㄨㄥˇ":"寵","ㄔㄨㄥˊ":"崇虫蟲","ㄕ":"失尸屍師施溼濕獅虱蝨詩","ㄕˇ":"使史始屎矢豕駛","ㄕˊ":"十塒實拾時石蝕食","ㄕˋ":"世事仕似侍勢嗜噬士奭室市式弒恃拭是柿氏示筮舐螫視試誓識豉軾逝適釋飾","ㄕㄚ":"剎殺沙煞砂紗莎裟鯊","ㄕㄚˇ":"傻","ㄕㄚˋ":"廈霎","ㄕㄜ":"奢賒","ㄕㄜˇ":"捨舍","ㄕㄜˊ":"舌蛇","ㄕㄜˋ":"射懾攝歙涉社設赦麝","ㄕㄞ":"篩","ㄕㄞˋ":"晒曬","ㄕㄠ":"捎梢燒稍","ㄕㄠˇ":"少","ㄕㄠˊ":"勺芍韶","ㄕㄠˋ":"哨紹邵","ㄕㄡ":"收","ㄕㄡˇ":"守手首","ㄕㄡˋ":"受售壽授狩獸瘦綬","ㄕㄢ":"刪姍山搧杉柵潸煽珊縿羶舢芟衫跚","ㄕㄢˇ":"閃陝","ㄕㄢˋ":"善扇擅汕疝繕膳訕贍鱔","ㄕㄣ":"伸呻娠深申砷紳莘身","ㄕㄣˇ":"哂嬸審沈瀋","ㄕㄣˊ":"什神","ㄕㄣˋ":"慎滲甚脤腎蜃","ㄕㄤ":"傷商殤觴","ㄕㄤˇ":"晌賞","ㄕㄤˋ":"上尚","ㄕㄥ":"升昇牲生甥笙聲陞","ㄕㄥˇ":"省","ㄕㄥˊ":"繩","ㄕㄥˋ":"剩勝盛聖賸","ㄕㄨ":"倏叔抒書梳樞橾殊淑疏舒菽蔬輸","ㄕㄨˇ":"屬暑曙署薯藷蜀黍鼠","ㄕㄨˊ":"塾孰熟贖","ㄕㄨˋ":"墅庶恕戍數朮束樹漱術豎述","ㄕㄨㄚ":"刷","ㄕㄨㄚˇ":"耍","ㄕㄨㄛ":"說","ㄕㄨㄛˋ":"妁朔爍碩鑠","ㄕㄨㄞ":"摔衰","ㄕㄨㄞˇ":"甩","ㄕㄨㄞˋ":"帥蟀","ㄕㄨㄟˇ":"水","ㄕㄨㄟˊ":"誰","ㄕㄨㄟˋ":"睡稅","ㄕㄨㄢ":"拴栓閂","ㄕㄨㄢˋ":"涮","ㄕㄨㄣˇ":"吮","ㄕㄨㄣˋ":"瞬舜順","ㄕㄨㄤ":"孀雙霜","ㄕㄨㄤˇ":"塽爽","ㄖˋ":"日","ㄖㄜˇ":"惹","ㄖㄜˋ":"熱","ㄖㄠˇ":"擾","ㄖㄠˊ":"嬈橈饒","ㄖㄠˋ":"繞","ㄖㄡˊ":"揉柔蹂鞣","ㄖㄡˋ":"肉","ㄖㄢˇ":"冉染苒","ㄖㄢˊ":"然燃髯","ㄖㄣˇ":"忍稔荏","ㄖㄣˊ":"人仁壬","ㄖㄣˋ":"仞任刃妊紉衽認軔韌飪","ㄖㄤˇ":"嚷壤攘","ㄖㄤˊ":"瓤禳","ㄖㄤˋ":"讓","ㄖㄥ":"扔","ㄖㄥˊ":"仍","ㄖㄨˇ":"乳汝辱","ㄖㄨˊ":"儒嚅如孺濡燸茹蠕","ㄖㄨˋ":"入褥","ㄖㄨㄛˋ":"偌弱篛若鶸","ㄖㄨㄟˇ":"蕊","ㄖㄨㄟˋ":"瑞睿銳","ㄖㄨㄢˇ":"軟阮","ㄖㄨㄣˋ":"潤閏","ㄖㄨㄥ":"茸","ㄖㄨㄥˇ":"冗","ㄖㄨㄥˊ":"容嶸戎榕榮溶熔絨蓉融鎔","ㄗ":"咨姿孜孳淄滋玆緇茲訾諮貲資輜錙髭","ㄗˇ":"姊梓滓籽紫","ㄗˋ":"字恣漬自","ㄗㄚ":"匝紮臢","ㄗㄚˇ":"咋","ㄗㄚˊ":"偺砸雜","ㄗㄜˊ":"則嘖擇澤笮責","ㄗㄜˋ":"仄","ㄗㄞ":"哉栽災","ㄗㄞˇ":"仔宰","ㄗㄞˋ":"再在載","ㄗㄟˊ":"賊鯽","ㄗㄠ":"糟遭","ㄗㄠˇ":"早棗澡藻蚤","ㄗㄠˊ":"鑿","ㄗㄠˋ":"噪灶燥皂譟躁造","ㄗㄡ":"鄒鄹陬","ㄗㄡˇ":"走","ㄗㄡˋ":"奏揍","ㄗㄢ":"簪","ㄗㄢˊ":"咱","ㄗㄢˋ":"瓚讚贊鏨","ㄗㄣˇ":"怎","ㄗㄤ":"臧贓髒","ㄗㄤˋ":"奘臟葬","ㄗㄥ":"增憎繒","ㄗㄥˋ":"贈","ㄗㄨ":"租","ㄗㄨˇ":"俎祖組詛阻","ㄗㄨˊ":"卒族足鏃","ㄗㄨㄛˇ":"佐左","ㄗㄨㄛˊ":"昨琢","ㄗㄨㄛˋ":"作做坐座祚","ㄗㄨㄟˇ":"嘴","ㄗㄨㄟˋ":"最罪蕞醉","ㄗㄨㄢ":"鑽","ㄗㄨㄢˇ":"纂","ㄗㄨㄣ":"尊樽遵","ㄗㄨㄣˇ":"撙","ㄗㄨㄥ":"宗棕蹤鬃","ㄗㄨㄥˇ":"傯總","ㄗㄨㄥˋ":"粽綜縱","ㄘ":"疵","ㄘˇ":"此","ㄘˊ":"慈瓷磁祠茨詞辭雌","ㄘˋ":"伺刺次賜","ㄘㄚ":"擦","ㄘㄜˋ":"側冊廁惻測策","ㄘㄞ":"猜","ㄘㄞˇ":"彩採睬綵踩采","ㄘㄞˊ":"才材纔裁財","ㄘㄞˋ":"菜蔡","ㄘㄠ":"操糙","ㄘㄠˇ":"草","ㄘㄠˊ":"嘈曹槽漕","ㄘㄡˋ":"湊輳","ㄘㄢ":"參餐","ㄘㄢˇ":"慘","ㄘㄢˊ":"慚殘蠶","ㄘㄢˋ":"孱摻燦璨","ㄘㄣˊ":"岑涔","ㄘㄤ":"倉傖滄艙蒼","ㄘㄤˊ":"藏","ㄘㄥˊ":"層曾","ㄘㄨ":"粗","ㄘㄨˋ":"促簇蹙蹴醋","ㄘㄨㄛ":"搓撮磋蹉","ㄘㄨㄛˊ":"嵯","ㄘㄨㄛˋ":"厝挫措銼錯","ㄘㄨㄟ":"催崔摧","ㄘㄨㄟˇ":"璀","ㄘㄨㄟˋ":"悴淬瘁粹翠脆萃","ㄘㄨㄢˋ":"爨竄篡","ㄘㄨㄣ":"村皴","ㄘㄨㄣˇ":"忖","ㄘㄨㄣˊ":"存","ㄘㄨㄣˋ":"吋寸","ㄘㄨㄥ":"匆囪樅聰蔥","ㄘㄨㄥˊ":"叢從淙","ㄙ":"司嘶廝思撕斯私絲鷥","ㄙˇ":"死","ㄙˋ":"兕嗣四姒寺巳泗祀耜肆飼駟","ㄙㄚ":"撒","ㄙㄚˇ":"灑","ㄙㄚˋ":"卅薩颯","ㄙㄜˋ":"嗇圾澀瑟穡色","ㄙㄞ":"塞腮鰓","ㄙㄞˋ":"賽","ㄙㄠ":"搔繅騷","ㄙㄠˇ":"嫂掃","ㄙㄡ":"搜艘蒐颼餿","ㄙㄡˇ":"叟嗾擻藪","ㄙㄡˋ":"嗽","ㄙㄢ":"三","ㄙㄢˇ":"傘糝","ㄙㄢˋ":"散","ㄙㄣ":"森","ㄙㄤ":"桑","ㄙㄤˇ":"嗓","ㄙㄤˋ":"喪","ㄙㄥ":"僧","ㄙㄨ":"囌甦穌蘇酥","ㄙㄨˊ":"俗","ㄙㄨˋ":"嗉塑夙宿溯簌粟素肅訴速","ㄙㄨㄛ":"唆娑梭簑縮蓑","ㄙㄨㄛˇ":"所瑣索鎖","ㄙㄨㄟ":"睢綏雖","ㄙㄨㄟˇ":"髓","ㄙㄨㄟˊ":"隋隨","ㄙㄨㄟˋ":"歲燧碎祟穗誶遂邃隧","ㄙㄨㄢ":"痠酸","ㄙㄨㄢˋ":"算蒜","ㄙㄨㄣ":"孫蓀飧","ㄙㄨㄣˇ":"損榫筍","ㄙㄨㄥ":"崧嵩忪松淞鬆","ㄙㄨㄥˇ":"悚慫聳","ㄙㄨㄥˋ":"宋訟誦送頌","ㄚ":"阿","ㄛ":"喔噢","ㄛˊ":"哦","ㄜ":"婀","ㄜˊ":"俄娥峨蛾訛額鵝","ㄜˋ":"厄呃噩堊惡愕扼萼詻軛遏鄂鍔顎餓鱷","ㄞ":"哀哎唉噯埃挨欸","ㄞˇ":"矮藹靄","ㄞˊ":"捱皚","ㄞˋ":"愛曖璦礙艾閡隘","ㄠ":"凹","ㄠˇ":"媼拗襖","ㄠˊ":"嗷敖熬翱聱遨鏖鼇","ㄠˋ":"傲奧懊澳","ㄡ":"歐毆甌鷗","ㄡˇ":"偶嘔耦藕","ㄢ":"安庵氨菴諳鞍鵪","ㄢˇ":"俺銨","ㄢˋ":"岸按暗案黯","ㄣ":"恩","ㄣˊ":"嗯","ㄤ":"骯","ㄤˊ":"昂","ㄤˋ":"盎","ㄥ":"鞥","ㄦˇ":"洱爾耳邇餌","ㄦˊ":"儿兒而","ㄦˋ":"二貳","ㄧ":"一伊依咿噫壹揖漪衣醫","ㄧˇ":"乙以倚偯已旖椅矣蟻","ㄧˊ":"儀咦圯夷姨宜彝怡栘沂疑痍移胰訑貽迆迤遺頤飴","ㄧˋ":"亦佚佾億刈劓囈奕屹帟弈弋役意憶懿抑易毅浥液溢異疫益睪縊繹義羿翌翳翼肄臆藝蜴裔詣誼譯議軼逸邑鎰驛","ㄧㄚ":"丫壓押鴉鴨","ㄧㄚˇ":"啞雅","ㄧㄚˊ":"崖涯牙琊芽蚜衙","ㄧㄚˋ":"亞氬訝軋","ㄧㄛ":"唷喲","ㄧㄝ":"噎掖暍椰","ㄧㄝˇ":"也冶野","ㄧㄝˊ":"爺耶","ㄧㄝˋ":"夜曄曳業腋葉謁鄴靨頁","ㄧㄠ":"吆夭妖腰邀","ㄧㄠˇ":"咬杳窈舀","ㄧㄠˊ":"堯姚搖榣爻瑤窯肴謠遙餚","ㄧㄠˋ":"曜耀藥要鑰鷂","ㄧㄡ":"優幽悠憂攸","ㄧㄡˇ":"友有牖莠酉黝","ㄧㄡˊ":"尢尤油游猶猷由疣遊郵鈾魷","ㄧㄡˋ":"佑侑又右囿宥幼柚祐誘釉鼬","ㄧㄢ":"嫣淹湮焉煙胭腌菸醃","ㄧㄢˇ":"偃儼兗奄掩演眼縯衍郾魘鼴","ㄧㄢˊ":"嚴妍岩巖延檐沿炎癌研筵簷言閻顏鹽","ㄧㄢˋ":"厭咽唁嚥堰宴彥晏焰燄燕硯艷諺豔贗釅雁饜驗","ㄧㄣ":"因姻慇殷氤茵蔭陰音","ㄧㄣˇ":"尹引癮蚓隱飲","ㄧㄣˊ":"吟垠夤寅淫鄞銀霪","ㄧㄣˋ":"印胤","ㄧㄤ":"央殃泱秧鞅鴦","ㄧㄤˇ":"仰氧癢養","ㄧㄤˊ":"佯徉揚暘楊洋烊煬瘍羊鍚陽颺","ㄧㄤˋ":"怏恙樣漾","ㄧㄥ":"嚶嬰應櫻瑛瓔纓罌膺英鶯鷹鸚","ㄧㄥˇ":"影穎郢","ㄧㄥˊ":"塋嬴楹瀛熒營瑩盈縈螢蠅贏迎","ㄧㄥˋ":"映硬","ㄨ":"嗚圬屋巫汙污烏誣鎢","ㄨˇ":"五伍侮午嫵憮捂武舞鵡","ㄨˊ":"吳吾唔梧毋無蕪蜈鼯","ㄨˋ":"兀務勿塢寤悟戊晤物誤霧騖","ㄨㄚ":"媧挖窪蛙","ㄨㄚˇ":"瓦","ㄨㄚˊ":"娃","ㄨㄚˋ":"襪","ㄨㄛ":"倭撾渦窩萵蝸","ㄨㄛˇ":"我","ㄨㄛˋ":"握擭斡沃渥臥齷","ㄨㄞ":"歪","ㄨㄞˇ":"崴","ㄨㄞˋ":"外","ㄨㄟ":"偎威巍煨萎薇逶","ㄨㄟˇ":"偉偽委娓尾洧猥痿緯葦諉鮪","ㄨㄟˊ":"危唯圍圩帷幃微惟桅濰維違闈韋","ㄨㄟˋ":"位味喂尉慰未渭為畏胃蔚衛褽謂餵魏","ㄨㄢ":"剜彎灣蜿豌","ㄨㄢˇ":"婉宛惋挽晚皖碗綰輓","ㄨㄢˊ":"丸完汍玩頑","ㄨㄢˋ":"腕萬","ㄨㄣ":"塭溫瘟","ㄨㄣˇ":"刎吻抆穩紊","ㄨㄣˊ":"文玟紋聞蚊雯","ㄨㄣˋ":"問汶","ㄨㄤ":"汪","ㄨㄤˇ":"往惘枉網罔輞魍","ㄨㄤˊ":"亡王","ㄨㄤˋ":"妄忘旺望","ㄨㄥ":"嗡翁","ㄨㄥˇ":"蓊","ㄨㄥˋ":"甕","ㄩ":"淤瘀紆迂","ㄩˇ":"予圄圉宇嶼庾敔禹羽與語雨齬","ㄩˊ":"于余俞妤娛愉愚於榆歟渝漁瑜盂禺竽腴臾萸虞蝓褕覦諛輿逾隅雩餘魚","ㄩˋ":"喻域堉嫗寓峪御愈慾昱欲毓浴澦煜燠獄玉瘉癒禦籲聿育芋裕諭譽豫遇郁預馭鬱","ㄩㄝ":"曰約","ㄩㄝˋ":"刖岳嶽悅月玥籥粵越躍軏閱","ㄩㄢ":"冤淵鳶鴛","ㄩㄢˇ":"遠","ㄩㄢˊ":"元原員園圓垣援沅湲源爰猿緣袁轅騵","ㄩㄢˋ":"媛怨愿苑院願","ㄩㄣ":"暈氳","ㄩㄣˇ":"允隕","ㄩㄣˊ":"云勻昀筠紜耘芸雲","ㄩㄣˋ":"孕慍熨蘊運醞韻","ㄩㄥ":"佣傭壅庸慵擁臃邕鄘雍","ㄩㄥˇ":"俑勇恿永泳涌湧甬蛹詠踴","ㄩㄥˋ":"用"};
-const ZY_PH={"一數":"ㄧ ㄕㄨˇ","一隻":"ㄧ ㄓ","一點":"ㄧ ㄉㄧㄢˇ","么麼":"ㄧㄠ ㄇㄛˊ","乩勣":"ㄐㄧ ㄐㄧˋ","了解":"ㄌㄧㄠˇ ㄐㄧㄝˇ","便宜":"ㄆㄧㄢˊ ˙ㄧ","值得":"ㄓˊ ˙ㄉㄜ","假日":"ㄐㄧㄚˋ ㄖˋ","僕匍":"ㄆㄨ ㄆㄨˊ","划劃":"ㄏㄨㄚˊ ㄏㄨㄚˊ","劊匱":"ㄍㄨㄟˋ ㄎㄨㄟˋ","匝紮":"ㄗㄚ ㄓㄚ","卷捲":"ㄐㄩㄢˋ ㄐㄩㄢˋ","取得":"ㄑㄩˇ ㄉㄜˊ","吒喳":"ㄓㄚˋ ㄓㄚ","呵喝":"ㄏㄜ ㄏㄜˋ","喔喔":"ㄨㄛ ㄨㄛ","嗜好":"ㄕˋ ㄏㄠˋ","嚕擄":"ㄌㄨ ㄌㄨˇ","好奇":"ㄏㄠˋ ㄑㄧˊ","子女":"ㄗˇ ㄋㄩˇ","家長":"ㄐㄧㄚ ㄓㄤˇ","對應":"ㄉㄨㄟˋ ㄧㄥˋ","幀政":"ㄓㄣ ㄓㄥˋ","幾格":"ㄐㄧˇ ㄍㄜˊ","弟弟":"ㄉㄧˋ ˙ㄉㄧ","得到":"ㄉㄜˊ ㄉㄠˋ","意思":"ㄧˋ ˙ㄙ","應用":"ㄧㄥˋ ㄩㄥˋ","成績":"ㄔㄥˊ ㄐㄧˋ","成長":"ㄔㄥˊ ㄓㄤˇ","挑戰":"ㄊㄧㄠˇ ㄓㄢˋ","捱皚":"ㄞ ㄞˊ","敢桿":"ㄍㄢˇ ㄍㄢ","數一":"ㄕㄨˇ ㄧ","數數":"ㄕㄨˇ ㄕㄨˇ","星期":"ㄒㄧㄥ ㄑㄧˊ","更新":"ㄍㄥ ㄒㄧㄣ","杉柵":"ㄕㄢ ㄓㄚˋ","杏興":"ㄒㄧㄥˋ ㄒㄧㄥ","村長":"ㄘㄨㄣ ㄓㄤˇ","枕頭":"ㄓㄣˇ ˙ㄊㄡ","校長":"ㄒㄧㄠˋ ㄓㄤˇ","格長":"ㄍㄜˊ ㄔㄤˊ","歉縴":"ㄑㄧㄢˋ ㄒㄧㄢ","歸還":"ㄍㄨㄟ ㄏㄨㄢˊ","比長":"ㄅㄧˇ ㄔㄤˊ","渾琿":"ㄏㄨㄣˊ ㄏㄨㄟ","湯匙":"ㄊㄤ ㄔˊ","漂亮":"ㄆㄧㄠˋ ㄌㄧㄤˋ","潑頗":"ㄆㄛ ㄆㄛˇ","為主":"ㄨㄟˊ ㄓㄨˇ","照片":"ㄓㄠˋ ㄆㄧㄢ","猙癥":"ㄓㄥ ㄓㄥˋ","獰苧":"ㄋㄧㄥˊ ㄓㄨˋ","獲得":"ㄏㄨㄛˋ ㄉㄜˊ","王子":"ㄨㄤˊ ㄗˇ","生長":"ㄕㄥ ㄓㄤˇ","畋鈿":"ㄊㄧㄢˊ ㄉㄧㄢˋ","番茄":"ㄈㄢ ㄑㄧㄝˊ","當天":"ㄉㄤˋ ㄊㄧㄢ","發醱":"ㄈㄚ ㄆㄛˋ","的當":"ㄉㄧˊ ㄉㄤˋ","盞輾":"ㄓㄢˇ ㄋㄧㄢˇ","相機":"ㄒㄧㄤˋ ㄐㄧ","睡著":"ㄕㄨㄟˋ ㄓㄠˊ","睡覺":"ㄕㄨㄟˋ ㄐㄧㄠˋ","睢綏":"ㄙㄨㄟ ㄙㄨㄟˊ","瞋縝":"ㄔㄣ ㄓㄣˇ","瞟縹":"ㄆㄧㄠˇ ㄆㄧㄠ","石頭":"ㄕˊ ˙ㄊㄡ","禦籲":"ㄩˋ ㄒㄩ","禾紇":"ㄏㄜˊ ㄍㄜ","空格":"ㄎㄨㄥˋ ㄍㄜˊ","空白":"ㄎㄨㄥˋ ㄅㄞˊ","空隙":"ㄎㄨㄥˋ ㄒㄧˋ","累積":"ㄌㄟˇ ㄐㄧ","累計":"ㄌㄟˇ ㄐㄧˋ","緝績":"ㄐㄧ ㄐㄧˋ","肚子":"ㄉㄨˇ ˙ㄗ","胰訑":"ㄧˊ ㄧˋ","興奮":"ㄒㄧㄥ ㄈㄣˋ","舌頭":"ㄕㄜˊ ˙ㄊㄡ","舔靦":"ㄊㄧㄢˇ ㄇㄧㄢˇ","舶蔔":"ㄅㄛˊ ˙ㄅㄛ","船長":"ㄔㄨㄢˊ ㄓㄤˇ","艾閡":"ㄞˋ ㄏㄜˊ","莧蜆":"ㄒㄧㄢˋ ㄒㄧㄢˇ","華譁":"ㄏㄨㄚˊ ㄏㄨㄚ","蘚銑":"ㄒㄧㄢˇ ㄒㄧˇ","蘿蔔":"ㄌㄨㄛˊ ˙ㄅㄛ","處罰":"ㄔㄨˇ ㄈㄚˊ","要求":"ㄧㄠ ㄑㄧㄡˊ","覺得":"ㄐㄩㄝˊ ˙ㄉㄜ","角色":"ㄐㄩㄝˊ ㄙㄜˋ","訌鬨":"ㄏㄨㄥˋ ㄏㄨㄥˇ","訐詰":"ㄐㄧㄝˊ ㄐㄧˊ","記得":"ㄐㄧˋ ˙ㄉㄜ","詖賁":"ㄅㄧˋ ㄅㄣ","詢馴":"ㄒㄩㄣˊ ㄒㄩㄣˋ","誚譙":"ㄑㄧㄠˋ ㄑㄧㄠˊ","誰的":"ㄕㄟˊ ˙ㄉㄜ","調整":"ㄊㄧㄠˊ ㄓㄥˇ","譏跡":"ㄐㄧ ㄐㄧˋ","豺齜":"ㄔㄞˊ ㄗ","賊鯽":"ㄗㄟˊ ㄐㄧˋ","贓髒":"ㄗㄤ ㄗㄤˋ","跡蹟":"ㄐㄧˋ ㄐㄧˋ","蹄銻":"ㄊㄧˊ ㄊㄧ","較長":"ㄐㄧㄠˋ ㄔㄤˊ","返釩":"ㄈㄢˇ ㄈㄢˊ","迪鏑":"ㄉㄧˊ ㄉㄧ","迫釙":"ㄆㄛˋ ㄆㄛ","這個":"ㄓㄜˋ ˙ㄍㄜ","還給":"ㄏㄨㄢˊ ㄍㄟˇ","那個":"ㄋㄚˋ ˙ㄍㄜ","部分":"ㄅㄨˋ ㄈㄣˋ","郵差":"ㄧㄡˊ ㄔㄞ","鄗鎬":"ㄏㄠˋ ㄍㄠˇ","酈鎘":"ㄌㄧˋ ㄍㄜˊ","重新":"ㄔㄨㄥˊ ㄒㄧㄣ","重複":"ㄔㄨㄥˊ ㄈㄨˋ","銀行":"ㄧㄣˊ ㄏㄤˊ","錚鯖":"ㄓㄥ ㄑㄧㄥ","長大":"ㄓㄤˇ ㄉㄚˋ","長短":"ㄔㄤˊ ㄉㄨㄢˇ","間隔":"ㄐㄧㄢˋ ㄍㄜˊ","閣閤":"ㄍㄜˊ ㄏㄜˊ","闋闕":"ㄑㄩㄝˋ ㄑㄩㄝ","關卡":"ㄍㄨㄢ ㄑㄧㄚˇ","霤餾":"ㄌㄧㄡˋ ㄌㄧㄡˊ","鞋頡":"ㄒㄧㄝˊ ㄐㄧㄝˊ","音樂":"ㄧㄣ ㄩㄝˋ","頭髮":"ㄊㄡˊ ㄈㄚˇ","髒的":"ㄗㄤˋ ˙ㄉㄜ","高麗":"ㄍㄠ ㄌㄧˊ","鬍鵠":"ㄏㄨˊ ㄍㄨˇ"};
+const ZY_DATA={"˙ㄅㄚ":"吧","˙ㄅㄛ":"卜","˙ㄇㄚ":"嗎嘛","˙ㄇㄜ":"么麼","˙ㄇㄣ":"們","˙ㄉㄜ":"得的","˙ㄋㄜ":"呢","˙ㄌㄚ":"啦","˙ㄌㄜ":"了","˙ㄒㄩ":"蓿","˙ㄓㄜ":"著","˙ㄕㄤ":"裳","˙ㄗ":"子","˙ㄙㄨㄛ":"嗦","˙ㄚ":"啊","˙ㄧㄚ":"呀","ㄅㄚ":"八叭巴扒捌疤笆芭","ㄅㄚˇ":"把靶","ㄅㄚˊ":"拔跋","ㄅㄚˋ":"壩灞爸罷耙霸","ㄅㄛ":"剝啵撥波玻缽菠","ㄅㄛˇ":"簸跛","ㄅㄛˊ":"亳伯勃博帛搏渤箔脖膊舶蔔鈸鉑駁","ㄅㄛˋ":"播檗蘗","ㄅㄞ":"擘","ㄅㄞˇ":"佰擺柏百襬","ㄅㄞˊ":"白","ㄅㄞˋ":"拜敗","ㄅㄟ":"卑悲揹杯盃碑陂","ㄅㄟˇ":"北","ㄅㄟˋ":"倍備孛悖憊焙狽背蓓被貝輩邶鋇","ㄅㄠ":"包胞苞褒","ㄅㄠˇ":"保堡寶葆褓飽","ㄅㄠˊ":"薄雹","ㄅㄠˋ":"報抱暴爆豹鉋鑤鮑","ㄅㄢ":"扳搬斑班瘢般頒","ㄅㄢˇ":"板版舨鈑闆阪","ㄅㄢˋ":"伴半姅扮拌瓣絆辦","ㄅㄣ":"奔","ㄅㄣˇ":"本畚苯","ㄅㄣˋ":"笨","ㄅㄤ":"幫梆邦","ㄅㄤˇ":"榜綁膀","ㄅㄤˋ":"傍棒磅蚌謗鎊","ㄅㄥ":"崩","ㄅㄥˇ":"繃","ㄅㄥˊ":"甭","ㄅㄥˋ":"泵蹦迸","ㄅㄧ":"逼","ㄅㄧˇ":"俾匕妣彼比沘筆箄鄙","ㄅㄧˊ":"荸鼻","ㄅㄧˋ":"嗶壁婢幣庇弊弼必愎敝斃璧畢痺碧篦臂蔽薜裨襞詖賁蹕避鉍閉陛","ㄅㄧㄝ":"鱉","ㄅㄧㄝˇ":"癟","ㄅㄧㄝˊ":"別","ㄅㄧㄝˋ":"彆","ㄅㄧㄠ":"彪杓標膘鏢鑣驃","ㄅㄧㄠˇ":"婊表錶","ㄅㄧㄠˋ":"鰾","ㄅㄧㄢ":"砭編蝙邊鞭","ㄅㄧㄢˇ":"匾扁褊貶","ㄅㄧㄢˋ":"便卞弁汴變辨辮辯遍釆","ㄅㄧㄣ":"儐彬檳濱瀕繽豳賓","ㄅㄧㄣˋ":"殯臏鬢","ㄅㄧㄥ":"兵冰","ㄅㄧㄥˇ":"丙摒柄炳秉稟鉼餅","ㄅㄧㄥˋ":"並併并病","ㄅㄨ":"誧鈽","ㄅㄨˇ":"哺捕補","ㄅㄨˋ":"不佈埠布怖步簿部","ㄆㄚ":"啪葩趴","ㄆㄚˊ":"杷爬琶","ㄆㄚˋ":"帕怕","ㄆㄛ":"坡泊潑頗","ㄆㄛˇ":"叵","ㄆㄛˊ":"婆鄱","ㄆㄛˋ":"珀破粕迫釙魄","ㄆㄞ":"拍","ㄆㄞˊ":"俳徘排牌","ㄆㄞˋ":"派湃","ㄆㄟ":"呸胚","ㄆㄟˊ":"培裴賠陪","ㄆㄟˋ":"佩沛珮轡配","ㄆㄠ":"拋","ㄆㄠˇ":"跑","ㄆㄠˊ":"刨匏咆庖袍","ㄆㄠˋ":"泡炮皰砲","ㄆㄡ":"剖","ㄆㄡˊ":"裒","ㄆㄢ":"攀潘","ㄆㄢˊ":"槃盤磐蟠蹣","ㄆㄢˋ":"判叛拚畔盼","ㄆㄣ":"噴","ㄆㄣˊ":"盆","ㄆㄤ":"乓滂","ㄆㄤˊ":"彷徬旁螃龐","ㄆㄤˋ":"胖","ㄆㄥ":"抨澎烹砰","ㄆㄥˇ":"捧","ㄆㄥˊ":"彭朋棚硼篷膨蓬鵬","ㄆㄥˋ":"碰踫","ㄆㄧ":"丕劈批披紕鈹霹","ㄆㄧˇ":"仳匹疋痞癖","ㄆㄧˊ":"啤埤枇毗琵疲皮脾陴鼙","ㄆㄧˋ":"僻媲屁睥譬辟闢","ㄆㄧㄝ":"撇瞥","ㄆㄧㄠ":"剽漂飄","ㄆㄧㄠˇ":"瞟縹","ㄆㄧㄠˊ":"嫖瓢","ㄆㄧㄠˋ":"票","ㄆㄧㄢ":"偏篇翩","ㄆㄧㄢˊ":"胼駢","ㄆㄧㄢˋ":"片騙","ㄆㄧㄣ":"姘拼","ㄆㄧㄣˇ":"品","ㄆㄧㄣˊ":"嬪貧頻顰","ㄆㄧㄣˋ":"牝聘","ㄆㄧㄥ":"乒娉","ㄆㄧㄥˊ":"坪屏平憑枰瓶萍蘋評","ㄆㄨ":"仆噗扑撲","ㄆㄨˇ":"圃埔普朴樸浦溥譜蹼","ㄆㄨˊ":"僕匍濮璞脯莆菩葡蒲","ㄆㄨˋ":"曝瀑鋪","ㄇㄚ":"媽嬤","ㄇㄚˇ":"瑪碼螞馬","ㄇㄚˊ":"痲蟆麻","ㄇㄚˋ":"罵","ㄇㄛ":"摸","ㄇㄛˇ":"抹","ㄇㄛˊ":"摩摹模磨糢膜蘑謨魔","ㄇㄛˋ":"墨寞末歿沫漠秣茉莫貊陌驀默","ㄇㄞˇ":"買","ㄇㄞˊ":"埋霾","ㄇㄞˋ":"脈賣邁麥","ㄇㄟˇ":"每美鎂","ㄇㄟˊ":"媒枚梅楣沒湄煤玫眉莓霉黴","ㄇㄟˋ":"妹媚寐昧沬袂魅","ㄇㄠ":"貓","ㄇㄠˇ":"卯泖鉚","ㄇㄠˊ":"毛犛矛茅茆錨髦","ㄇㄠˋ":"冒帽懋瑁耄茂貌貿","ㄇㄡ":"哞","ㄇㄡˇ":"某","ㄇㄡˊ":"牟眸繆謀","ㄇㄢˇ":"屘滿","ㄇㄢˊ":"瞞蠻饅鰻","ㄇㄢˋ":"幔慢曼漫縵蔓鏝","ㄇㄣˊ":"捫門","ㄇㄣˋ":"悶懣燜","ㄇㄤˇ":"莽蟒","ㄇㄤˊ":"忙杗氓盲芒茫","ㄇㄥˇ":"懵猛艋蜢錳","ㄇㄥˊ":"朦檬濛甍盟矇萌蒙虻","ㄇㄥˋ":"夢孟","ㄇㄧ":"咪瞇","ㄇㄧˇ":"弭敉米羋","ㄇㄧˊ":"彌瀰糜謎迷靡麋","ㄇㄧˋ":"冪密汨泌祕秘糸蜜覓謐","ㄇㄧㄝ":"咩","ㄇㄧㄝˋ":"滅篾蔑","ㄇㄧㄠ":"喵","ㄇㄧㄠˇ":"杪渺眇秒緲藐邈","ㄇㄧㄠˊ":"描瞄苗","ㄇㄧㄠˋ":"妙廟","ㄇㄧㄡˋ":"謬","ㄇㄧㄢˇ":"偭免冕勉娩沔湎澠緬","ㄇㄧㄢˊ":"棉眠綿","ㄇㄧㄢˋ":"面麵","ㄇㄧㄣˇ":"愍憫抿敏泯湣皿閔閩","ㄇㄧㄣˊ":"岷民","ㄇㄧㄥˇ":"酩","ㄇㄧㄥˊ":"冥名明暝瞑茗螟銘鳴","ㄇㄧㄥˋ":"命","ㄇㄨˇ":"姆拇母牡畝","ㄇㄨˋ":"募墓幕慕暮木沐牧目睦穆苜","ㄈㄚ":"發醱","ㄈㄚˇ":"法髮","ㄈㄚˊ":"乏伐砝筏罰閥","ㄈㄚˋ":"琺","ㄈㄟ":"啡妃扉菲霏非飛","ㄈㄟˇ":"匪斐翡誹","ㄈㄟˊ":"肥腓","ㄈㄟˋ":"吠屝廢沸痱肺芾費","ㄈㄡˇ":"否缶","ㄈㄢ":"幡番繙翻蕃藩","ㄈㄢˇ":"反返釩","ㄈㄢˊ":"凡墦帆樊煩礬繁","ㄈㄢˋ":"梵氾汎泛犯範范販飯","ㄈㄣ":"分吩棻氛紛芬","ㄈㄣˇ":"粉","ㄈㄣˊ":"墳汾焚","ㄈㄣˋ":"份奮忿憤糞","ㄈㄤ":"坊方枋芳","ㄈㄤˇ":"仿倣紡舫訪","ㄈㄤˊ":"妨房肪防","ㄈㄤˋ":"放","ㄈㄥ":"丰封峰楓烽瘋蜂豐鋒風","ㄈㄥˇ":"諷","ㄈㄥˊ":"逢馮","ㄈㄥˋ":"俸奉縫鳳","ㄈㄨ":"伕夫孵敷膚趺鈇麩","ㄈㄨˇ":"俯府撫斧甫腐腑輔釜頫","ㄈㄨˊ":"伏佛俘匐孚幅弗彿怫扶拂服氟浮涪福符紱紼芙芣菔蝠袱輻","ㄈㄨˋ":"付傅副咐婦富復父縛腹複覆訃負賦賻赴阜附馥駙","ㄉㄚ":"搭瘩褡","ㄉㄚˇ":"打","ㄉㄚˊ":"怛答躂達靼韃","ㄉㄚˋ":"大","ㄉㄜˊ":"德","ㄉㄞ":"呆","ㄉㄞˇ":"歹逮","ㄉㄞˋ":"代岱帶待怠戴殆玳袋貸迨黛","ㄉㄠ":"刀叨","ㄉㄠˇ":"導島搗禱蹈","ㄉㄠˋ":"倒到悼燾盜稻道","ㄉㄡ":"兜都","ㄉㄡˇ":"抖枓蚪陡","ㄉㄡˋ":"斗痘竇脰豆逗鬥","ㄉㄢ":"丹單擔簞耽","ㄉㄢˇ":"撢疸膽","ㄉㄢˋ":"但啖啗彈憚旦氮淡澹蛋誕","ㄉㄤ":"噹當襠鐺","ㄉㄤˇ":"擋讜黨","ㄉㄤˋ":"儅檔盪蕩","ㄉㄥ":"燈登蹬","ㄉㄥˇ":"等","ㄉㄥˋ":"凳嶝瞪磴鄧","ㄉㄧ":"低堤氐滴隄","ㄉㄧˇ":"底抵柢牴砥詆邸","ㄉㄧˊ":"嘀嫡敵滌狄笛翟荻迪鏑","ㄉㄧˋ":"地娣帝弟棣第締蒂諦遞","ㄉㄧㄝ":"爹","ㄉㄧㄝˊ":"喋牒疊碟絰耋蝶諜跌迭","ㄉㄧㄠ":"凋刁叼彫碉貂雕鯛鵰","ㄉㄧㄠˋ":"吊弔掉調釣","ㄉㄧㄡ":"丟","ㄉㄧㄢ":"巔滇甸癲顛","ㄉㄧㄢˇ":"典碘踮點","ㄉㄧㄢˋ":"佃墊奠店惦殿澱玷電靛","ㄉㄧㄥ":"丁仃叮盯酊釘","ㄉㄧㄥˇ":"頂鼎","ㄉㄧㄥˋ":"定訂錠","ㄉㄨ":"嘟督","ㄉㄨˇ":"堵睹篤賭","ㄉㄨˊ":"櫝毒瀆牘犢獨讀髑黷","ㄉㄨˋ":"妒度杜渡肚蠹鍍","ㄉㄨㄛ":"咄多","ㄉㄨㄛˇ":"朵綞躲","ㄉㄨㄛˊ":"奪踱鐸","ㄉㄨㄛˋ":"剁墮惰舵跺","ㄉㄨㄟ":"堆","ㄉㄨㄟˋ":"兌對碓隊","ㄉㄨㄢ":"端耑","ㄉㄨㄢˇ":"短","ㄉㄨㄢˋ":"斷段緞鍛","ㄉㄨㄣ":"噸墩惇敦蹲","ㄉㄨㄣˇ":"盹躉","ㄉㄨㄣˋ":"囤沌燉盾遁鈍頓","ㄉㄨㄥ":"冬咚東鼕","ㄉㄨㄥˇ":"懂董","ㄉㄨㄥˋ":"凍動峒恫棟洞湩胴","ㄊㄚ":"他塌她它牠","ㄊㄚˇ":"塔獺","ㄊㄚˋ":"撻榻踏蹋遝遢","ㄊㄜˋ":"慝特","ㄊㄞ":"胎","ㄊㄞˊ":"台抬檯臺苔薹跆颱","ㄊㄞˋ":"太態汰泰","ㄊㄠ":"掏滔濤絛韜饕","ㄊㄠˇ":"討","ㄊㄠˊ":"啕桃檮洮淘萄逃陶","ㄊㄠˋ":"套","ㄊㄡ":"偷","ㄊㄡˊ":"投頭骰","ㄊㄡˋ":"透","ㄊㄢ":"坍攤灘癱貪","ㄊㄢˇ":"坦毯袒","ㄊㄢˊ":"壇曇檀潭痰罈覃談譚","ㄊㄢˋ":"嘆探歎炭碳","ㄊㄤ":"湯鏜","ㄊㄤˇ":"倘儻帑淌躺","ㄊㄤˊ":"唐堂塘搪棠瑭糖膛螳醣","ㄊㄤˋ":"燙趟","ㄊㄥˊ":"滕疼籐藤謄騰","ㄊㄧ":"剔梯踢","ㄊㄧˇ":"體","ㄊㄧˊ":"啼提緹蹄銻題","ㄊㄧˋ":"剃嚏屜悌惕替涕逖","ㄊㄧㄝ":"帖貼","ㄊㄧㄝˇ":"鐵","ㄊㄧㄝˋ":"餮","ㄊㄧㄠ":"佻挑","ㄊㄧㄠˇ":"窕","ㄊㄧㄠˊ":"條蜩迢鯈","ㄊㄧㄠˋ":"眺覜跳","ㄊㄧㄢ":"天添","ㄊㄧㄢˇ":"忝腆舔靦","ㄊㄧㄢˊ":"填恬甜田畋鈿闐","ㄊㄧㄥ":"听廳汀聽","ㄊㄧㄥˇ":"挺梃艇","ㄊㄧㄥˊ":"亭停婷庭廷蜓霆","ㄊㄨ":"凸禿","ㄊㄨˇ":"吐土","ㄊㄨˊ":"圖塗屠徒突荼菟途酴","ㄊㄨˋ":"兔","ㄊㄨㄛ":"托拖脫託","ㄊㄨㄛˇ":"妥橢","ㄊㄨㄛˊ":"佗沱跎陀馱駝鴕","ㄊㄨㄛˋ":"唾拓柝","ㄊㄨㄟ":"推","ㄊㄨㄟˇ":"腿","ㄊㄨㄟˊ":"頹","ㄊㄨㄟˋ":"蛻褪退","ㄊㄨㄢ":"湍","ㄊㄨㄢˊ":"團糰","ㄊㄨㄣ":"吞","ㄊㄨㄣˊ":"屯臀豚飩","ㄊㄨㄥ":"通","ㄊㄨㄥˇ":"桶筒統","ㄊㄨㄥˊ":"僮同彤桐潼瞳童銅","ㄊㄨㄥˋ":"慟痛","ㄋㄚˇ":"哪","ㄋㄚˊ":"拿","ㄋㄚˋ":"吶娜捺納那鈉","ㄋㄜˋ":"訥","ㄋㄞˇ":"乃奶氖迺","ㄋㄞˋ":"奈耐","ㄋㄟˇ":"餒","ㄋㄟˋ":"內","ㄋㄠˇ":"惱瑙腦","ㄋㄠˊ":"呶撓蟯鐃","ㄋㄠˋ":"鬧","ㄋㄡˋ":"耨","ㄋㄢˇ":"赧","ㄋㄢˊ":"南喃楠男難","ㄋㄣˋ":"嫩","ㄋㄤˇ":"曩","ㄋㄤˊ":"囊","ㄋㄥˊ":"能","ㄋㄧ":"妮","ㄋㄧˇ":"你妳擬旎","ㄋㄧˊ":"倪尼怩泥霓","ㄋㄧˋ":"匿暱溺睨膩逆","ㄋㄧㄝ":"捏","ㄋㄧㄝˋ":"囁孽涅聶臬躡鎳鑷齧","ㄋㄧㄠˇ":"嬝裊鳥","ㄋㄧㄠˋ":"尿","ㄋㄧㄡ":"妞","ㄋㄧㄡˇ":"忸扭紐鈕","ㄋㄧㄡˊ":"牛","ㄋㄧㄢ":"拈","ㄋㄧㄢˇ":"捻撚攆涊碾輦","ㄋㄧㄢˊ":"年黏","ㄋㄧㄢˋ":"唸廿念","ㄋㄧㄣˊ":"您","ㄋㄧㄤˊ":"娘孃","ㄋㄧㄤˋ":"釀","ㄋㄧㄥˊ":"凝嚀寧擰檸獰苧","ㄋㄧㄥˋ":"佞濘","ㄋㄨˇ":"努弩","ㄋㄨˊ":"奴駑","ㄋㄨˋ":"怒","ㄋㄨㄛˊ":"挪","ㄋㄨㄛˋ":"懦糯諾","ㄋㄨㄢˇ":"暖煖","ㄋㄨㄥˊ":"儂噥濃穠膿農","ㄋㄨㄥˋ":"弄","ㄋㄩˇ":"女","ㄋㄩㄝˋ":"瘧虐","ㄌㄚ":"拉邋","ㄌㄚˇ":"喇","ㄌㄚˊ":"剌","ㄌㄚˋ":"臘蠟辣","ㄌㄜ":"肋","ㄌㄜˋ":"叻垃樂","ㄌㄞˊ":"來徠萊","ㄌㄞˋ":"瀨癩睞籟賴","ㄌㄟ":"勒","ㄌㄟˇ":"儡壘磊耒蕾","ㄌㄟˊ":"嫘擂縲纍羸鐳雷","ㄌㄟˋ":"淚累類","ㄌㄠ":"撈","ㄌㄠˇ":"佬姥潦老","ㄌㄠˊ":"勞嘮牢癆","ㄌㄠˋ":"烙酪","ㄌㄡˇ":"摟簍","ㄌㄡˊ":"嘍婁樓螻髏","ㄌㄡˋ":"漏瘺鏤陋","ㄌㄢˇ":"懶攬欖纜覽","ㄌㄢˊ":"婪嵐攔斕欄瀾籃籣藍蘭襤闌","ㄌㄢˋ":"濫爛","ㄌㄤˇ":"塱朗","ㄌㄤˊ":"廊榔狼琅瑯螂郎","ㄌㄤˋ":"浪","ㄌㄥˇ":"冷","ㄌㄥˊ":"楞稜","ㄌㄥˋ":"愣","ㄌㄧ":"哩","ㄌㄧˇ":"俚娌李浬澧理禮裡邐醴里鋰鯉","ㄌㄧˊ":"喱梨漓犁狸琍璃籬罹蜊蠡貍釐離驪黎","ㄌㄧˋ":"例俐儷利力勵厲吏唳壢慄戾曆栗欐歷溧瀝痢癘礪礫立笠粒荔莉蒞蠣酈鎘隸靂麗","ㄌㄧㄚˇ":"倆","ㄌㄧㄝˇ":"咧","ㄌㄧㄝˋ":"冽列劣捩洌烈獵裂鬣","ㄌㄧㄠ":"撩","ㄌㄧㄠˇ":"瞭","ㄌㄧㄠˊ":"僚嘹寥寮暸燎療繚聊遼","ㄌㄧㄠˋ":"廖料","ㄌㄧㄡ":"溜","ㄌㄧㄡˇ":"柳","ㄌㄧㄡˊ":"劉榴流瀏琉留瘤硫遛","ㄌㄧㄡˋ":"六霤餾","ㄌㄧㄢˇ":"斂臉","ㄌㄧㄢˊ":"奩帘廉憐漣濂簾聯蓮連鐮鰱","ㄌㄧㄢˋ":"戀楝殮瀲煉練鍊鏈","ㄌㄧㄣ":"拎","ㄌㄧㄣˇ":"凜懍","ㄌㄧㄣˊ":"林淋燐琳璘痳磷臨轔遴鄰霖鱗麟","ㄌㄧㄣˋ":"吝藺賃躪","ㄌㄧㄤˇ":"兩魎","ㄌㄧㄤˊ":"梁樑涼粱糧良","ㄌㄧㄤˋ":"亮晾諒輛量","ㄌㄧㄥˇ":"嶺領","ㄌㄧㄥˊ":"伶凌昤櫺泠玲綾羚翎聆苓菱蔆蛉鈴陵零靈鴒齡","ㄌㄧㄥˋ":"令另","ㄌㄨˇ":"嚕擄櫓滷虜魯鹵","ㄌㄨˊ":"廬瀘爐盧臚蘆鑪顱鱸","ㄌㄨˋ":"僇戮碌祿穋賂路錄陸露鷺鹿麓","ㄌㄨㄛ":"囉","ㄌㄨㄛˇ":"裸","ㄌㄨㄛˊ":"儸玀籮羅蘿螺邏鏍鑼騾","ㄌㄨㄛˋ":"洛漯犖珞絡落雒駱","ㄌㄨㄢˇ":"卵","ㄌㄨㄢˊ":"孿巒攣灤鑾鸞","ㄌㄨㄢˋ":"亂","ㄌㄨㄣ":"掄","ㄌㄨㄣˊ":"侖倫崙淪綸輪","ㄌㄨㄣˋ":"論","ㄌㄨㄥˇ":"壟攏隴","ㄌㄨㄥˊ":"嚨朧瓏矓窿籠聾隆龍","ㄌㄩˇ":"侶呂屢履旅縷膂褸鋁","ㄌㄩˊ":"櫚閭驢","ㄌㄩˋ":"律慮氯濾率綠","ㄌㄩㄝˋ":"掠略","ㄍㄚ":"伽呷嘎","ㄍㄚˊ":"噶","ㄍㄚˋ":"尬","ㄍㄜ":"割咯哥戈擱歌疙胳鴿","ㄍㄜˊ":"格膈葛閣閤隔革骼鬲","ㄍㄜˋ":"個各箇鉻","ㄍㄞ":"垓該賅","ㄍㄞˇ":"改","ㄍㄞˋ":"丐概溉蓋鈣","ㄍㄟˇ":"給","ㄍㄠ":"皋篙糕羔膏高","ㄍㄠˇ":"搞杲槁稿縞","ㄍㄠˋ":"告誥","ㄍㄡ":"佝勾溝鉤","ㄍㄡˇ":"枸狗苟","ㄍㄡˋ":"垢夠媾搆構詬購遘雊","ㄍㄢ":"乾坩尷杆柑甘疳竿肝","ㄍㄢˇ":"感敢桿橄稈趕","ㄍㄢˋ":"干幹榦淦贛","ㄍㄣ":"根跟","ㄍㄣˇ":"艮","ㄍㄣˊ":"哏","ㄍㄣˋ":"亙","ㄍㄤ":"剛岡杠綱缸肛釭鋼","ㄍㄤˇ":"崗港","ㄍㄤˋ":"槓","ㄍㄥ":"庚羹耕賡","ㄍㄥˇ":"哽埂梗耿","ㄍㄥˋ":"更","ㄍㄨ":"估呱咕姑孤沽菇菰蛄辜鴣","ㄍㄨˇ":"古牯瞽穀罟股蠱詁谷轂鈷骨鼓","ㄍㄨˋ":"僱固故錮雇顧","ㄍㄨㄚ":"刮瓜聒颳","ㄍㄨㄚˇ":"寡","ㄍㄨㄚˋ":"卦挂掛褂","ㄍㄨㄛ":"堝蟈郭鍋","ㄍㄨㄛˇ":"果槨猓裹","ㄍㄨㄛˊ":"國幗","ㄍㄨㄛˋ":"過","ㄍㄨㄞ":"乖摑","ㄍㄨㄞˇ":"拐枴","ㄍㄨㄞˋ":"怪","ㄍㄨㄟ":"傀圭歸珪瑰皈規閨鮭龜","ㄍㄨㄟˇ":"晷癸詭軌鬼","ㄍㄨㄟˋ":"劊匱桂檜櫃貴跪鱖","ㄍㄨㄢ":"倌冠官棺觀關鰥","ㄍㄨㄢˇ":"琯管莞館","ㄍㄨㄢˋ":"慣灌盥罐貫鸛","ㄍㄨㄣˇ":"滾袞輥鯀","ㄍㄨㄣˋ":"棍","ㄍㄨㄤ":"光洸胱","ㄍㄨㄤˇ":"廣獷","ㄍㄨㄤˋ":"逛","ㄍㄨㄥ":"供公功宮工弓恭攻肱蚣躬龔","ㄍㄨㄥˇ":"廾拱汞鞏","ㄍㄨㄥˋ":"共貢","ㄎㄚ":"咖喀","ㄎㄚˇ":"卡","ㄎㄜ":"嗑柯棵瞌磕科稞窠苛蝌軻顆髁","ㄎㄜˇ":"可坷渴","ㄎㄜˊ":"咳殼","ㄎㄜˋ":"克刻剋客恪溘緙課","ㄎㄞ":"揩開","ㄎㄞˇ":"凱剴愷慨楷","ㄎㄞˋ":"愒愾","ㄎㄠˇ":"拷烤考","ㄎㄠˋ":"犒銬靠","ㄎㄡˇ":"口","ㄎㄡˋ":"叩寇扣釦","ㄎㄢ":"刊勘堪戡","ㄎㄢˇ":"侃坎檻砍","ㄎㄢˋ":"崁看瞰","ㄎㄣˇ":"啃墾懇肯齦","ㄎㄤ":"康慷糠","ㄎㄤˊ":"扛","ㄎㄤˋ":"亢伉抗炕","ㄎㄥ":"吭坑鏗阬","ㄎㄨ":"哭枯窟骷","ㄎㄨˇ":"苦","ㄎㄨˋ":"庫褲酷","ㄎㄨㄚ":"夸誇","ㄎㄨㄚˇ":"垮","ㄎㄨㄚˋ":"胯跨","ㄎㄨㄛˋ":"廓括擴蛞闊","ㄎㄨㄞˋ":"儈塊快筷膾","ㄎㄨㄟ":"盔窺虧","ㄎㄨㄟˊ":"夔奎揆睽葵逵魁","ㄎㄨㄟˋ":"喟愧潰簣餽","ㄎㄨㄢ":"寬髖","ㄎㄨㄢˇ":"款","ㄎㄨㄣ":"坤崑昆焜琨錕髡","ㄎㄨㄣˇ":"捆梱綑","ㄎㄨㄣˋ":"困睏","ㄎㄨㄤ":"劻匡框筐","ㄎㄨㄤˊ":"狂誑","ㄎㄨㄤˋ":"壙曠況眶礦","ㄎㄨㄥ":"倥崆硿空","ㄎㄨㄥˇ":"孔恐","ㄎㄨㄥˋ":"控","ㄏㄚ":"哈","ㄏㄚˊ":"蛤","ㄏㄜ":"呵喝訶","ㄏㄜˊ":"何劾合和曷核河涸盍盒禾紇翮荷蚵郃闔頜","ㄏㄜˋ":"壑褐賀赫鶴","ㄏㄞ":"嗨","ㄏㄞˇ":"海","ㄏㄞˊ":"孩還骸","ㄏㄞˋ":"亥害氦駭","ㄏㄟ":"嘿黑","ㄏㄠ":"蒿","ㄏㄠˇ":"好郝","ㄏㄠˊ":"嗥嚎壕毫濠蠔豪貉","ㄏㄠˋ":"昊浩皓耗號鄗鎬顥","ㄏㄡˇ":"吼","ㄏㄡˊ":"侯喉猴篌","ㄏㄡˋ":"候厚后堠後逅鱟","ㄏㄢ":"蚶酣鼾","ㄏㄢˇ":"喊罕","ㄏㄢˊ":"函含寒涵韓","ㄏㄢˋ":"悍憾捍撼旱汗漢瀚焊翰銲頷","ㄏㄣˇ":"很狠","ㄏㄣˊ":"痕","ㄏㄣˋ":"恨","ㄏㄤˊ":"杭航","ㄏㄤˋ":"沆","ㄏㄥ":"亨哼","ㄏㄥˊ":"恆桁橫衡","ㄏㄨ":"乎呼忽惚","ㄏㄨˇ":"唬琥虎","ㄏㄨˊ":"囫壺弧斛湖狐瑚糊胡葫蝴鬍鵠","ㄏㄨˋ":"互戶扈楛沍滬瓠護","ㄏㄨㄚ":"嘩花","ㄏㄨㄚˊ":"滑猾華譁","ㄏㄨㄚˋ":"划劃化樺畫話","ㄏㄨㄛ":"豁","ㄏㄨㄛˇ":"伙夥火","ㄏㄨㄛˊ":"活","ㄏㄨㄛˋ":"惑或濩獲禍穫貨霍","ㄏㄨㄞˊ":"徊懷槐淮踝","ㄏㄨㄞˋ":"坏壞","ㄏㄨㄟ":"徽恢揮暉灰虺詼輝麾","ㄏㄨㄟˇ":"悔毀燬","ㄏㄨㄟˊ":"回茴蛔迴","ㄏㄨㄟˋ":"匯卉喙彗彙惠慧晦會燴穢繪蕙誨諱賄","ㄏㄨㄢ":"歡","ㄏㄨㄢˇ":"緩","ㄏㄨㄢˊ":"寰桓洹澴環鍰鬟","ㄏㄨㄢˋ":"喚奐宦幻患換渙煥瘓豢","ㄏㄨㄣ":"婚昏葷","ㄏㄨㄣˊ":"梡渾琿餛魂","ㄏㄨㄣˋ":"混","ㄏㄨㄤ":"慌肓荒","ㄏㄨㄤˇ":"幌恍晃謊","ㄏㄨㄤˊ":"凰徨惶湟煌璜皇磺篁簧蝗遑隍韹黃","ㄏㄨㄥ":"烘薨轟","ㄏㄨㄥˇ":"哄","ㄏㄨㄥˊ":"宏弘泓洪紅虹閎鴻黌","ㄏㄨㄥˋ":"訌鬨","ㄐㄧ":"乩勣唧嘰基姬屐嵇機激犄璣畸畿磯稽積箕緝績羈肌譏跡蹟躋雞飢饑","ㄐㄧˇ":"几己幾戟擠麂","ㄐㄧˊ":"亟伋即及吉嫉岌急戢擊棘楫極汲疾瘠籍級脊藉輯集","ㄐㄧˋ":"冀劑妓季寂寄忌悸技既暨洎濟祭稷紀繼芰薊薺覬計記際霽驥髻","ㄐㄧㄚ":"佳傢加嘉夾家浹痂茄葭袈豭迦","ㄐㄧㄚˇ":"假甲胛賈鉀","ㄐㄧㄚˊ":"戛莢頰","ㄐㄧㄚˋ":"價嫁架稼駕","ㄐㄧㄝ":"嗟接揭皆街階","ㄐㄧㄝˇ":"姐解","ㄐㄧㄝˊ":"傑劫孑截拮捷杰桀潔睫碣竭節結羯訐詰","ㄐㄧㄝˋ":"介借屆戒界疥芥誡","ㄐㄧㄠ":"交姣嬌椒澆焦礁膠蕉蛟跤郊驕鮫","ㄐㄧㄠˇ":"僥剿攪狡皎矯絞繳腳角鉸餃","ㄐㄧㄠˋ":"叫教窖較轎醮","ㄐㄧㄡ":"啾揪糾赳鳩","ㄐㄧㄡˇ":"久九灸玖酒韭","ㄐㄧㄡˋ":"咎就廄救柩疚究臼舅舊","ㄐㄧㄢ":"兼堅奸姦尖殲湔煎監箋緘縑肩艱菅間韉","ㄐㄧㄢˇ":"儉剪囝揀撿柬檢減瞼筧簡繭鹼","ㄐㄧㄢˋ":"件健僭劍建毽漸澗濺箭腱艦荐薦見諫賤踐鍵鑑鑒餞","ㄐㄧㄣ":"今巾斤津矜筋襟觔金","ㄐㄧㄣˇ":"僅儘瑾盡緊謹錦饉","ㄐㄧㄣˋ":"勁噤晉浸燼禁縉覲近進","ㄐㄧㄤ":"僵姜將江漿疆薑韁","ㄐㄧㄤˇ":"槳獎蔣講","ㄐㄧㄤˋ":"匠彊絳醬降","ㄐㄧㄥ":"京兢旌晶涇睛粳精經荊莖菁驚鯨","ㄐㄧㄥˇ":"井憬景璟警阱頸","ㄐㄧㄥˋ":"境徑敬淨痙竟競逕鏡靖靜","ㄐㄩ":"居拘掬狙疽砠駒","ㄐㄩˇ":"咀沮矩舉莒齟","ㄐㄩˊ":"侷局桔橘菊跼鞠","ㄐㄩˋ":"俱倨具劇句屨巨懼拒據炬聚苣距踞遽鉅鋸颶","ㄐㄩㄝˊ":"倔劂厥噱嚼孓崛抉掘攫決爵獗玨絕蕨覺觼訣譎蹶鴃","ㄐㄩㄢ":"娟捐涓鐫鵑","ㄐㄩㄢˇ":"卷捲","ㄐㄩㄢˋ":"倦狷眷絹雋","ㄐㄩㄣ":"君均軍鈞","ㄐㄩㄣˋ":"俊峻浚濬竣菌郡駿","ㄐㄩㄥˇ":"炯窘迥","ㄑㄧ":"七妻悽慼戚柒棲槭欺淒漆萋蹊","ㄑㄧˇ":"乞啟杞綺豈起","ㄑㄧˊ":"俟其圻奇岐崎旗期棋歧淇琦琪畦祁祇祈祺耆臍錡騎鰭麒齊","ㄑㄧˋ":"企器契憩棄氣汽泣砌磧訖迄","ㄑㄧㄚˋ":"恰洽","ㄑㄧㄝˇ":"且","ㄑㄧㄝˋ":"切妾怯愜挈竊鍥","ㄑㄧㄠ":"悄敲橇蹺鍬","ㄑㄧㄠˇ":"巧愀","ㄑㄧㄠˊ":"僑喬憔樵橋瞧","ㄑㄧㄠˋ":"俏峭撬竅翹誚譙鞘","ㄑㄧㄡ":"丘秋蚯邱鞦鰍","ㄑㄧㄡˊ":"囚梂毬求泅球裘酋","ㄑㄧㄢ":"仟千愆搴牽簽籤謙遷鉛阡韆騫","ㄑㄧㄢˇ":"淺譴遣","ㄑㄧㄢˊ":"前潛箝虔鈐鉗錢黔","ㄑㄧㄢˋ":"倩塹嵌欠歉縴芡","ㄑㄧㄣ":"侵嶔欽親","ㄑㄧㄣˇ":"寢","ㄑㄧㄣˊ":"勤噙擒琴禽秦芹","ㄑㄧㄣˋ":"撳沁","ㄑㄧㄤ":"嗆戕槍羌腔鎗鏘","ㄑㄧㄤˇ":"搶繈","ㄑㄧㄤˊ":"強檣牆薔","ㄑㄧㄥ":"傾卿氫清蜻輕青","ㄑㄧㄥˇ":"請頃","ㄑㄧㄥˊ":"情擎晴檠","ㄑㄧㄥˋ":"慶磬罄","ㄑㄩ":"區屈嶇曲蛆蛐袪趨軀驅麴","ㄑㄩˇ":"取娶齲","ㄑㄩˊ":"劬渠璩瞿衢","ㄑㄩˋ":"去趣","ㄑㄩㄝ":"缺","ㄑㄩㄝˊ":"瘸","ㄑㄩㄝˋ":"卻榷確闋闕雀鵲","ㄑㄩㄢ":"圈","ㄑㄩㄢˇ":"犬畎","ㄑㄩㄢˊ":"佺全拳權泉痊荃蜷詮踡銓","ㄑㄩㄢˋ":"券勸","ㄑㄩㄣˊ":"群裙","ㄑㄩㄥˊ":"瓊穹窮","ㄒㄧ":"僖兮吸唏嘻奚嬉希悉晞晰曦析汐淅溪烯熄熙熹犀犧皙稀羲翕膝蜥蟋西譆谿錫","ㄒㄧˇ":"喜徙洗璽禧","ㄒㄧˊ":"媳席息惜昔檄習蓆襲","ㄒㄧˋ":"係夕戲潟矽系細繫隙","ㄒㄧㄚ":"煆瞎蝦","ㄒㄧㄚˊ":"俠匣峽暇柙狎狹瑕轄遐霞黠","ㄒㄧㄚˋ":"下嚇夏","ㄒㄧㄝ":"些楔歇蠍","ㄒㄧㄝˇ":"寫","ㄒㄧㄝˊ":"偕勰協挾擷攜斜脅諧邪鞋頡","ㄒㄧㄝˋ":"卸屑懈械榭泄洩瀉燮紲蟹褻謝邂","ㄒㄧㄠ":"哮嘐囂宵梟消瀟硝簫蕭逍銷霄驍","ㄒㄧㄠˇ":"小曉篠","ㄒㄧㄠˊ":"崤淆","ㄒㄧㄠˋ":"傚嘯孝效校笑肖詨酵","ㄒㄧㄡ":"休修咻羞脩","ㄒㄧㄡˇ":"朽","ㄒㄧㄡˋ":"嗅岫溴秀繡袖鏽","ㄒㄧㄢ":"仙先掀暹祆秈纖鮮","ㄒㄧㄢˇ":"蘚銑險顯","ㄒㄧㄢˊ":"咸啣嫌嫻弦涎絃舷賢銜閑閒鹹","ㄒㄧㄢˋ":"僩峴憲獻現線縣羨腺莧蜆限陷霰餡","ㄒㄧㄣ":"心新昕欣芯薪訢辛鋅馨","ㄒㄧㄣˋ":"信釁","ㄒㄧㄤ":"廂湘瓖相箱襄鄉鑲香","ㄒㄧㄤˇ":"享想響餉饗","ㄒㄧㄤˊ":"庠祥翔詳","ㄒㄧㄤˋ":"像向嚮巷橡象項","ㄒㄧㄥ":"惺星猩腥","ㄒㄧㄥˇ":"醒","ㄒㄧㄥˊ":"刑型形硎行邢陘","ㄒㄧㄥˋ":"倖姓幸性悻杏興","ㄒㄩ":"吁噓墟戌胥虛訏需須頊鬚","ㄒㄩˇ":"栩許","ㄒㄩˊ":"徐","ㄒㄩˋ":"勗卹婿序恤敘旭洫煦絮緒續蓄酗","ㄒㄩㄝ":"削薛靴","ㄒㄩㄝˇ":"雪","ㄒㄩㄝˊ":"學","ㄒㄩㄝˋ":"穴血","ㄒㄩㄢ":"喧宣暄萱諼軒","ㄒㄩㄢˇ":"晅癬選","ㄒㄩㄢˊ":"懸旋漩玄璿","ㄒㄩㄢˋ":"渲炫眩絢鉉","ㄒㄩㄣ":"勛勳壎燻薰醺","ㄒㄩㄣˊ":"尋巡循旬洵潯荀詢馴","ㄒㄩㄣˋ":"巽徇殉汛潠蕈訊訓迅遜","ㄒㄩㄥ":"兄兇凶匈洶胸","ㄒㄩㄥˊ":"熊雄","ㄓ":"之卮吱支枝梔汁泜知祗織肢胝脂芝蜘隻","ㄓˇ":"只咫址指旨止祉紙芷衹趾","ㄓˊ":"值執姪摭植殖直職質躑","ㄓˋ":"制峙幟志摯擲智櫛治滯炙痔痣秩稚窒緻置至致蛭製誌躓輊雉","ㄓㄚ":"吒喳扎渣","ㄓㄚˇ":"眨砟","ㄓㄚˊ":"札閘","ㄓㄚˋ":"乍搾柞榨炸蚱詐","ㄓㄜ":"蜇遮","ㄓㄜˇ":"者褶赭","ㄓㄜˊ":"哲折摺謫輒轍","ㄓㄜˋ":"浙蔗這鷓","ㄓㄞ":"摘齋","ㄓㄞˇ":"窄","ㄓㄞˊ":"宅","ㄓㄞˋ":"債寨","ㄓㄠ":"啁招昭釗","ㄓㄠˇ":"找沼爪","ㄓㄠˋ":"兆召棹櫂炤照罩肇詔趙","ㄓㄡ":"周州洲粥舟週","ㄓㄡˇ":"帚肘","ㄓㄡˊ":"妯軸","ㄓㄡˋ":"冑咒宙晝皺籀紂縐胄","ㄓㄢ":"氈沾瞻詹譫霑","ㄓㄢˇ":"展嶄斬盞輾","ㄓㄢˋ":"佔占戰暫棧湛站綻蘸","ㄓㄣ":"偵斟楨榛珍甄真砧禎箴臻貞針","ㄓㄣˇ":"枕疹診","ㄓㄣˋ":"圳振朕甽賑鎮陣震鴆","ㄓㄤ":"張彰樟漳獐璋章蟑","ㄓㄤˇ":"掌漲","ㄓㄤˋ":"丈仗帳幛杖瘴脹賬障","ㄓㄥ":"崢征徵怔掙爭猙癥睜箏蒸錚鯖","ㄓㄥˇ":"拯整","ㄓㄥˋ":"幀政正症証諍證鄭","ㄓㄨ":"侏朱株珠硃茱蛛誅諸豬跦銖","ㄓㄨˇ":"主囑拄渚煮矚","ㄓㄨˊ":"燭竹竺躅逐","ㄓㄨˋ":"佇住助杼柱注祝筑箸築蛀註貯鑄駐","ㄓㄨㄚ":"抓","ㄓㄨㄛ":"捉桌涿","ㄓㄨㄛˊ":"卓啄拙擢斫濁濯灼茁酌鐲","ㄓㄨㄞ":"拽","ㄓㄨㄟ":"追錐隹","ㄓㄨㄟˋ":"墜惴綴贅","ㄓㄨㄢ":"專磚顓","ㄓㄨㄢˇ":"轉","ㄓㄨㄢˋ":"僎囀撰篆賺","ㄓㄨㄣ":"肫諄","ㄓㄨㄣˇ":"准準","ㄓㄨㄤ":"妝樁莊裝","ㄓㄨㄤˋ":"壯撞狀","ㄓㄨㄥ":"中忠盅終衷鍾鐘","ㄓㄨㄥˇ":"冢塚種腫踵","ㄓㄨㄥˋ":"仲眾重","ㄔ":"吃喫嗤痴癡笞蚩魑","ㄔˇ":"侈呎尺恥褫齒","ㄔˊ":"匙墀弛持池踟遲馳","ㄔˋ":"叱啻敕斥熾翅赤飭","ㄔㄚ":"叉插","ㄔㄚˊ":"察搽查茶","ㄔㄚˋ":"岔差詫","ㄔㄜ":"車","ㄔㄜˇ":"扯","ㄔㄜˋ":"坼徹掣撤澈","ㄔㄞ":"拆釵","ㄔㄞˊ":"儕柴豺齜","ㄔㄠ":"勦抄超鈔","ㄔㄠˇ":"吵炒","ㄔㄠˊ":"嘲巢晁朝潮","ㄔㄡ":"抽","ㄔㄡˇ":"丑醜","ㄔㄡˊ":"仇儔惆愁疇稠籌綢裯躊酬","ㄔㄡˋ":"臭","ㄔㄢ":"攙","ㄔㄢˇ":"剷產諂鏟闡","ㄔㄢˊ":"儳嬋巉毚潺澶禪纏蟬蟾讒饞","ㄔㄢˋ":"懺羼顫","ㄔㄣ":"琛瞋縝","ㄔㄣˊ":"塵宸忱晨沉臣諶辰陳","ㄔㄣˋ":"櫬疢襯讖趁","ㄔㄤ":"倀娼昌猖鯧","ㄔㄤˇ":"場廠敞氅","ㄔㄤˊ":"償嘗嚐嫦常徜腸萇長","ㄔㄤˋ":"倡唱悵暢","ㄔㄥ":"撐瞠稱","ㄔㄥˇ":"逞騁","ㄔㄥˊ":"丞乘呈城懲成承橙澄程誠","ㄔㄥˋ":"秤","ㄔㄨ":"出初齣","ㄔㄨˇ":"儲杵楚楮礎褚","ㄔㄨˊ":"廚櫥芻躇鋤除雛","ㄔㄨˋ":"怵歜畜矗絀處觸黜","ㄔㄨㄛ":"戳","ㄔㄨㄛˋ":"綽輟齪","ㄔㄨㄞ":"揣","ㄔㄨㄞˋ":"啜踹","ㄔㄨㄟ":"吹炊","ㄔㄨㄟˊ":"垂捶椎槌箠錘鎚陲","ㄔㄨㄢ":"川穿","ㄔㄨㄢˇ":"喘舛","ㄔㄨㄢˊ":"傳船","ㄔㄨㄢˋ":"串釧","ㄔㄨㄣ":"春","ㄔㄨㄣˇ":"蠢","ㄔㄨㄣˊ":"唇淳純脣醇鶉","ㄔㄨㄤ":"瘡窗","ㄔㄨㄤˇ":"闖","ㄔㄨㄤˊ":"幢床","ㄔㄨㄤˋ":"創愴","ㄔㄨㄥ":"充憧沖舂衝","ㄔㄨㄥˇ":"寵","ㄔㄨㄥˊ":"崇虫蟲","ㄕ":"失尸屍師施溼濕獅虱蝨詩","ㄕˇ":"使史始屎矢豕駛","ㄕˊ":"十塒實拾時石蝕食","ㄕˋ":"世事仕似侍勢嗜噬士奭室市式弒恃拭是柿氏示筮舐螫視試誓識豉軾逝適釋飾","ㄕㄚ":"剎殺沙煞砂紗莎裟鯊","ㄕㄚˇ":"傻","ㄕㄚˋ":"廈霎","ㄕㄜ":"奢賒","ㄕㄜˇ":"捨舍","ㄕㄜˊ":"舌蛇","ㄕㄜˋ":"射懾攝歙涉社設赦麝","ㄕㄞ":"篩","ㄕㄞˋ":"晒曬","ㄕㄟˊ":"誰","ㄕㄠ":"捎梢燒稍","ㄕㄠˇ":"少","ㄕㄠˊ":"勺芍韶","ㄕㄠˋ":"哨紹邵","ㄕㄡ":"收","ㄕㄡˇ":"守手首","ㄕㄡˋ":"受售壽授狩獸瘦綬","ㄕㄢ":"刪姍山搧杉柵潸煽珊縿羶舢芟衫跚","ㄕㄢˇ":"閃陝","ㄕㄢˋ":"善扇擅汕疝繕膳訕贍鱔","ㄕㄣ":"伸呻娠深申砷紳莘身","ㄕㄣˇ":"哂嬸審沈瀋","ㄕㄣˊ":"什神","ㄕㄣˋ":"慎滲甚脤腎蜃","ㄕㄤ":"傷商殤觴","ㄕㄤˇ":"晌賞","ㄕㄤˋ":"上尚","ㄕㄥ":"升昇牲生甥笙聲陞","ㄕㄥˇ":"省","ㄕㄥˊ":"繩","ㄕㄥˋ":"剩勝盛聖賸","ㄕㄨ":"倏叔抒書梳樞橾殊淑疏舒菽蔬輸","ㄕㄨˇ":"屬暑曙署薯藷蜀黍鼠","ㄕㄨˊ":"塾孰熟贖","ㄕㄨˋ":"墅庶恕戍數朮束樹漱術豎述","ㄕㄨㄚ":"刷","ㄕㄨㄚˇ":"耍","ㄕㄨㄛ":"說","ㄕㄨㄛˋ":"妁朔爍碩鑠","ㄕㄨㄞ":"摔衰","ㄕㄨㄞˇ":"甩","ㄕㄨㄞˋ":"帥蟀","ㄕㄨㄟˇ":"水","ㄕㄨㄟˋ":"睡稅","ㄕㄨㄢ":"拴栓閂","ㄕㄨㄢˋ":"涮","ㄕㄨㄣˇ":"吮","ㄕㄨㄣˋ":"瞬舜順","ㄕㄨㄤ":"孀雙霜","ㄕㄨㄤˇ":"塽爽","ㄖˋ":"日","ㄖㄜˇ":"惹","ㄖㄜˋ":"熱","ㄖㄠˇ":"擾","ㄖㄠˊ":"嬈橈饒","ㄖㄠˋ":"繞","ㄖㄡˊ":"揉柔蹂鞣","ㄖㄡˋ":"肉","ㄖㄢˇ":"冉染苒","ㄖㄢˊ":"然燃髯","ㄖㄣˇ":"忍稔荏","ㄖㄣˊ":"人仁壬","ㄖㄣˋ":"仞任刃妊紉衽認軔韌飪","ㄖㄤˇ":"嚷壤攘","ㄖㄤˊ":"瓤禳","ㄖㄤˋ":"讓","ㄖㄥ":"扔","ㄖㄥˊ":"仍","ㄖㄨˇ":"乳汝辱","ㄖㄨˊ":"儒嚅如孺濡燸茹蠕","ㄖㄨˋ":"入褥","ㄖㄨㄛˋ":"偌弱篛若鶸","ㄖㄨㄟˇ":"蕊","ㄖㄨㄟˋ":"瑞睿銳","ㄖㄨㄢˇ":"軟阮","ㄖㄨㄣˋ":"潤閏","ㄖㄨㄥ":"茸","ㄖㄨㄥˇ":"冗","ㄖㄨㄥˊ":"容嶸戎榕榮溶熔絨蓉融鎔","ㄗ":"咨姿孜孳淄滋玆緇茲訾諮貲資輜錙髭","ㄗˇ":"姊梓滓籽紫","ㄗˋ":"字恣漬自","ㄗㄚ":"匝紮臢","ㄗㄚˇ":"咋","ㄗㄚˊ":"偺砸雜","ㄗㄜˊ":"則嘖擇澤笮責","ㄗㄜˋ":"仄","ㄗㄞ":"哉栽災","ㄗㄞˇ":"仔宰","ㄗㄞˋ":"再在載","ㄗㄟˊ":"賊鯽","ㄗㄠ":"糟遭","ㄗㄠˇ":"早棗澡藻蚤","ㄗㄠˊ":"鑿","ㄗㄠˋ":"噪灶燥皂譟躁造","ㄗㄡ":"鄒鄹陬","ㄗㄡˇ":"走","ㄗㄡˋ":"奏揍驟","ㄗㄢ":"簪","ㄗㄢˊ":"咱","ㄗㄢˋ":"瓚讚贊鏨","ㄗㄣˇ":"怎","ㄗㄤ":"臧贓髒","ㄗㄤˋ":"奘臟葬","ㄗㄥ":"增憎繒","ㄗㄥˋ":"贈","ㄗㄨ":"租","ㄗㄨˇ":"俎祖組詛阻","ㄗㄨˊ":"卒族足鏃","ㄗㄨㄛˇ":"佐左","ㄗㄨㄛˊ":"昨琢","ㄗㄨㄛˋ":"作做坐座祚","ㄗㄨㄟˇ":"嘴","ㄗㄨㄟˋ":"最罪蕞醉","ㄗㄨㄢ":"鑽","ㄗㄨㄢˇ":"纂","ㄗㄨㄣ":"尊樽遵","ㄗㄨㄣˇ":"撙","ㄗㄨㄥ":"宗棕蹤鬃","ㄗㄨㄥˇ":"傯總","ㄗㄨㄥˋ":"粽綜縱","ㄘ":"疵","ㄘˇ":"此","ㄘˊ":"慈瓷磁祠茨詞辭雌","ㄘˋ":"伺刺次賜","ㄘㄚ":"擦","ㄘㄜˋ":"側冊廁惻測策","ㄘㄞ":"猜","ㄘㄞˇ":"彩採睬綵踩采","ㄘㄞˊ":"才材纔裁財","ㄘㄞˋ":"菜蔡","ㄘㄠ":"操糙","ㄘㄠˇ":"草","ㄘㄠˊ":"嘈曹槽漕","ㄘㄡˋ":"湊輳","ㄘㄢ":"參餐","ㄘㄢˇ":"慘","ㄘㄢˊ":"慚殘蠶","ㄘㄢˋ":"孱摻燦璨","ㄘㄣˊ":"岑涔","ㄘㄤ":"倉傖滄艙蒼","ㄘㄤˊ":"藏","ㄘㄥˊ":"層曾","ㄘㄨ":"粗","ㄘㄨˋ":"促簇蹙蹴醋","ㄘㄨㄛ":"搓撮磋蹉","ㄘㄨㄛˊ":"嵯","ㄘㄨㄛˋ":"厝挫措銼錯","ㄘㄨㄟ":"催崔摧","ㄘㄨㄟˇ":"璀","ㄘㄨㄟˋ":"悴淬瘁粹翠脆萃","ㄘㄨㄢˋ":"爨竄篡","ㄘㄨㄣ":"村皴","ㄘㄨㄣˇ":"忖","ㄘㄨㄣˊ":"存","ㄘㄨㄣˋ":"吋寸","ㄘㄨㄥ":"匆囪樅聰蔥","ㄘㄨㄥˊ":"叢從淙","ㄙ":"司嘶廝思撕斯私絲鷥","ㄙˇ":"死","ㄙˋ":"兕嗣四姒寺巳泗祀耜肆飼駟","ㄙㄚ":"撒","ㄙㄚˇ":"灑","ㄙㄚˋ":"卅薩颯","ㄙㄜˋ":"嗇圾澀瑟穡色","ㄙㄞ":"塞腮鰓","ㄙㄞˋ":"賽","ㄙㄠ":"搔繅騷","ㄙㄠˇ":"嫂掃","ㄙㄡ":"搜艘蒐颼餿","ㄙㄡˇ":"叟嗾擻藪","ㄙㄡˋ":"嗽","ㄙㄢ":"三","ㄙㄢˇ":"傘糝","ㄙㄢˋ":"散","ㄙㄣ":"森","ㄙㄤ":"桑","ㄙㄤˇ":"嗓","ㄙㄤˋ":"喪","ㄙㄥ":"僧","ㄙㄨ":"囌甦穌蘇酥","ㄙㄨˊ":"俗","ㄙㄨˋ":"嗉塑夙宿溯簌粟素肅訴速","ㄙㄨㄛ":"唆娑梭簑縮蓑","ㄙㄨㄛˇ":"所瑣索鎖","ㄙㄨㄟ":"睢綏雖","ㄙㄨㄟˇ":"髓","ㄙㄨㄟˊ":"隋隨","ㄙㄨㄟˋ":"歲燧碎祟穗誶遂邃隧","ㄙㄨㄢ":"痠酸","ㄙㄨㄢˋ":"算蒜","ㄙㄨㄣ":"孫蓀飧","ㄙㄨㄣˇ":"損榫筍","ㄙㄨㄥ":"崧嵩忪松淞鬆","ㄙㄨㄥˇ":"悚慫聳","ㄙㄨㄥˋ":"宋訟誦送頌","ㄚ":"阿","ㄛ":"喔噢","ㄛˊ":"哦","ㄜ":"婀","ㄜˊ":"俄娥峨蛾訛額鵝","ㄜˋ":"厄呃噩堊惡愕扼萼詻軛遏鄂鍔顎餓鱷","ㄞ":"哀哎唉噯埃挨欸","ㄞˇ":"矮藹靄","ㄞˊ":"捱皚","ㄞˋ":"愛曖璦礙艾閡隘","ㄠ":"凹","ㄠˇ":"媼拗襖","ㄠˊ":"嗷敖熬翱聱遨鏖鼇","ㄠˋ":"傲奧懊澳","ㄡ":"歐毆甌鷗","ㄡˇ":"偶嘔耦藕","ㄢ":"安庵氨菴諳鞍鵪","ㄢˇ":"俺銨","ㄢˋ":"岸按暗案黯","ㄣ":"恩","ㄣˊ":"嗯","ㄤ":"骯","ㄤˊ":"昂","ㄤˋ":"盎","ㄥ":"鞥","ㄦˇ":"洱爾耳邇餌","ㄦˊ":"儿兒而","ㄦˋ":"二貳","ㄧ":"一伊依咿噫壹揖漪衣醫","ㄧˇ":"乙以倚偯已旖椅矣蟻","ㄧˊ":"儀咦圯夷姨宜彝怡栘沂疑痍移胰訑貽迆迤遺頤飴","ㄧˋ":"亦佚佾億刈劓囈奕屹帟弈弋役意憶懿抑易毅浥液溢異疫益睪縊繹義羿翌翳翼肄臆藝蜴裔詣誼譯議軼逸邑鎰驛","ㄧㄚ":"丫壓押椏鴉鴨","ㄧㄚˇ":"啞雅","ㄧㄚˊ":"崖涯牙琊芽蚜衙","ㄧㄚˋ":"亞氬訝軋","ㄧㄛ":"唷喲","ㄧㄝ":"噎掖暍椰","ㄧㄝˇ":"也冶吔野","ㄧㄝˊ":"揶爺耶","ㄧㄝˋ":"夜曄曳業腋葉謁鄴靨頁","ㄧㄠ":"吆夭妖腰邀","ㄧㄠˇ":"咬杳窈舀","ㄧㄠˊ":"堯姚搖榣爻瑤窯肴謠遙餚","ㄧㄠˋ":"曜耀藥要鑰鷂","ㄧㄡ":"優幽悠憂攸","ㄧㄡˇ":"友有牖莠酉黝","ㄧㄡˊ":"尢尤油游猶猷由疣遊郵鈾魷","ㄧㄡˋ":"佑侑又右囿宥幼柚祐誘釉鼬","ㄧㄢ":"嫣淹湮焉煙胭腌菸醃","ㄧㄢˇ":"偃儼兗奄掩演眼縯衍郾魘鼴","ㄧㄢˊ":"嚴妍岩巖延檐沿炎癌研筵簷言閻顏鹽","ㄧㄢˋ":"厭咽唁嚥堰宴彥晏焰燄燕硯艷諺豔贗釅雁饜驗","ㄧㄣ":"因姻慇殷氤茵蔭陰音","ㄧㄣˇ":"尹引癮蚓隱飲","ㄧㄣˊ":"吟垠夤寅淫鄞銀霪","ㄧㄣˋ":"印胤","ㄧㄤ":"央殃泱秧鞅鴦","ㄧㄤˇ":"仰氧癢養","ㄧㄤˊ":"佯徉揚暘楊洋烊煬瘍羊鍚陽颺","ㄧㄤˋ":"怏恙樣漾","ㄧㄥ":"嚶嬰應櫻瑛瓔纓罌膺英鶯鷹鸚","ㄧㄥˇ":"影穎郢","ㄧㄥˊ":"塋嬴楹瀛熒營瑩盈縈螢蠅贏迎","ㄧㄥˋ":"映硬","ㄨ":"嗚圬屋巫汙污烏誣鎢","ㄨˇ":"五伍侮午嫵憮捂武舞鵡","ㄨˊ":"吳吾唔梧毋無蕪蜈鼯","ㄨˋ":"兀務勿塢寤悟戊晤物誤霧騖","ㄨㄚ":"哇媧挖窪蛙","ㄨㄚˇ":"瓦","ㄨㄚˊ":"娃","ㄨㄚˋ":"襪","ㄨㄛ":"倭撾渦窩萵蝸","ㄨㄛˇ":"我","ㄨㄛˋ":"握擭斡沃渥臥齷","ㄨㄞ":"歪","ㄨㄞˇ":"崴","ㄨㄞˋ":"外","ㄨㄟ":"偎威煨萎逶","ㄨㄟˇ":"偉偽委娓尾洧猥痿緯葦諉鮪","ㄨㄟˊ":"危唯圍圩巍帷幃微惟桅濰維薇違闈韋","ㄨㄟˋ":"位味喂尉慰未渭為畏胃蔚蝟衛褽謂餵魏","ㄨㄢ":"剜彎灣蜿豌","ㄨㄢˇ":"婉宛惋挽晚皖碗綰輓","ㄨㄢˊ":"丸完汍玩頑","ㄨㄢˋ":"腕萬","ㄨㄣ":"塭溫瘟","ㄨㄣˇ":"刎吻抆穩紊","ㄨㄣˊ":"文玟紋聞蚊雯","ㄨㄣˋ":"問汶","ㄨㄤ":"汪","ㄨㄤˇ":"往惘枉網罔輞魍","ㄨㄤˊ":"亡王","ㄨㄤˋ":"妄忘旺望","ㄨㄥ":"嗡翁","ㄨㄥˇ":"蓊","ㄨㄥˋ":"甕","ㄩ":"淤瘀紆迂","ㄩˇ":"予圄圉宇嶼庾敔禹羽與語雨齬","ㄩˊ":"于余俞妤娛愉愚揄於榆歟渝漁瑜盂禺竽腴臾萸虞蝓褕覦諛輿逾隅雩餘魚","ㄩˋ":"喻域堉嫗寓峪御愈慾昱欲毓浴澦煜燠獄玉瘉癒禦籲聿育芋裕諭譽豫遇郁預馭鬱","ㄩㄝ":"曰約","ㄩㄝˋ":"刖岳嶽悅月玥籥粵越躍軏閱","ㄩㄢ":"冤淵鳶鴛","ㄩㄢˇ":"遠","ㄩㄢˊ":"元原員園圓垣援沅湲源爰猿緣袁轅騵","ㄩㄢˋ":"媛怨愿苑院願","ㄩㄣ":"暈氳","ㄩㄣˇ":"允隕","ㄩㄣˊ":"云勻昀筠紜耘芸雲","ㄩㄣˋ":"孕慍熨蘊運醞韻","ㄩㄥ":"佣傭壅庸慵擁臃邕鄘雍","ㄩㄥˇ":"俑勇恿永泳涌湧甬蛹詠踴","ㄩㄥˋ":"用"};
+const ZY_PH={"一數":"ㄧ ㄕㄨˇ","一隻":"ㄧ ㄓ","一點":"ㄧ ㄉㄧㄢˇ","丑角":"ㄔㄡˇ ㄐㄩㄝˊ","丞相":"ㄔㄥˊ ㄒㄧㄤˋ","丫頭":"ㄧㄚ ˙ㄊㄡ","么麼":"ㄧㄠ ㄇㄛˊ","乩勣":"ㄐㄧ ㄐㄧˋ","乾淨":"ㄍㄢ ㄐㄧㄥˋ","乾燥":"ㄍㄢ ㄗㄠˋ","了解":"ㄌㄧㄠˇ ㄐㄧㄝˇ","似乎":"ㄙˋ ㄏㄨ","作為":"ㄗㄨㄛˋ ㄨㄟˊ","供應":"ㄍㄨㄥ ㄧㄥˋ","便宜":"ㄆㄧㄢˊ ˙ㄧ","倒塌":"ㄉㄠˇ ㄊㄚ","倒數":"ㄉㄠˋ ㄕㄨˇ","倒閉":"ㄉㄠˇ ㄅㄧˋ","值得":"ㄓˊ ˙ㄉㄜ","假日":"ㄐㄧㄚˋ ㄖˋ","傢伙":"ㄐㄧㄚ ˙ㄏㄨㄛ","僕匍":"ㄆㄨ ㄆㄨˊ","充分":"ㄔㄨㄥ ㄈㄣˋ","刀把":"ㄉㄠ ㄅㄚˋ","切割":"ㄑㄧㄝ ㄍㄜ","切口":"ㄑㄧㄝ ㄎㄡˇ","切斷":"ㄑㄧㄝ ㄉㄨㄢˋ","划劃":"ㄏㄨㄚˊ ㄏㄨㄚˊ","劊匱":"ㄍㄨㄟˋ ㄎㄨㄟˋ","勉強":"ㄇㄧㄢˇ ㄑㄧㄤˇ","匝紮":"ㄗㄚ ㄓㄚ","卷捲":"ㄐㄩㄢˋ ㄐㄩㄢˋ","參與":"ㄘㄢ ㄩˋ","反應":"ㄈㄢˇ ㄧㄥˋ","取得":"ㄑㄩˇ ㄉㄜˊ","吒喳":"ㄓㄚˋ ㄓㄚ","君子":"ㄐㄩㄣ ㄗˇ","吞沒":"ㄊㄨㄣ ㄇㄛˋ","呵喝":"ㄏㄜ ㄏㄜˋ","哪個":"ㄋㄚˇ ˙ㄍㄜ","啞巴":"ㄧㄚˇ ˙ㄅㄚ","喔喔":"ㄨㄛ ㄨㄛ","嗜好":"ㄕˋ ㄏㄠˋ","嘩啦":"ㄏㄨㄚ ㄌㄚ","嘴巴":"ㄗㄨㄟˇ ˙ㄅㄚ","嚕擄":"ㄌㄨ ㄌㄨˇ","埋怨":"ㄇㄢˊ ㄩㄢˋ","好奇":"ㄏㄠˋ ㄑㄧˊ","妻子":"ㄑㄧ ㄗˇ","婆婆":"ㄆㄛˊ ˙ㄆㄛ","子女":"ㄗˇ ㄋㄩˇ","子彈":"ㄗˇ ㄉㄢˋ","家長":"ㄐㄧㄚ ㄓㄤˇ","對應":"ㄉㄨㄟˋ ㄧㄥˋ","對稱":"ㄉㄨㄟˋ ㄔㄣˋ","尾巴":"ㄨㄟˇ ˙ㄅㄚ","差別":"ㄔㄚ ㄅㄧㄝˊ","差異":"ㄔㄚ ㄧˋ","差距":"ㄔㄚ ㄐㄩˋ","幀政":"ㄓㄣ ㄓㄥˋ","干擾":"ㄍㄢ ㄖㄠˇ","幾格":"ㄐㄧˇ ㄍㄜˊ","廉頗":"ㄌㄧㄢˊ ㄆㄛˇ","弟子":"ㄉㄧˋ ㄗˇ","弟弟":"ㄉㄧˋ ˙ㄉㄧ","彈琴":"ㄊㄢˊ ㄑㄧㄣˊ","彈簧":"ㄊㄢˊ ㄏㄨㄤˊ","彷彿":"ㄈㄤˇ ㄈㄨˊ","得到":"ㄉㄜˊ ㄉㄠˋ","恐嚇":"ㄎㄨㄥˇ ㄏㄜˋ","恰當":"ㄑㄧㄚˋ ㄉㄤˋ","意思":"ㄧˋ ˙ㄙ","應用":"ㄧㄥˋ ㄩㄥˋ","懶散":"ㄌㄢˇ ㄙㄢˇ","成為":"ㄔㄥˊ ㄨㄟˊ","成長":"ㄔㄥˊ ㄓㄤˇ","挑戰":"ㄊㄧㄠˇ ㄓㄢˋ","挑逗":"ㄊㄧㄠˇ ㄉㄡˋ","振興":"ㄓㄣˋ ㄒㄧㄥ","捱皚":"ㄞ ㄞˊ","攪和":"ㄐㄧㄠˇ ˙ㄏㄨㄛ","敢桿":"ㄍㄢˇ ㄍㄢ","散發":"ㄙㄢˋ ㄈㄚˋ","數一":"ㄕㄨˇ ㄧ","數數":"ㄕㄨˇ ㄕㄨˇ","星期":"ㄒㄧㄥ ㄑㄧˊ","暈倒":"ㄩㄣ ㄉㄠˇ","暑假":"ㄕㄨˇ ㄐㄧㄚˋ","更換":"ㄍㄥ ㄏㄨㄢˋ","更新":"ㄍㄥ ㄒㄧㄣ","更迭":"ㄍㄥ ㄉㄧㄝˊ","會計":"ㄎㄨㄞˋ ㄐㄧˋ","杉柵":"ㄕㄢ ㄓㄚˋ","杏興":"ㄒㄧㄥˋ ㄒㄧㄥ","村長":"ㄘㄨㄣ ㄓㄤˇ","枕頭":"ㄓㄣˇ ˙ㄊㄡ","柵欄":"ㄓㄚˋ ㄌㄢˊ","校長":"ㄒㄧㄠˋ ㄓㄤˇ","格長":"ㄍㄜˊ ㄔㄤˊ","栽種":"ㄗㄞ ㄓㄨㄥˋ","桿狀":"ㄍㄢ ㄓㄨㄤˋ","樂師":"ㄩㄝˋ ㄕ","歉縴":"ㄑㄧㄢˋ ㄒㄧㄢ","歸還":"ㄍㄨㄟ ㄏㄨㄢˊ","比長":"ㄅㄧˇ ㄔㄤˊ","洋行":"ㄧㄤˊ ㄏㄤˊ","渾琿":"ㄏㄨㄣˊ ㄏㄨㄟ","漂亮":"ㄆㄧㄠˋ ㄌㄧㄤˋ","潑頗":"ㄆㄛ ㄆㄛˇ","為主":"ㄨㄟˊ ㄓㄨˇ","為止":"ㄨㄟˊ ㄓˇ","照片":"ㄓㄠˋ ㄆㄧㄢ","猙癥":"ㄓㄥ ㄓㄥˋ","獰苧":"ㄋㄧㄥˊ ㄓㄨˋ","獲得":"ㄏㄨㄛˋ ㄉㄜˊ","王子":"ㄨㄤˊ ㄗˇ","生長":"ㄕㄥ ㄓㄤˇ","畋鈿":"ㄊㄧㄢˊ ㄉㄧㄢˋ","番茄":"ㄈㄢ ㄑㄧㄝˊ","當天":"ㄉㄤˋ ㄊㄧㄢ","發醱":"ㄈㄚ ㄆㄛˋ","的當":"ㄉㄧˊ ㄉㄤˋ","盞輾":"ㄓㄢˇ ㄋㄧㄢˇ","相似":"ㄒㄧㄤ ㄙˋ","相機":"ㄒㄧㄤˋ ㄐㄧ","睡著":"ㄕㄨㄟˋ ㄓㄠˊ","睡覺":"ㄕㄨㄟˋ ㄐㄧㄠˋ","睢綏":"ㄙㄨㄟ ㄙㄨㄟˊ","瞋縝":"ㄔㄣ ㄓㄣˇ","瞟縹":"ㄆㄧㄠˇ ㄆㄧㄠ","石頭":"ㄕˊ ˙ㄊㄡ","磨難":"ㄇㄛˊ ㄋㄢˋ","禦籲":"ㄩˋ ㄒㄩ","禾紇":"ㄏㄜˊ ㄍㄜ","種植":"ㄓㄨㄥˋ ㄓˊ","稱為":"ㄔㄥ ㄨㄟˊ","空格":"ㄎㄨㄥˋ ㄍㄜˊ","空白":"ㄎㄨㄥˋ ㄅㄞˊ","空閒":"ㄎㄨㄥˋ ㄒㄧㄢˊ","空隙":"ㄎㄨㄥˋ ㄒㄧˋ","竭盡":"ㄐㄧㄝˊ ㄐㄧㄣˋ","箭桿":"ㄐㄧㄢˋ ㄍㄢ","紮實":"ㄓㄚ ㄕˊ","紮營":"ㄓㄚ ㄧㄥˊ","累積":"ㄌㄟˇ ㄐㄧ","累計":"ㄌㄟˇ ㄐㄧˋ","給予":"ㄐㄧˇ ㄩˇ","給與":"ㄐㄧˇ ㄩˇ","縲纍":"ㄌㄟˊ ㄌㄟˋ","罐頭":"ㄍㄨㄢˋ ˙ㄊㄡ","肚子":"ㄉㄨˇ ˙ㄗ","胰訑":"ㄧˊ ㄧˋ","興奮":"ㄒㄧㄥ ㄈㄣˋ","興起":"ㄒㄧㄥ ㄑㄧˇ","舌頭":"ㄕㄜˊ ˙ㄊㄡ","舔靦":"ㄊㄧㄢˇ ㄇㄧㄢˇ","舶蔔":"ㄅㄛˊ ˙ㄅㄛ","船長":"ㄔㄨㄢˊ ㄓㄤˇ","艾閡":"ㄞˋ ㄏㄜˊ","苦難":"ㄎㄨˇ ㄋㄢˋ","莧蜆":"ㄒㄧㄢˋ ㄒㄧㄢˇ","華譁":"ㄏㄨㄚˊ ㄏㄨㄚ","蘚銑":"ㄒㄧㄢˇ ㄒㄧˇ","蘿蔔":"ㄌㄨㄛˊ ˙ㄅㄛ","虎將":"ㄏㄨˇ ㄐㄧㄤˋ","處理":"ㄔㄨˇ ㄌㄧˇ","處罰":"ㄔㄨˇ ㄈㄚˊ","行為":"ㄒㄧㄥˊ ㄨㄟˊ","要求":"ㄧㄠ ㄑㄧㄡˊ","覺得":"ㄐㄩㄝˊ ˙ㄉㄜ","角色":"ㄐㄩㄝˊ ㄙㄜˋ","訌鬨":"ㄏㄨㄥˋ ㄏㄨㄥˇ","訐詰":"ㄐㄧㄝˊ ㄐㄧˊ","記得":"ㄐㄧˋ ˙ㄉㄜ","詖賁":"ㄅㄧˋ ㄅㄣ","詢馴":"ㄒㄩㄣˊ ㄒㄩㄣˋ","認為":"ㄖㄣˋ ㄨㄟˊ","誚譙":"ㄑㄧㄠˋ ㄑㄧㄠˊ","調侃":"ㄊㄧㄠˊ ㄎㄢˇ","調劑":"ㄊㄧㄠˊ ㄐㄧˋ","調整":"ㄊㄧㄠˊ ㄓㄥˇ","調羹":"ㄊㄧㄠˊ ㄍㄥ","豺齜":"ㄔㄞˊ ㄗ","賊鯽":"ㄗㄟˊ ㄐㄧˋ","起哄":"ㄑㄧˇ ㄏㄨㄥˋ","跌倒":"ㄉㄧㄝˊ ㄉㄠˇ","蹄銻":"ㄊㄧˊ ㄊㄧ","較為":"ㄐㄧㄠˋ ㄨㄟˊ","較長":"ㄐㄧㄠˋ ㄔㄤˊ","返釩":"ㄈㄢˇ ㄈㄢˊ","迪鏑":"ㄉㄧˊ ㄉㄧ","迫釙":"ㄆㄛˋ ㄆㄛ","這個":"ㄓㄜˋ ˙ㄍㄜ","適應":"ㄕˋ ㄧㄥˋ","還給":"ㄏㄨㄢˊ ㄍㄟˇ","那個":"ㄋㄚˋ ˙ㄍㄜ","部分":"ㄅㄨˋ ㄈㄣˋ","郵差":"ㄧㄡˊ ㄔㄞ","鄗鎬":"ㄏㄠˋ ㄍㄠˇ","酈鎘":"ㄌㄧˋ ㄍㄜˊ","重新":"ㄔㄨㄥˊ ㄒㄧㄣ","重疊":"ㄔㄨㄥˊ ㄉㄧㄝˊ","重複":"ㄔㄨㄥˊ ㄈㄨˋ","重返":"ㄔㄨㄥˊ ㄈㄢˇ","重逢":"ㄔㄨㄥˊ ㄈㄥˊ","銀行":"ㄧㄣˊ ㄏㄤˊ","錚鯖":"ㄓㄥ ㄑㄧㄥ","長大":"ㄓㄤˇ ㄉㄚˋ","長短":"ㄔㄤˊ ㄉㄨㄢˇ","間隔":"ㄐㄧㄢˋ ㄍㄜˊ","閣閤":"ㄍㄜˊ ㄏㄜˊ","闋闕":"ㄑㄩㄝˋ ㄑㄩㄝ","關卡":"ㄍㄨㄢ ㄑㄧㄚˇ","霤餾":"ㄌㄧㄡˋ ㄌㄧㄡˊ","鞋頡":"ㄒㄧㄝˊ ㄐㄧㄝˊ","音樂":"ㄧㄣ ㄩㄝˋ","響應":"ㄒㄧㄤˇ ㄧㄥˋ","頭髮":"ㄊㄡˊ ㄈㄚˇ","類似":"ㄌㄟˋ ㄙˋ","餅乾":"ㄅㄧㄥˇ ㄍㄢ","首都":"ㄕㄡˇ ㄉㄨ","馴鹿":"ㄒㄩㄣˋ ㄌㄨˋ","骨頭":"ㄍㄨˇ ˙ㄊㄡ","高麗":"ㄍㄠ ㄌㄧˊ","鬍鵠":"ㄏㄨˊ ㄍㄨˇ"};
 
 /* ==================== 注音開關 ==================== */
 // 國字右邊加直式注音。不加的地方:家長管理區、下拉選單、輸入框、畫布/圖形,以及標了 .nozy 的元素
@@ -4518,6 +5109,7 @@ render();
 applyGentle();
 ["wordGrade","todayGrade"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=String(childGrade());});
 renderZh();
+fillAutoCfg();
 checkShareHash();
 setTimeout(checkFirstSetup,400);
 addEventListener("hashchange",checkShareHash);
