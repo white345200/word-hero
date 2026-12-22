@@ -503,6 +503,25 @@ html.kid main>footer{order:99}
 #parentTools .navtools{gap:6px}
 #sec-parent details{margin-top:10px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 12px}
 .panel.collapsed>h2{margin-bottom:0}
+.rv-box{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:var(--card2);border:2px solid var(--border);border-radius:14px;padding:10px 12px;margin:8px 0}
+.rv-box.ex{border-color:var(--btn)}
+.rv-box b{font-size:17px}
+.rv-box .small{flex:1 1 180px}
+.rv-box .rv-chars{flex:1 1 180px;font-size:22px;line-height:1.6}
+.rv-box button{margin:0;font-size:17px;padding:10px 16px}
+.rv-tag{text-align:center;font-size:14px;color:var(--muted);margin:4px 0 -6px}
+.kh-exam{display:inline-block;background:var(--card2);border:2px solid var(--btn);border-radius:999px;padding:5px 14px;margin:8px 0 2px;font-size:16px;font-weight:bold}
+#sec-parent details>summary{cursor:pointer;font-weight:bold;font-size:16px;padding:4px 0}
+#sec-parent details h3{margin:14px 0 4px}
+.ex-st{background:var(--card2);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:15px;line-height:1.6}
+.ex-row{display:flex;flex-wrap:wrap;gap:0 12px}
+.ex-row>span{flex:1 1 160px}
+.ex-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.ex-chip{display:inline-flex;align-items:center;gap:6px;margin:0;padding:7px 11px;border:2px solid var(--border);border-radius:12px;background:var(--card2);font-weight:normal;font-size:15px;cursor:pointer}
+.ex-chip input{width:auto;margin:0}
+.ex-chip.on{border-color:var(--btn);background:var(--btn);color:var(--btn-text);font-weight:bold}
+.pz-mini{font-size:13px;padding:6px 10px;background:var(--btn2);color:var(--btn2-text)}
+#pzCfgBox select,#examCfgBox select{max-width:100%}
 @media print{#kidBar,#kidHome{display:none!important}}
 #modal{position:fixed;inset:0;max-width:100vw;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:80;padding:14px}
 #modal.show{display:flex}
@@ -1016,6 +1035,7 @@ html.kid main>footer{order:99}
 <h2>🔢 數學冒險</h2>
 <p class="small">1~6 年級單元名稱參考翰林版課本順序(一~四年級依均一「類翰林版」目錄、五~六年級依翰林 114 學年度),題目由程式自動出題,和課本題目不同。每回 10 題,答對一樣有金幣、零件、拼圖和寵物經驗。⭐ 是孩子設定的年級。</p>
 <div id="mathSetup">
+<div id="mathToday"></div>
 <div class="wl-grades" id="mathGrades"></div>
 <h3 id="mathSem1H">📗 一年級上學期</h3><div class="unit-grid" id="mathUnits1"></div>
 <h3 id="mathSem2H">📘 一年級下學期</h3><div class="unit-grid" id="mathUnits2"></div>
@@ -1033,6 +1053,7 @@ html.kid main>footer{order:99}
 <div class="stat">📝 題目<b id="mathProg">1/10</b></div>
 <div class="stat">✅ 答對<b id="mathOk">0</b></div>
 </div>
+<div id="mathSrcTag" class="rv-tag hidden"></div>
 <div id="mathQ" class="math-q"></div>
 <div style="text-align:center"><button onclick="mathSpeak()">🔊 讀題給我聽</button></div>
 <div id="mathA" class="math-a"></div>
@@ -1077,6 +1098,8 @@ html.kid main>footer{order:99}
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
 <div id="parentTools"></div>
 <div id="kidCfgBox"></div>
+<details id="examBox"><summary>📝 考前複習(期中考、期末考)</summary><div id="examCfgBox"></div></details>
+<details id="pzBox"><summary>🖨️ 列印練習卷・✏️ 修正課本內容</summary><div id="pzCfgBox"></div></details>
 <div id="parentMoved"></div>
 </section>
 </main>
@@ -1086,7 +1109,7 @@ html.kid main>footer{order:99}
 
 <script>
 /* ==================== 帳號系統 ==================== */
-const PROFILE_KEYS=['wh_mem','wh_bank_v1','wh_zh','wh_autoNext','wh_focusLog','wh_focusCfg','wh_focusSeed','wh_today','wh_todayOnly','wh_zy','wh_words','wh_review','wh_unlocked','wh_score','wh_coins','wh_bestiary','wh_badges','wh_inv','wh_stats','wh_daily','wh_streak','wh_parts','wh_built','wh_puzzleGot','wh_puzzleDone','wh_pet','wh_grade1_seeded_v2','wh_rushRec','wh_mathRec','wh_avatar','wh_storyRead','wh_kidCfg','wh_kidDay'];
+const PROFILE_KEYS=['wh_mem','wh_bank_v1','wh_zh','wh_autoNext','wh_focusLog','wh_focusCfg','wh_focusSeed','wh_today','wh_todayOnly','wh_zy','wh_words','wh_review','wh_unlocked','wh_score','wh_coins','wh_bestiary','wh_badges','wh_inv','wh_stats','wh_daily','wh_streak','wh_parts','wh_built','wh_puzzleGot','wh_puzzleDone','wh_pet','wh_grade1_seeded_v2','wh_rushRec','wh_mathRec','wh_avatar','wh_storyRead','wh_kidCfg','wh_kidDay','wh_exam','wh_mathSr'];
 let profiles=JSON.parse(localStorage.getItem("wh_profiles")||'null');
 if(!profiles){profiles={list:[{id:"default",name:"小勇者",emoji:"🧒"}]};localStorage.setItem("wh_profiles",JSON.stringify(profiles));}
 let currentProfile=localStorage.getItem("wh_current_profile")||"default";
@@ -2193,6 +2216,29 @@ function nicePrompt(text,def,opt){return msgOpen(Object.assign({kind:"prompt",te
 /* ===== 孩子首頁:今天的任務(英文 → 國語 → 數學)+ 分區顯示 ===== */
 function lsObj(k){try{return JSON.parse(localStorage.getItem(k)||"{}")||{};}catch(e){return {};}}
 const kidOn=localStorage.getItem("wh_kidHome")!=="0";
+/* ==================== 📝 考前複習・間隔複習:狀態 ==================== */
+let exam=Object.assign({on:false,name:"期末考",date:"",zh:[],ma:[]},lsObj("wh_exam"));
+if(!Array.isArray(exam.zh))exam.zh=[];if(!Array.isArray(exam.ma))exam.ma=[];
+if(!exam.prog||!exam.prog.z||!exam.prog.m)exam.prog={z:{},m:{}};
+function saveExam(){localStorage.setItem("wh_exam",JSON.stringify(exam));}
+let mathSr=lsObj("wh_mathSr");
+function saveMathSr(){localStorage.setItem("wh_mathSr",JSON.stringify(mathSr));}
+const SR_DAYS=[1,3,7,14,30];
+function srStep(e,ok){ // e = [等級, 下次複習日];答對 → 間隔拉長(1、3、7、14、30 天),答錯 → 明天再來
+ const t=today();
+ if(!ok)return [0,addDays(t,1)];
+ if(e&&e[1]>t)return e; // 還沒到期就答對:不提早升級
+ const lv=Math.min(SR_DAYS.length,(e?e[0]:0)+1);
+ return [lv,addDays(t,SR_DAYS[lv-1])];
+}
+function wSample(arr,wt,n){ // 依權重抽 n 個、不重複
+ const w=arr.map(x=>({x,w:Math.max(.05,wt(x))})),out=[];
+ while(out.length<n&&w.length){let r=Math.random()*w.reduce((a,b)=>a+b.w,0),j=0;for(;j<w.length-1;j++){r-=w[j].w;if(r<=0)break;}out.push(w[j].x);w.splice(j,1);}
+ return out;
+}
+function examOn(){return !!(exam.on&&exam.date&&exam.date>=today()&&(exam.zh.length||exam.ma.length));}
+function examDays(){return Math.round((Date.parse(exam.date+"T00:00:00Z")-Date.parse(today()+"T00:00:00Z"))/864e5);}
+function examLeft(){const d=examDays();return d<=0?"就是今天":`還有 ${d} 天`;}
 let kidView="home",kidReady=false,kidHomeHtml="";
 const KID_GROUPS={
  en:{t:"🔤 英文",ids:["sec-game","sec-focus","sec-learn","sec-map","sec-rush","sec-story"],open:["sec-game"]},
@@ -2217,13 +2263,15 @@ function kidMark(k){
 function kidSem(){const m=new Date().getMonth()+1;return m>=2&&m<=7?2:1;}
 function kidZhPick(){
  const ls=zhLessons();
+ if(examOn()&&(examZhChars().length||exam.zh.includes("bpmf")))return "exam";
  if(kidCfg.zhLesson&&ls.some(l=>l.id===kidCfg.zhLesson))return kidCfg.zhLesson;
  const cur=ls.filter(l=>!l.custom&&l.b===zhDefaultBook());
  const nx=cur.find(l=>!((zhData.rec[l.id]||0)>=1));
- return nx?nx.id:(cur.length?"weak":"bpmf");
+ return nx?nx.id:(zhDueChars().length?"due":cur.length?"weak":"bpmf");
 }
-function kidZhTitle(){const id=kidZhPick();if(id==="weak")return "弱點複習";if(id==="bpmf")return "聽音找注音";const l=zhLesson(id);return l?((l.b?ZH_BOOK_NM[l.b]+" ":"")+l.title):"";}
+function kidZhTitle(){const id=kidZhPick();if(id==="exam")return `${exam.name}複習(${examLeft()})`;if(id==="due")return "複習學過的字";if(id==="weak")return "弱點複習";if(id==="bpmf")return "聽音找注音";const l=zhLesson(id);return l?((l.b?ZH_BOOK_NM[l.b]+" ":"")+l.title):"";}
 function kidMaPick(){
+ if(examOn()&&examMaUnits().length)return "exam";
  if(kidCfg.maUnit&&MATH_UNITS.some(u=>u.id===kidCfg.maUnit))return kidCfg.maUnit;
  const g=childGrade(),us=MATH_UNITS.filter(u=>u.g===g&&!/^mix/.test(u.id));
  const nx=us.filter(u=>u.sem===kidSem()).find(u=>!((mathRec[u.id]||0)>=1))||us.find(u=>!((mathRec[u.id]||0)>=1));
@@ -2231,11 +2279,16 @@ function kidMaPick(){
  const mix=g===1?"mix":"mix"+g;
  return MATH_UNITS.some(u=>u.id===mix)?mix:(us[0]||MATH_UNITS[0]).id;
 }
-function kidMaTitle(){const u=MATH_UNITS.find(x=>x.id===kidMaPick());return u?u.nm:"";}
+function kidMaTitle(){const id=kidMaPick();if(id==="exam")return `${exam.name}複習(${examLeft()})`;const u=MATH_UNITS.find(x=>x.id===id);return u?u.nm:"";}
+function kidMixNote(k){ // 每天的任務會順便帶幾題到期的舊內容
+ if(k==="zh"){const l=zhLesson(kidZhPick());if(!l)return "";const n=zhDueChars().filter(c=>!l.chars.some(x=>x.c===c.c)).length;return n?` + 複習 ${Math.min(3,n)} 個舊的字`:"";}
+ if(k==="ma"){const id=kidMaPick();if(id==="exam"||/^mix/.test(id))return "";const n=mathDueUnits().filter(u=>u.id!==id).length;return n?` + 複習 ${Math.min(3,n)} 題舊的`:"";}
+ return "";
+}
 function kidStart(k){
  if(k==="en"){focusStart();return;}
- if(k==="zh"){kidGo("zh");zhStart(kidZhPick());return;}
- if(k==="ma"){kidGo("ma");mathStart(kidMaPick());}
+ if(k==="zh"){kidGo("zh");zhStart(kidZhPick(),{mix:true});return;}
+ if(k==="ma"){kidGo("ma");mathStart(kidMaPick(),{mix:true});}
 }
 function kidStartNext(){const k=kidNext();if(k)kidStart(k);else kidGo("toys");}
 function kidAfter(k){
@@ -2283,8 +2336,8 @@ function kidRenderHome(){
  let card="";
  if(steps.length){
   const tw=todayOnly?todayWords().length:0;
-  const what=nx==="zh"?kidZhTitle():nx==="ma"?kidMaTitle():nx==="en"?(tw?`學校今天教的 ${tw} 個單字`:"新單字和複習"):"";
-  card=`<div class="kh-card"><div class="kh-title">${nx?"🌟 今天的任務":"🎉 今天的任務完成了!"}</div><div class="kh-steps">${tiles}</div>`
+  const what=nx==="zh"?kidZhTitle()+kidMixNote("zh"):nx==="ma"?kidMaTitle()+kidMixNote("ma"):nx==="en"?(tw?`學校今天教的 ${tw} 個單字`:"新單字和複習"):"";
+  card=`<div class="kh-card"><div class="kh-title">${nx?"🌟 今天的任務":"🎉 今天的任務完成了!"}</div>${examOn()?`<div class="kh-exam">📝 ${escapeHtml(exam.name)} ${examLeft()}${examDays()>0?"・每天複習一點點":"・加油!"}</div>`:""}<div class="kh-steps">${tiles}</div>`
    +(nx?`<button class="kh-go" onclick="kidStartNext()">▶ 開始${KID_SUBJ[nx].nm} <small>(約 ${KID_SUBJ[nx].min} 分鐘)</small></button><div class="kh-note">這次練習:${escapeHtml(what)}</div>`
        :`<div class="kh-done">你今天好棒!明天再來挑戰。</div><button class="kh-go" onclick="kidGo('toys')">🎁 去看我的寶物</button>`)
    +`</div>`;
@@ -2314,6 +2367,7 @@ function kidRenderCfg(){
   <select onchange="kidSetCfg('zhLesson',this.value)"><option value="">自動:照課次,拿到星星就換下一課${kidCfg.zhLesson?"":`(現在是「${escapeHtml(kidZhTitle())}」)`}</option>${zhOpts}</select>
   <label>數學練哪個單元</label>
   <select onchange="kidSetCfg('maUnit',this.value)"><option value="">自動:照單元順序,拿到星星就換下一個${kidCfg.maUnit?"":`(現在是「${escapeHtml(kidMaTitle())}」)`}</option>${maOpts}</select>
+  ${examOn()?`<p class="small" style="color:var(--accent)">📝 考前複習進行中:國語、數學的每日任務現在會改成「${escapeHtml(exam.name)}」範圍的複習,考完會自動換回來。</p>`:""}
   <p class="small">學校進度比較前面時,直接在上面選學校正在教的那一課、那個單元;選了之後會一直練同一個,要換再回來改,或改回「自動」。</p>
   <button onclick="kidResetDay()">🔄 重設今天的任務進度</button>
   <button onclick="kidSetMode(${kidOn?"false":"true"})">${kidOn?"🧩 切換成舊版完整首頁":"🏠 切換成孩子首頁(建議)"}</button>`;
@@ -2335,7 +2389,251 @@ function kidInit(){
  }
  kidReady=true;
  if(kidOn)kidGo("home");
- kidRenderCfg();
+ kidRenderCfg();examRenderCfg();pzRender();
+ if(exam.on&&exam.date&&exam.date>=today())document.getElementById("examBox").open=true;
+}
+/* ==================== 📝 考前複習:家長設定 ==================== */
+let examUi={b:0,mb:0};
+function examB(){return examUi.b||zhDefaultBook();}
+function examMb(){return examUi.mb||zhDefaultBook();}
+function examMbUnits(mb){const g=Math.ceil(mb/2),sm=mb%2?1:2;return MATH_UNITS.filter(u=>u.g===g&&u.sem===sm&&!/^mix/.test(u.id));}
+function examAfter(){
+ saveExam();examRenderCfg();pzRender();kidRenderCfg();kidRender();
+ if(!mathState)renderMathUnits();
+ if(!zhQ&&zhView.page==="home")renderZh();
+}
+function examSet(k,v){
+ if(k==="date"&&exam.date&&exam.date<today()&&v>=today())exam.prog={z:{},m:{}}; // 換成下一次考試:複習進度重新算
+ exam[k]=v;
+ if(k==="on"&&v&&!exam.zh.length&&!exam.ma.length){ // 第一次開啟:先勾好這學期全部,家長再把不考的拿掉
+  exam.zh=zhLessons().filter(l=>!l.custom&&l.b===zhDefaultBook()).map(l=>l.id);
+  exam.ma=examMbUnits(zhDefaultBook()).map(u=>u.id);
+ }
+ examAfter();
+}
+function examToggle(kind,id,on){const a=exam[kind],i=a.indexOf(id);if(on&&i<0)a.push(id);if(!on&&i>=0)a.splice(i,1);examAfter();}
+function examAll(kind,on){
+ const ids=kind==="zh"?zhLessons().filter(l=>!l.custom&&l.b===examB()).map(l=>l.id):examMbUnits(examMb()).map(u=>u.id);
+ exam[kind]=exam[kind].filter(x=>!ids.includes(x));if(on)exam[kind].push(...ids);examAfter();
+}
+function examUiSet(k,v){examUi[k]=v;examRenderCfg();}
+async function examResetProg(){
+ if(!await niceConfirm("要把考前複習的進度歸零嗎?(平常的練習紀錄不受影響)",{icon:"🔄",ok:"歸零"}))return;
+ exam.prog={z:{},m:{}};examAfter();
+}
+function examRenderCfg(){
+ const box=document.getElementById("examCfgBox");if(!box)return;
+ const ls=zhLessons(),b=examB(),mb=examMb(),zs=new Set(exam.zh),ms=new Set(exam.ma),t=today();
+ const cs=examZhChars(),zl=ls.filter(l=>zs.has(l.id)),mu=examMaUnits();
+ const zDone=cs.filter(c=>(exam.prog.z[c.c]||[0,0])[0]>0).length,mDone=mu.filter(u=>exam.prog.m[u.id]).length;
+ let st;
+ if(!exam.on)st="目前沒有開啟。";
+ else if(!exam.date)st="⚠️ 請選考試日期,選好才會開始。";
+ else if(exam.date<t)st="考試日期已經過了,考前複習自動停止了。要準備下一次考試,把日期改成新的就可以。";
+ else if(!zl.length&&!mu.length&&!zs.has("bpmf"))st="⚠️ 請在下面勾選考試範圍。";
+ else st=`✅ 進行中:<b>${escapeHtml(exam.name)}</b> ${examLeft()}。`
+  +(cs.length?`國語 ${zl.length} 課 ${cs.length} 個字,已經複習過 <b>${zDone}</b> 個。`:"")
+  +(mu.length?`數學 ${mu.length} 個單元,已經練過 <b>${mDone}</b> 個。`:"");
+ const wz=cs.filter(c=>(exam.prog.z[c.c]||[0,0])[1]>0).sort((x,y)=>exam.prog.z[y.c][1]-exam.prog.z[x.c][1]).slice(0,15);
+ const wm=mu.filter(u=>exam.prog.m[u.id]&&exam.prog.m[u.id][1]>0).sort((x,y)=>exam.prog.m[y.id][1]-exam.prog.m[x.id][1]).slice(0,5);
+ const chip=(kind,id,label,on)=>`<label class="ex-chip ${on?"on":""}"><input type="checkbox" ${on?"checked":""} onchange="examToggle('${kind}','${id}',this.checked)">${label}</label>`;
+ const books=(cur,key,cnt)=>ZH_BOOK_NM.slice(1).map((nm,i)=>{const k=i+1,n=cnt(k);return `<button class="${cur===k?"on":""}" onclick="examUiSet('${key}',${k})">${nm}${n?` <small>✓${n}</small>`:""}</button>`;}).join("");
+ const cus=ls.filter(l=>l.custom);
+ box.innerHTML=`
+  <p class="small">考試前每天做一小段「考試範圍」的混合複習:還沒複習過的、答錯的會先出現。開啟後,孩子首頁「今天的任務」的國語和數學會自動改成考試範圍;考試日期過了會自動換回平常的進度。</p>
+  <label class="chk"><input type="checkbox" ${exam.on?"checked":""} onchange="examSet('on',this.checked)"> 開啟考前複習</label>
+  <div class="ex-row"><span><label>考試名稱</label><input value="${escapeHtml(exam.name)}" maxlength="12" onchange="examSet('name',this.value.trim()||'期末考')"></span>
+  <span><label>考試日期</label><input type="date" value="${exam.date}" min="${t}" onchange="examSet('date',this.value)"></span></div>
+  <div class="ex-st">${st}</div>
+  ${wz.length||wm.length?`<p class="small">這次複習比較常錯的:${wz.length?"國語「"+wz.map(c=>c.c).join("、")+"」":""}${wz.length&&wm.length?";":""}${wm.length?"數學「"+wm.map(u=>escapeHtml(u.nm)).join("、")+"」":""}。這些會自動多出幾次。</p>`:""}
+  <h3>📕 國語範圍 <span class="small">已選 ${zl.length} 課${zs.has("bpmf")?" + 注音符號":""}</span></h3>
+  <div class="wl-grades">${books(b,"b",k=>ls.filter(l=>l.b===k&&zs.has(l.id)).length)}</div>
+  <div class="ex-chips">${b===1?chip("zh","bpmf","ㄅ 注音符號(首冊)",zs.has("bpmf")):""}${ls.filter(l=>!l.custom&&l.b===b).map(l=>chip("zh",l.id,`第${l.n}課 ${escapeHtml(l.nm)}`,zs.has(l.id))).join("")}${cus.map(l=>chip("zh",l.id,"✍️ "+escapeHtml(l.title),zs.has(l.id))).join("")}</div>
+  <button class="pz-mini" onclick="examAll('zh',true)">✓ ${ZH_BOOK_NM[b]}全選</button> <button class="pz-mini" onclick="examAll('zh',false)">${ZH_BOOK_NM[b]}全部不選</button>
+  <h3>🔢 數學範圍 <span class="small">已選 ${mu.length} 個單元</span></h3>
+  <div class="wl-grades">${books(mb,"mb",k=>examMbUnits(k).filter(u=>ms.has(u.id)).length)}</div>
+  <div class="ex-chips">${examMbUnits(mb).map(u=>chip("ma",u.id,u.em+" "+escapeHtml(u.nm),ms.has(u.id))).join("")}</div>
+  <button class="pz-mini" onclick="examAll('ma',true)">✓ ${ZH_BOOK_NM[mb]}全選</button> <button class="pz-mini" onclick="examAll('ma',false)">${ZH_BOOK_NM[mb]}全部不選</button>
+  <p class="small">期中考、期末考通常只考半本,請對照學校發的考試範圍,把不考的課和單元取消勾選。</p>
+  <button class="pz-mini" onclick="examResetProg()">🔄 複習進度歸零</button>`;
+}
+
+/* ==================== 🖨️ 列印練習卷 ==================== */
+const PZ_CSS=`*{box-sizing:border-box}
+body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",Arial,sans-serif;color:#222;padding:18px;max-width:760px;margin:auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{font-size:21px;margin:10px 0 2px}h2{font-size:17px;margin:16px 0 8px}
+.sub{font-size:12px;color:#777;margin-bottom:8px}
+.hd{font-size:16px;margin:8px 0 12px;padding-bottom:8px;border-bottom:2px solid #555;display:flex;flex-wrap:wrap;gap:6px 26px}
+.kai{font-family:"DFKai-SB","BiauKai","標楷體","Kaiti TC","STKaiti","TW-Kai",serif}
+.zy{display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1.15}
+.zy .zr{display:inline-flex;align-items:center;font-size:.46em;margin:0 .15em 0 .08em;line-height:1;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+.zy .zs,.zh-read .zs{writing-mode:vertical-rl;text-orientation:upright;line-height:1;letter-spacing:-.08em}
+.zy .zt,.zh-read .zt{display:inline-block;width:.55em;line-height:1;margin-top:-.2em}
+.zh-read{display:inline-flex;align-items:center;line-height:1;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+.cell{display:inline-flex;vertical-align:top;margin:0 4px 0 0}
+.bx{width:52px;height:52px;border:1.5px solid #444;position:relative;display:flex;align-items:center;justify-content:center;font-size:40px;line-height:1}
+.bx.grid::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed #bbb}
+.bx.grid::after{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed #bbb}
+.bx.g{color:#c4c4c4}
+.zc{width:19px;height:52px;border:1.5px solid #444;border-left:0;display:flex;align-items:center;justify-content:center;font-size:12px}
+.zc.g{color:#aaa}
+.bx.nb,.zc.nb{border-color:transparent}
+.zc.full{border-left:1.5px solid #444;margin-left:2px}
+.tr-row{display:flex;align-items:center;gap:8px;margin:0 0 9px;page-break-inside:avoid;break-inside:avoid}
+.tr-head{width:104px;flex:none;text-align:center}
+.tr-ch{font-size:38px;line-height:1.1}
+.tr-w{font-size:13px;color:#444;margin-top:2px;line-height:1.5}
+.qz{display:flex;flex-wrap:wrap;gap:16px 22px}
+.qz-item{display:inline-flex;align-items:flex-start;page-break-inside:avoid;break-inside:avoid}
+.qz-item .no{font-size:12px;color:#777;width:20px;text-align:right;margin-right:3px;padding-top:2px}
+table{border-collapse:collapse;width:100%;font-size:17px}
+th,td{border:1px solid #888;padding:6px 8px;text-align:left}th{background:#eee;font-size:14px}
+td.c{font-size:30px;text-align:center;width:56px}td.r{width:70px;text-align:center}
+.mq-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 26px}
+.mq{display:flex;gap:6px;padding:8px 0;border-bottom:1px dotted #bbb;page-break-inside:avoid;break-inside:avoid}
+.mq.wide{grid-column:1/-1}
+.mq .no{font-weight:bold;min-width:26px;padding-top:2px}
+.mq .mb{flex:1;min-width:0;font-size:19px;line-height:1.7}
+.math-big{font-size:24px;font-weight:bold;letter-spacing:1px}
+.math-txt{font-size:19px;line-height:1.7}
+.math-row{font-size:20px;line-height:1.35}
+.mq svg{max-width:100%}
+.tenframe{display:inline-grid;grid-template-columns:repeat(5,30px);gap:3px;padding:4px}
+.tenframe span{width:30px;height:30px;border:1.5px solid #888;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:19px}
+.lenbar{height:18px;border-radius:5px;margin:5px 0;border:1.5px solid #555}
+.blockbar{display:inline-flex;gap:2px}
+.blockbar span{width:24px;height:24px;background:#7cc7ff;border:1.5px solid #3a8ac4;border-radius:4px}
+.mb div[style*="justify-content:center"]{justify-content:flex-start!important}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 3px;font-size:.85em}
+.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.mo{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:6px;font-size:17px}
+.ma{margin-top:8px;font-size:16px}
+.pb{page-break-before:always;break-before:page;border-top:2px dashed #999;margin-top:26px;padding-top:6px}
+.ans-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px 10px;font-size:15px}
+.footer{margin-top:16px;font-size:11px;color:#999;text-align:right}
+button.printbtn{background:#f5bd48;border:0;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:15px}
+@media print{button.printbtn{display:none}body{padding:0}.pb{border-top:0;margin-top:0}}
+@page{margin:12mm}`;
+function pzPage(d){
+ return `<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(d.title)}</title><style>${PZ_CSS}</style></head><body>
+<button class="printbtn" onclick="window.print()">🖨️ 開始列印 / 另存 PDF</button>
+<h1>${escapeHtml(d.title)}</h1><div class="sub">${escapeHtml(d.sub||"")}</div>
+<div class="hd"><span>姓名:${escapeHtml((curProf()||{}).name||"")}</span><span>日期:____ 年 ____ 月 ____ 日</span>${d.score?"<span>得分:________</span>":""}</div>
+${d.body}
+<div class="footer">Word Hero・${today()}</div>
+<script>setTimeout(function(){window.print()},600)<\/script>
+</body></html>`;
+}
+function pzOpen(d){
+ if(!d)return;
+ const w=window.open("","_blank");
+ if(!w)return niceAlert("瀏覽器封鎖了新視窗,請允許這個網頁開新視窗後再試一次。",{icon:"🖨️"});
+ w.document.write(pzPage(d));w.document.close();
+}
+function zyHtml(html){const d=document.createElement("div");d.innerHTML=html;zyAnnotate(d);return d.innerHTML;}
+function pzCell(ch,r,mode){ // mode: show 字和注音都印 / trace 淡色描寫 / blank 空格 / wr 寫國字(留注音) / wz 寫注音(留國字)
+ const rd=r?zhRead(r):"";
+ if(mode==="blank")return `<span class="cell"><span class="bx grid"></span><span class="zc"></span></span>`;
+ if(mode==="trace")return `<span class="cell"><span class="bx grid g kai">${escapeHtml(ch)}</span><span class="zc g">${rd}</span></span>`;
+ if(mode==="wr")return `<span class="cell"><span class="bx grid"></span><span class="zc nb">${rd}</span></span>`;
+ if(mode==="wz")return `<span class="cell"><span class="bx nb kai">${escapeHtml(ch)}</span><span class="zc full"></span></span>`;
+ return `<span class="cell"><span class="bx nb kai">${escapeHtml(ch)}</span><span class="zc nb">${rd}</span></span>`;
+}
+function pzWord(c,w,mode){const rd=zyReadings(w);return [...w].map((ch,i)=>ch===c.c?pzCell(ch,c.r,mode):pzCell(ch,zhCharReading(ch,w)||rd[i]||"","show")).join("");}
+function pzZhBuild(scope,type){
+ let chars,name;
+ if(scope==="exam"){chars=examZhChars();name=exam.name+"範圍";}
+ else{const l=zhLesson(scope);if(!l)return null;chars=l.chars.filter(c=>c.r);name=(l.b?ZH_BOOK_NM[l.b]+" ":"")+l.title;}
+ if(!chars.length)return null;
+ if(type==="list"){
+  return {title:"生字表:"+name,sub:`共 ${chars.length} 個生字`,body:`<table><thead><tr><th>字</th><th>注音</th><th>語詞</th></tr></thead><tbody>`
+   +chars.map(c=>`<tr><td class="c kai">${escapeHtml(c.c)}</td><td class="r">${zhRead(c.r)}</td><td class="kai" style="font-size:24px">${c.w.map(w=>[...w].map((ch,i)=>zhRuby(ch,ch===c.c?c.r:(zhCharReading(ch,w)||zyReadings(w)[i]))).join("")).join("　")}</td></tr>`).join("")+`</tbody></table>`};
+ }
+ if(type==="quiz"){
+  const pickN=chars.length>24?wSample(chars,c=>1+zhSt(c.c)[1]*2+(zhLevel(c.c)===0?1:0),24):chars.slice();
+  const item=(c,i,mode,k)=>{const w=c.w.length?c.w[k%c.w.length]:c.c;return `<span class="qz-item"><span class="no">${i+1}.</span>${pzWord(c,w,mode)}</span>`;};
+  const a=shuffle(pickN.slice()),b2=shuffle(pickN.slice());
+  return {title:"國語小考卷:"+name,sub:`共 ${a.length*2} 題・由 Word Hero 自動產生`,score:true,
+   body:`<h2>一、看注音,寫出國字</h2><div class="qz">${a.map((c,i)=>item(c,i,"wr",0)).join("")}</div>
+   <h2>二、寫出注音</h2><div class="qz">${b2.map((c,i)=>item(c,i,"wz",1)).join("")}</div>`};
+ }
+ const rows=chars.map(c=>`<div class="tr-row"><div class="tr-head"><div class="tr-ch kai">${zhRuby(c.c,c.r)}</div><div class="tr-w kai">${c.w.slice(0,2).map(escapeHtml).join("、")}</div></div>
+  <div>${pzCell(c.c,c.r,"trace")+pzCell(c.c,c.r,"trace")+pzCell(c.c,c.r,"blank").repeat(6)}</div></div>`).join("");
+ return {title:"生字練習單:"+name,sub:`共 ${chars.length} 個生字・前兩格照著描,後面自己寫`,body:rows};
+}
+function pzMathBuild(scope,n,withAns,zy){
+ let us,name;
+ if(scope==="exam"){us=examMaUnits();name=exam.name+"範圍";}
+ else{const u=MATH_UNITS.find(x=>x.id===scope);if(!u)return null;us=[u];name=GRADE_NM[u.g]+(u.sem===2?"下":"上")+" "+u.nm;}
+ if(!us.length)return null;
+ const qs=[],seen=new Set();
+ for(let k=0;k<n*10&&qs.length<n;k++){
+  const u=us[k%us.length];let q;try{q=u.gen();}catch(e){continue;}
+  if(!q||seen.has(q.html))continue;seen.add(q.html);qs.push(q);
+ }
+ if(us.length>1)shuffle(qs);
+ const lab=(q,o)=>q.labels?.[o]||escapeHtml(o);
+ const one=(q,i)=>{ // 太寬的圖、太長的題目才佔整列,其他排兩欄
+  const sw=Math.max(0,...[...q.html.matchAll(/<svg width="(\d+)/g)].map(m=>Number(m[1])));
+  const wide=sw>300||/width="100%"|overflow-x/.test(q.html)||q.html.replace(/<[^>]+>/g,"").length>60;
+  return `<div class="mq ${wide?"wide":""}"><span class="no">${i+1}.</span><div class="mb">${q.html}`
+   +(q.numeric?`<div class="ma">答:____________</div>`:`<div class="mo">${q.opts.map((o,j)=>`<span>(${j+1}) ${lab(q,o)}</span>`).join("")}</div><div class="ma">答:( 　 )</div>`)+`</div></div>`;};
+ let body=`<div class="mq-grid">${qs.map(one).join("")}</div>`;
+ if(zy)body=zyHtml(body);
+ if(withAns)body+=`<div class="pb"></div><h2>答案(家長用)</h2><div class="ans-grid">${qs.map((q,i)=>`<span><b>${i+1}.</b> ${q.numeric?lab(q,q.ans):`(${q.opts.indexOf(q.ans)+1}) ${lab(q,q.ans)}`}</span>`).join("")}</div>`;
+ return {title:"數學練習卷:"+name,sub:`共 ${qs.length} 題・由 Word Hero 自動產生,每次列印題目都不一樣`,score:true,body};
+}
+function printZh(){
+ const d=pzZhBuild(document.getElementById("pzScope").value,document.getElementById("pzType").value);
+ if(!d)return niceAlert("這個範圍沒有生字可以印。",{icon:"🖨️"});
+ pzOpen(d);
+}
+function printMath(){
+ const d=pzMathBuild(document.getElementById("pmScope").value,Number(document.getElementById("pmN").value)||20,document.getElementById("pmAns").checked,document.getElementById("pmZy").checked);
+ if(!d)return niceAlert("這個範圍沒有題目可以印。",{icon:"🖨️"});
+ pzOpen(d);
+}
+function pzFix(){
+ const id=document.getElementById("pzScope").value;
+ const l=zhLesson(id);
+ if(!l)return niceAlert("請先在「哪一課」選一課,再按修正。",{icon:"✏️"});
+ if(l.custom)return zhGo("custom",{edit:id});
+ zhGo("custom",{fix:id});
+}
+function pzRender(){
+ const box=document.getElementById("pzCfgBox");if(!box)return;
+ const old=id=>{const e=document.getElementById(id);return e?e.value:"";};
+ const ls=zhLessons(),books=[...new Set(ls.filter(l=>!l.custom).map(l=>l.b))];
+ const exZ=examZhChars().length>0,exM=examMaUnits().length>0;
+ const curL=(()=>{const k=kidCfg.zhLesson&&zhLesson(kidCfg.zhLesson)?kidCfg.zhLesson:"";if(k)return k;const cur=ls.filter(l=>!l.custom&&l.b===zhDefaultBook());const nx=cur.find(l=>!((zhData.rec[l.id]||0)>=1))||cur[0];return nx?nx.id:"";})();
+ const curU=(()=>{if(kidCfg.maUnit&&MATH_UNITS.some(u=>u.id===kidCfg.maUnit))return kidCfg.maUnit;const us=examMbUnits(zhDefaultBook());const nx=us.find(u=>!((mathRec[u.id]||0)>=1))||us[0];return nx?nx.id:"";})();
+ const zv=old("pzScope")||curL,zt=old("pzType")||"trace",mv=old("pmScope")||curU,mn=old("pmN")||"20";
+ const pa=document.getElementById("pmAns"),pzy=document.getElementById("pmZy");
+ const ansOn=pa?pa.checked:true,zyChk=pzy?pzy.checked:true;
+ const sel=(v,x)=>v===x?"selected":"";
+ const zhOpts=(exZ?`<option value="exam" ${sel(zv,"exam")}>📝 ${escapeHtml(exam.name)}範圍(${examZhChars().length} 個字)</option>`:"")
+  +books.map(b=>`<optgroup label="${ZH_BOOK_NM[b]||""}">${ls.filter(l=>!l.custom&&l.b===b).map(l=>`<option value="${l.id}" ${sel(zv,l.id)}>${ZH_BOOK_NM[b]||""} ${escapeHtml(l.title)}${l.fixed?" ✏️":""}</option>`).join("")}</optgroup>`).join("")
+  +(ls.some(l=>l.custom)?`<optgroup label="自訂課程">${ls.filter(l=>l.custom).map(l=>`<option value="${l.id}" ${sel(zv,l.id)}>${escapeHtml(l.title)}</option>`).join("")}</optgroup>`:"");
+ const maOpts=(exM?`<option value="exam" ${sel(mv,"exam")}>📝 ${escapeHtml(exam.name)}範圍(${examMaUnits().length} 個單元)</option>`:"")
+  +[1,2,3,4,5,6].map(g=>`<optgroup label="${GRADE_NM[g]}年級">${MATH_UNITS.filter(u=>u.g===g).map(u=>`<option value="${u.id}" ${sel(mv,u.id)}>${GRADE_NM[g]}${u.sem===2?"下":"上"} ${escapeHtml(u.nm)}</option>`).join("")}</optgroup>`).join("");
+ const fixed=ls.filter(l=>l.fixed);
+ box.innerHTML=`
+  <p class="small">會開一個新視窗,按「開始列印」就能印出來或存成 PDF。孩子不喜歡在螢幕上寫字時,可以改用紙本練習。</p>
+  <h3>📕 國語</h3>
+  <label>哪一課</label><select id="pzScope">${zhOpts}</select>
+  <label>練習卷樣式</label><select id="pzType">
+   <option value="trace" ${sel(zt,"trace")}>生字練習單(前兩格描寫,後面自己寫)</option>
+   <option value="quiz" ${sel(zt,"quiz")}>小考卷(看注音寫國字、寫注音)</option>
+   <option value="list" ${sel(zt,"list")}>生字表(字、注音、語詞)</option></select>
+  <button onclick="printZh()">🖨️ 列印國語練習卷</button>
+  <button class="pz-mini" onclick="pzFix()">✏️ 修正這一課的內容</button>
+  <p class="small">課本上的字、注音或語詞和這裡不一樣時,選那一課再按「修正這一課的內容」,照課本改就可以(一上是手工整理的,其他冊由程式產生,比較可能要修)。${fixed.length?`<br>已經修正過:${fixed.map(l=>ZH_BOOK_NM[l.b]+" "+escapeHtml(l.title)).join("、")}`:""}</p>
+  <h3>🔢 數學</h3>
+  <label>哪個單元</label><select id="pmScope">${maOpts}</select>
+  <label>題數</label><select id="pmN"><option value="10" ${sel(mn,"10")}>10 題</option><option value="20" ${sel(mn,"20")}>20 題</option><option value="30" ${sel(mn,"30")}>30 題</option><option value="40" ${sel(mn,"40")}>40 題</option></select>
+  <label class="chk"><input type="checkbox" id="pmZy" ${zyChk?"checked":""}> 題目的國字加上注音</label>
+  <label class="chk"><input type="checkbox" id="pmAns" ${ansOn?"checked":""}> 最後附上答案(印在另一頁)</label>
+  <button onclick="printMath()">🖨️ 列印數學練習卷</button>`;
 }
 /* ===== 家長鎖(防止孩子誤觸,不是資安等級的保護) ===== */
 let plock=Object.assign({on:true,pin:""},(()=>{try{return JSON.parse(localStorage.getItem("wh_plock")||"{}")||{};}catch(e){return {};}})());
@@ -4788,6 +5086,10 @@ function stars(n){return n?"⭐".repeat(n)+"☆".repeat(3-n):"☆☆☆";}
 function renderMathUnits(){
  const G=mathGrade||childGrade();
  const btn=u=>`<button onclick="mathStart('${u.id}')"><span class="ue">${u.em}</span>${u.nm}<span class="us">${stars(mathRec[u.id]||0)}</span></button>`;
+ const mt=document.getElementById("mathToday");
+ if(mt){const du=mathDueUnits();
+  mt.innerHTML=(examOn()&&examMaUnits().length?`<div class="rv-box ex"><b>📝 ${escapeHtml(exam.name)} ${examLeft()}</b><span class="small">考試範圍的單元混在一起練,比較不熟的會多出幾題。</span><button onclick="mathStart('exam')">📝 考前複習(10 題)</button></div>`:"")
+   +(du.length?`<div class="rv-box"><b>📅 今天要複習 ${du.length} 個單元</b><span class="small">${du.slice(0,5).map(u=>u.em+" "+escapeHtml(u.nm)).join("、")}${du.length>5?" …":""}</span><button onclick="mathStart('due')">📅 開始複習</button></div>`:"");}
  const gb=document.getElementById("mathGrades");
  if(gb)gb.innerHTML=[1,2,3,4,5,6].map(g=>`<button class="${g===G?"on":""}" onclick="setMathGrade(${g})">${g===childGrade()?"⭐":""}${GRADE_NM[g]}年級 <small>${MATH_UNITS.filter(u=>u.g===g).length}</small></button>`).join("");
  document.getElementById("mathSem1H").textContent=`📗 ${GRADE_NM[G]}年級上學期`;
@@ -4798,13 +5100,28 @@ function renderMathUnits(){
  document.getElementById("mathAnsKey").classList.toggle("active",mathAnsMode==="key");
 }
 function setMathAns(m){mathAnsMode=m;localStorage.setItem("wh_mathAns",m);renderMathUnits();}
-function mathStart(id){
- const unit=MATH_UNITS.find(u=>u.id===id);if(!unit)return;
- mathState={unit,i:0,ok:0,total:10,q:null,answered:false,typed:""};
+function mathDueUnits(){ // 間隔複習:今天到期的單元
+ const t=today();
+ return MATH_UNITS.filter(u=>!/^mix/.test(u.id)&&mathSr[u.id]&&mathSr[u.id][1]<=t).sort((a,b)=>mathSr[a.id][1]<mathSr[b.id][1]?-1:mathSr[a.id][1]>mathSr[b.id][1]?1:0);
+}
+function examMaUnits(){return MATH_UNITS.filter(u=>exam.ma.includes(u.id));}
+function mathPlan(us,n,wt){const plan=[];while(us.length&&plan.length<n)plan.push(...wSample(us,wt||(()=>1),n-plan.length));return shuffle(plan);}
+function mathStart(id,opt){
+ opt=opt||{};
+ let unit=MATH_UNITS.find(u=>u.id===id),plan=null;
+ if(id==="due"){const du=mathDueUnits().slice(0,5);if(!du.length){showDrop("🎉 今天沒有要複習的單元");return;}
+  unit={id:"due",em:"📅",nm:"今天的複習",g:0,dyn:true};plan=mathPlan(du,10);}
+ else if(id==="exam"){const us=examMaUnits();if(!us.length){showDrop("還沒有設定考試範圍");return;}
+  unit={id:"exam",em:"📝",nm:exam.name+"複習",g:0,dyn:true};
+  plan=mathPlan(us,10,u=>{const p=exam.prog.m[u.id]||[0,0],t=p[0]+p[1];return 1+(t?0:2)+(t?p[1]/t*4:0);});} // 沒練過的、錯比較多的多出幾題
+ else if(unit&&opt.mix&&!/^mix/.test(id)){const du=mathDueUnits().filter(u=>u.id!==id).slice(0,3); // 每日任務:順便帶幾題到期的舊單元
+  if(du.length)plan=shuffle([...Array(10-du.length).fill(unit),...du]);}
+ if(!unit)return;
+ mathState={unit,plan,per:{},src:unit,i:0,ok:0,total:10,q:null,answered:false,typed:""};
  document.getElementById("mathSetup").classList.add("hidden");
  document.getElementById("mathResult").classList.add("hidden");
  document.getElementById("mathPlay").classList.remove("hidden");
- document.getElementById("mathUnitName").textContent=unit.em+" "+(unit.g>1||mathGrade?GRADE_NM[unit.g]+"年 ":"")+unit.nm;
+ document.getElementById("mathUnitName").textContent=unit.em+" "+(!unit.dyn&&(unit.g>1||mathGrade)?GRADE_NM[unit.g]+"年 ":"")+unit.nm;
  document.getElementById("mathOk").textContent=0;
  mathNextQ();
  document.getElementById("sec-math").scrollIntoView({behavior:"smooth"});
@@ -4813,7 +5130,10 @@ function mathNextQ(){
  autoNextCancel();
  if(!mathState)return;
  if(mathState.i>=mathState.total)return mathEnd();
- const q=mathState.unit.gen();
+ const src=mathState.plan?mathState.plan[mathState.i]:mathState.unit;
+ const q=src.gen();mathState.src=src;
+ {const u=mathState.unit,tag=document.getElementById("mathSrcTag");
+  if(tag){tag.textContent=src!==u?(u.dyn?"":"🔁 複習:")+src.em+" "+src.nm:"";tag.classList.toggle("hidden",src===u);}}
  mathState.q=q;mathState.answered=false;mathState.typed="";mathState.i++;
  document.getElementById("mathProg").textContent=`${mathState.i}/${mathState.total}`;
  document.getElementById("mathQ").innerHTML=q.html;
@@ -4849,8 +5169,10 @@ function mathAnswer(v,btn){
  const ok=v===q.ans;
  const d=today();
  if(!stats.daily[d])stats.daily[d]={correct:0,wrong:0};
- const uid=mathState.unit.id;
+ const uid=(mathState.src||mathState.unit).id;
  if(!stats.mathAcc[uid])stats.mathAcc[uid]={c:0,w:0};
+ {const p=mathState.per[uid]||(mathState.per[uid]={c:0,w:0});p[ok?"c":"w"]++;}
+ if(mathState.unit.id==="exam"){const p=exam.prog.m[uid]||[0,0];p[ok?0:1]++;exam.prog.m[uid]=p;saveExam();}
  if(ok){
   stats.daily[d].correct++;stats.totalCorrect++;stats.mathAcc[uid].c++;
   mathState.ok++;score+=10;coins+=5;dailyTask.done++;
@@ -4871,10 +5193,15 @@ function mathAnswer(v,btn){
  checkBadges();save();
 }
 function mathEnd(){
- const {unit,ok,total}=mathState;
+ const {unit,ok,total,per}=mathState;
  const st=ok>=9?3:ok>=7?2:ok>=5?1:0;
- const prev=mathRec[unit.id]||0;
+ const prev=unit.dyn?3:(mathRec[unit.id]||0);
  if(st>prev)mathRec[unit.id]=st;
+ Object.keys(per).forEach(uid=>{ // 間隔複習:這個單元答得好 → 隔久一點再複習;不好 → 明天再來
+  if(/^mix/.test(uid))return;const p=per[uid],n=p.c+p.w;if(!n)return;
+  mathSr[uid]=srStep(mathSr[uid],n>=3?p.c/n>=.7:p.w===0);});
+ saveMathSr();
+ const again=unit.id!=="due"||mathDueUnits().length>0;
  const bonus=st*5;coins+=bonus;
  checkBadges();save();
  document.getElementById("mathPlay").classList.add("hidden");
@@ -4883,10 +5210,11 @@ function mathEnd(){
  <div style="font-size:40px">${stars(st)}</div>
  <p>答對 <b>${ok}</b> / ${total} 題${bonus?`,星星獎勵 +${bonus} 🪙`:""}</p>
  ${st>prev?`<p class="tip"><b>🏆 新紀錄!</b></p>`:""}
- ${st<3?`<p class="small">答對 9 題以上可以拿 3 顆星喔!</p>`:""}
- <button onclick="mathStart('${unit.id}')">🔄 再玩一次</button>
+ ${st<3&&!unit.dyn?`<p class="small">答對 9 題以上可以拿 3 顆星喔!</p>`:""}
+ ${unit.id==="due"?`<p class="small">答得好的單元會隔久一點再出現,還不熟的明天再來一次。</p>`:""}
+ ${again?`<button onclick="mathStart('${unit.id}')">🔄 ${unit.id==="due"?"繼續複習":"再玩一次"}</button>`:""}
  <button onclick="mathQuit()">📚 選其他單元</button></div>`;
- mathState=null;kidAfter("ma");
+ mathState=null;kidAfter("ma");if(unit.id==="exam")examRenderCfg();
 }
 function mathQuit(){
  mathState=null;
@@ -5082,7 +5410,7 @@ const ZH_BPMF=[
 ];
 const ZH_TONES=[["","一聲","ˉ"],["ˊ","二聲","ˊ"],["ˇ","三聲","ˇ"],["ˋ","四聲","ˋ"],["˙","輕聲","˙"]];
 let zhData=JSON.parse(localStorage.getItem("wh_zh")||"null")||{stats:{},rec:{},custom:[],writes:{}};
-["stats","rec","writes"].forEach(k=>{if(!zhData[k])zhData[k]={};});if(!Array.isArray(zhData.custom))zhData.custom=[];
+["stats","rec","writes","fix","sr"].forEach(k=>{if(!zhData[k]||typeof zhData[k]!=="object")zhData[k]={};});if(!Array.isArray(zhData.custom))zhData.custom=[];
 function saveZh(){localStorage.setItem("wh_zh",JSON.stringify(zhData));}
 let zhView={page:"home"},zhQ=null;
 
@@ -5095,10 +5423,12 @@ function zhBuiltin(){
  return _zhBuiltin;
 }
 function zhLessons(){
- const key=JSON.stringify(zhData.custom.map(l=>[l.id,l.nm,l.chars.length,l.chars.map(x=>x.c+x.r).join("")]));
+ const key=JSON.stringify([zhData.custom.map(l=>[l.id,l.nm,l.chars.length,l.chars.map(x=>x.c+x.r).join("")]),zhData.fix]);
  if(_zhCache&&key===_zhCacheKey)return _zhCache;
  _zhCacheKey=key;_zhCharMap=null;
- _zhCache=[...zhBuiltin(),...zhData.custom.map(l=>({...l,b:0,em:"✍️",chars:l.chars.map(x=>({...x,lesson:l.id})),title:l.nm,custom:true}))];
+ _zhCache=[...zhBuiltin().map(l=>{const fx=zhData.fix[l.id]; // 家長修正過的課:用修正後的內容
+   return fx&&Array.isArray(fx.chars)&&fx.chars.length?{...l,nm:fx.nm||l.nm,title:`第${l.n}課 ${fx.nm||l.nm}`,chars:fx.chars.map(x=>({c:x.c,r:x.r||"",w:x.w||[],lesson:l.id})),fixed:true}:l;}),
+  ...zhData.custom.map(l=>({...l,b:0,em:"✍️",chars:l.chars.map(x=>({...x,lesson:l.id})),title:l.nm,custom:true}))];
  return _zhCache;
 }
 let _zhCharMap=null;
@@ -5116,6 +5446,18 @@ function zhPoolFor(item){ // 干擾選項只用「學過的冊」的字,避免�
 }
 function zhLesson(id){return zhLessons().find(l=>l.id===id);}
 function zhAllChars(){return [...zhCharMap().values()];}
+function zhDueChars(){ // 間隔複習:今天到期的字(最久沒複習的排前面)
+ const t=today(),m=zhCharMap(),sr=zhData.sr;
+ return Object.keys(sr).filter(c=>sr[c][1]<=t&&m.has(c)&&m.get(c).r).sort((a,b)=>sr[a][1]<sr[b][1]?-1:sr[a][1]>sr[b][1]?1:0).map(c=>m.get(c));
+}
+function examZhChars(){const ids=new Set(exam.zh),seen=new Set();return zhLessons().filter(l=>ids.has(l.id)).flatMap(l=>l.chars).filter(c=>c.r&&!seen.has(c.c)&&seen.add(c.c));}
+function examZhItems(n){ // 還沒複習過的、答錯的、到期的字先出現
+ const cs=examZhChars(),t=today(),bp=exam.zh.includes("bpmf")?shuffle(ZH_BPMF.slice()).slice(0,cs.length?2:n):[];
+ const wt=c=>{const p=exam.prog.z[c.c]||[0,0],sr=zhData.sr[c.c];return 1+(p[0]?0:3)+p[1]*2-Math.min(p[0],3)*.25+(zhLevel(c.c)===1?2:0)+(sr&&sr[1]<=t?1.5:0);};
+ const out=wSample(cs,wt,n-bp.length);
+ {const L=out.length;for(let k=0;L&&out.length<n-bp.length;k++)out.push(out[k%L]);}
+ return shuffle([...out,...bp]);
+}
 function zhTone(r){if(r.startsWith("˙"))return "˙";const t=r.slice(-1);return "ˊˇˋ".includes(t)?t:"";}
 function zhBase(r){return r.replace(/^˙/,"").replace(/[ˊˇˋ]$/,"");}
 function zhRuby(c,r){ // 字 + 直式注音
@@ -5157,8 +5499,11 @@ function zhHome(box){
  const ls=zhLessons();
  const btn=l=>{const lv=l.chars.map(c=>zhLevel(c.c)),done=lv.filter(x=>x===3).length;
   return `<button onclick="zhGo('lesson',{id:'${l.id}'})"><span class="ue">${l.em}</span>${escapeHtml(l.title)}<span class="us">${stars(zhData.rec[l.id]||0)}</span><span class="small">學會 ${done}/${l.chars.length} 字</span></button>`;};
- const weak=zhAllChars().filter(c=>zhLevel(c.c)===1);
+ const weak=zhAllChars().filter(c=>zhLevel(c.c)===1),due=zhDueChars();
+ const exOn=examOn()&&(examZhChars().length||exam.zh.includes("bpmf"));
  box.innerHTML=`
+ ${exOn?`<div class="rv-box ex"><b>📝 ${escapeHtml(exam.name)} ${examLeft()}</b><span class="small">考試範圍的字混在一起複習,不會的先出現。</span><button onclick="zhStart('exam')">📝 考前複習(10 題)</button></div>`:""}
+ ${due.length?`<div class="rv-box"><b>📅 今天要複習 ${due.length} 個字</b><span class="rv-chars nozy">${due.slice(0,12).map(c=>zhRuby(c.c,c.r)).join(" ")}${due.length>12?" …":""}</span><button onclick="zhStart('due')">📅 開始複習</button></div>`:""}
  <h3>ㄅ 注音符號(首冊)</h3>
  <div class="unit-grid">
   <button onclick="zhGo('bpmf')"><span class="ue">🔤</span>37 個符號表<span class="small">點一下聽聲音</span></button>
@@ -5173,18 +5518,19 @@ function zhHome(box){
  <div class="unit-grid">${ls.filter(l=>l.custom).map(btn).join("")}<button onclick="plockRun(()=>zhGo('custom',{edit:null}))"><span class="ue">➕</span>新增課程</button></div>
  ${weak.length?`<h3>🔁 弱點複習</h3><p class="small">答錯比較多的字:${weak.slice(0,20).map(c=>zhRuby(c.c,c.r)).join(" ")}</p><button onclick="zhStart('weak')">🔁 練習這些字(10 題)</button>`:""}
  <div class="auto-cfg">${autoCfgHTML()}</div>
- <p class="small">⚪ 還沒練 🔴 要加油 🟡 學習中 🟢 學會了。生字依翰林版課次(一上是手工整理;其他冊的注音與語詞由程式產生,破音字和語詞可能和課本不同,發現錯誤可以用「自訂課程」修正)。</p>`;
+ <p class="small">⚪ 還沒練 🔴 要加油 🟡 學習中 🟢 學會了。生字依翰林版課次(一上是手工整理;其他冊的注音與語詞由程式產生,破音字和語詞可能和課本不同,發現和課本不一樣,家長可以進到那一課按「✏️ 修正這一課」)。📅 學過的字會在 1、3、7、14、30 天後自動排進複習。</p>`;
 }
 function zhLessonPage(box){
  const l=zhLesson(zhView.id);if(!l)return zhGo("home");
  box.innerHTML=`<button onclick="zhGo('home')">⬅️ 回國語首頁</button>
- <h3>${l.em} ${l.b?ZH_BOOK_NM[l.b]+" ":""}${escapeHtml(l.title)} <span class="small">${l.chars.length} 個生字 ${stars(zhData.rec[l.id]||0)}</span></h3>
+ <h3>${l.em} ${l.b?ZH_BOOK_NM[l.b]+" ":""}${escapeHtml(l.title)} <span class="small">${l.chars.length} 個生字 ${stars(zhData.rec[l.id]||0)}${l.fixed?" ✏️ 家長已修正":""}</span></h3>
  <div class="zh-chips nozy">${l.chars.map((c,i)=>`<button class="zh-chip lv${zhLevel(c.c)}" onclick="zhGo('card',{id:'${l.id}',i:${i}})">${zhRuby(c.c,c.r)}<small>${ZH_LV[zhLevel(c.c)]}</small></button>`).join("")}</div>
  <div class="unit-grid" style="margin-top:10px">
   <button onclick="zhGo('card',{id:'${l.id}',i:0})"><span class="ue">🃏</span>生字卡<span class="small">看字、聽音、讀語詞</span></button>
   <button onclick="zhStart('${l.id}')"><span class="ue">🎮</span>闖關 10 題<span class="small">聽音選字、看注音選字…</span></button>
   <button onclick="zhGo('write',{id:'${l.id}',i:0})"><span class="ue">✍️</span>寫寫看<span class="small">田字格描寫</span></button>
-  ${l.custom?`<button onclick="plockRun(()=>zhGo('custom',{edit:'${l.id}'}))"><span class="ue">⚙️</span>編輯課程</button>`:""}
+  ${l.custom?`<button onclick="plockRun(()=>zhGo('custom',{edit:'${l.id}'}))"><span class="ue">⚙️</span>編輯課程</button>`
+   :plockIsOpen()?`<button onclick="plockRun(()=>zhGo('custom',{fix:'${l.id}'}))"><span class="ue">✏️</span>修正這一課<span class="small">和課本不一樣時</span></button>`:""}
  </div>`;
 }
 function zhCardPage(box){
@@ -5286,17 +5632,26 @@ function zhWriteDone(){
 
 /* ---------- 自訂課程 ---------- */
 function zhCustomPage(box){
- const ed=zhView.edit?zhData.custom.find(x=>x.id===zhView.edit):null;
+ const fixL=zhView.fix?zhLesson(zhView.fix):null;
+ if(zhView.fix&&(!fixL||fixL.custom))return zhGo("home");
+ const ed=fixL||(zhView.edit?zhData.custom.find(x=>x.id===zhView.edit):null);
  const txt=ed?ed.chars.map(c=>[c.c,c.r,...c.w].join(" ")).join("\n"):"";
- box.innerHTML=`<button onclick="zhGo('home')">⬅️ 回國語首頁</button>
- <h3>${ed?"⚙️ 編輯課程":"➕ 新增課程"}</h3>
+ box.innerHTML=`<button onclick="${fixL?`zhGo('lesson',{id:'${fixL.id}'})`:"zhGo('home')"}">⬅️ ${fixL?"回這一課":"回國語首頁"}</button>
+ <h3>${fixL?`✏️ 修正課本內容:${ZH_BOOK_NM[fixL.b]} 第${fixL.n}課`:ed?"⚙️ 編輯課程":"➕ 新增課程"}</h3>
+ ${fixL?`<p class="small">對照孩子的課本改:少的字加一行、多的字刪掉、注音或語詞不對就直接改。練習紀錄是跟著「字」走的,改完不會不見。</p>`:""}
  <label>課名</label><input id="zhcName" value="${ed?escapeHtml(ed.nm):""}" placeholder="例如:一下 第1課 春天">
  <label>生字(每行一個字,後面可以加注音和語詞,用空白隔開)</label>
  <textarea id="zhcText" rows="8" placeholder="春 ㄔㄨㄣ 春天 春風&#10;夏 夏天&#10;秋冬(只打字也可以,注音會自動帶入)">${escapeHtml(txt)}</textarea>
  <p class="small">沒打注音的字會用內建字典自動帶入;破音字請自己打上正確的注音。</p>
  <div id="zhcMsg" class="small" style="color:var(--ng)"></div>
  <button onclick="zhCustomSave()">✅ 儲存</button>
- ${ed?`<button style="background:var(--btn2);color:var(--btn2-text)" onclick="zhCustomDel('${ed.id}')">🗑️ 刪除這課</button>`:""}`;
+ ${fixL?(fixL.fixed?`<button style="background:var(--btn2);color:var(--btn2-text)" onclick="zhFixReset('${fixL.id}')">↩️ 還原成原本的</button>`:""):ed?`<button style="background:var(--btn2);color:var(--btn2-text)" onclick="zhCustomDel('${ed.id}')">🗑️ 刪除這課</button>`:""}`;
+}
+async function zhFixReset(id){
+ if(!await parentGate())return;
+ if(!await niceConfirm("要把這一課還原成內建的內容嗎?(你修改的字、注音、語詞會不見,練習紀錄會保留)",{icon:"↩️",ok:"還原"}))return;
+ delete zhData.fix[id];saveZh();showDrop("已還原成原本的內容");zhGo("lesson",{id});
+ pzRender();kidRenderCfg();examRenderCfg();
 }
 function zhParseCustom(text){
  const out=[],seen=new Set(),isZy=t=>/^[˙ㄅ-ㄩㄚ-ㄦˊˇˋ]+$/.test(t);
@@ -5319,6 +5674,16 @@ function zhCustomSave(){
  if(!nm){msg.textContent="請輸入課名。";return;}
  if(!chars.length){msg.textContent="請輸入至少一個國字。";return;}
  const noR=chars.filter(c=>!c.r).map(c=>c.c);
+ if(zhView.fix){
+  const id=zhView.fix,o=zhBuiltin().find(l=>l.id===id);if(!o)return zhGo("home");
+  const sig=cs=>JSON.stringify(cs.map(c=>[c.c,c.r,c.w]));
+  const same=nm===o.nm&&sig(chars)===sig(o.chars);
+  if(same)delete zhData.fix[id];else zhData.fix[id]={nm,chars};
+  saveZh();
+  showDrop(noR.length?`⚠️ 找不到注音:${noR.join("、")},請在字後面補上`:same?"內容和原本的一樣":"✅ 已儲存修正");
+  pzRender();kidRenderCfg();examRenderCfg();
+  return zhGo("lesson",{id});
+ }
  if(zhView.edit){const ed=zhData.custom.find(x=>x.id===zhView.edit);ed.nm=nm;ed.chars=chars;}
  else{const id="c"+Date.now();zhData.custom.push({id,nm,chars});zhView.edit=id;}
  saveZh();
@@ -5338,14 +5703,21 @@ function zhPickItems(src,n){ // 弱的字比較常出現
  for(let k=0;k<n&&w.length;k++){const tot=w.reduce((a,b)=>a+Math.max(.3,b.wt),0);let r=Math.random()*tot,j=0;for(;j<w.length-1;j++){r-=Math.max(.3,w[j].wt);if(r<=0)break;}out.push(w[j].c);if(w.length>n/2)w.splice(j,1);}
  return out;
 }
-function zhStart(id){
- let items,kind=id,title;
+function zhStart(id,opt){
+ opt=opt||{};
+ let items,kind=id,title,len=10,mixDue=[];
  const all=zhLessons().filter(l=>l.custom||l.b===zhCurBook()).flatMap(l=>l.chars).filter(c=>c.r);
  if(id==="bpmf"){items=shuffle(ZH_BPMF.slice()).slice(0,10);title="👂 聽音找注音";}
  else if(id==="tone"){items=zhPickItems(all.filter(c=>zhLevel(c.c)>0).length>=10?all.filter(c=>zhLevel(c.c)>0):all,10);title="🎵 聲調練習";}
  else if(id==="weak"){const wk=zhAllChars().filter(c=>c.r&&zhLevel(c.c)===1);items=zhPickItems(wk.length>=4?wk:all,10);title="🔁 弱點複習";kind="weak";}
- else{const l=zhLesson(id);if(!l)return;items=zhPickItems(l.chars.filter(c=>c.r),10);title=l.em+" "+l.title;}
- {const L=items.length;for(let k=0;L&&items.length<10;k++)items.push(items[k%L]);}
+ else if(id==="due"){const du=zhDueChars();if(!du.length){showDrop("🎉 今天沒有要複習的字");return;}items=du.slice(0,10);title="📅 今天的複習";
+  if(items.length<5){const more=zhAllChars().filter(c=>c.r&&zhData.stats[c.c]&&!items.some(x=>x.c===c.c));items.push(...zhPickItems(more,Math.min(more.length,5-items.length)));} // 到期的字太少:補幾個練過的字
+  len=Math.max(5,items.length);}
+ else if(id==="exam"){items=examZhItems(10);if(!items.length){showDrop("還沒有設定考試範圍");return;}title="📝 "+exam.name+"複習";}
+ else{const l=zhLesson(id);if(!l)return;items=zhPickItems(l.chars.filter(c=>c.r),10);title=l.em+" "+l.title;
+  if(opt.mix)mixDue=zhDueChars().filter(c=>!l.chars.some(x=>x.c===c.c)).slice(0,3);} // 每日任務:順便複習幾個到期的舊字
+ {const L=items.length;for(let k=0;L&&items.length<len;k++)items.push(items[k%L]);}
+ if(mixDue.length&&items.length>=10){items.splice(10-mixDue.length,mixDue.length,...mixDue);shuffle(items);}
  zhQ={id,kind,title,items,i:0,ok:0,q:null,answered:false,first:true};
  zhView={page:"quiz"};
  zhNext();
@@ -5353,7 +5725,7 @@ function zhStart(id){
 }
 function zhMakeQ(item){
  const pool=zhPoolFor(item&&item.c?item:null);
- if(zhQ.kind==="bpmf"){
+ if(Array.isArray(item)){
   const b=item,typ=b[4],word=b[2],rd=zyReadings(word).join("");
   const others=shuffle(ZH_BPMF.filter(x=>x[0]!==b[0]&&!rd.includes(x[0])&&(typ==="聲"?x[4]==="聲":x[4]!=="聲"))).slice(0,3);
   return {html:`<div style="font-size:60px">${b[3]}</div><div>🔊 聽一聽:「${escapeHtml(word)}」裡面有哪一個注音?</div>`,
@@ -5395,7 +5767,9 @@ function zhPick(btn){
  if(!zhQ||zhQ.answered)return;
  const q=zhQ.q,v=q.opts[Number(btn.dataset.i)].v,ok=v===q.ans,fb=document.getElementById("zhFb");
  const d=today();if(!stats.daily[d])stats.daily[d]={correct:0,wrong:0};
- if(zhQ.first&&q.key){const s=zhSt(q.key);ok?s[0]++:s[1]++;zhData.stats[q.key]=s;}
+ if(zhQ.first&&q.key){const s=zhSt(q.key);ok?s[0]++:s[1]++;zhData.stats[q.key]=s;
+  if(zhQ.kind!=="tone")zhData.sr[q.key]=srStep(zhData.sr[q.key],ok);
+  if(zhQ.kind==="exam"){const p=exam.prog.z[q.key]||[0,0];p[ok?0:1]++;exam.prog.z[q.key]=p;saveExam();}}
  if(ok){
   zhQ.answered=true;btn.style.background="var(--ok)";
   if(zhQ.first){zhQ.ok++;stats.daily[d].correct++;stats.totalCorrect++;score+=10;coins+=5;dailyTask.done++;tryDrop();petOnCorrect();fb.innerHTML=`<span class="okt">🎉 答對了!+10 分</span>`;}
@@ -5422,17 +5796,20 @@ function zhPick(btn){
 }
 function zhEnd(){
  const {id,ok,items,title}=zhQ,total=items.length;
- const st=ok>=9?3:ok>=7?2:ok>=5?1:0,prev=zhData.rec[id]||0;
- if(st>prev&&id!=="weak")zhData.rec[id]=st;
+ const rt=total?ok/total:0,norec=["weak","due","exam"].includes(id);
+ const st=rt>=.9?3:rt>=.7?2:rt>=.5?1:0,prev=norec?3:(zhData.rec[id]||0);
+ if(st>prev)zhData.rec[id]=st;
+ const again=id!=="due"||zhDueChars().length>0;
  const bonus=st*5;coins+=bonus;saveZh();checkBadges();save();
  document.getElementById("zhBox").innerHTML=`<div class="hero-card"><h3>${escapeHtml(title)} 完成!</h3>
  <div style="font-size:40px">${stars(st)}</div>
  <p>第一次就答對 <b>${ok}</b> / ${total} 題${bonus?`,星星獎勵 +${bonus} 🪙`:""}</p>
- ${st>prev&&id!=="weak"?`<p class="tip"><b>🏆 新紀錄!</b></p>`:""}
- <button onclick="zhStart('${id}')">🔄 再玩一次</button>
+ ${st>prev?`<p class="tip"><b>🏆 新紀錄!</b></p>`:""}
+ ${id==="due"?`<p class="small">答對的字會隔久一點再出現,答錯的明天再來一次。</p>`:""}
+ ${again?`<button onclick="zhStart('${id}')">🔄 ${id==="due"?"繼續複習":"再玩一次"}</button>`:""}
  ${zhLesson(id)?`<button onclick="zhGo('lesson',{id:'${id}'})">📗 回這一課</button>`:""}
  <button onclick="zhGo('home')">📖 回國語首頁</button></div>`;
- zhQ=null;kidAfter("zh");
+ zhQ=null;kidAfter("zh");if(id==="exam")examRenderCfg();
 }
 function zhQuit(){zhGo("home");}
 function renderZhReport(){
@@ -5506,7 +5883,7 @@ function openAndScroll(id){
 
 /* 主題 */
 const ZY_DATA={"˙ㄅㄚ":"吧","˙ㄅㄛ":"卜","˙ㄇㄚ":"嗎嘛","˙ㄇㄜ":"么麼","˙ㄇㄣ":"們","˙ㄉㄜ":"得的","˙ㄋㄜ":"呢","˙ㄌㄚ":"啦","˙ㄌㄜ":"了","˙ㄒㄩ":"蓿","˙ㄓㄜ":"著","˙ㄕㄤ":"裳","˙ㄗ":"子","˙ㄙㄨㄛ":"嗦","˙ㄚ":"啊","˙ㄧㄚ":"呀","ㄅㄚ":"八叭巴扒捌疤笆芭","ㄅㄚˇ":"把靶","ㄅㄚˊ":"拔跋","ㄅㄚˋ":"壩灞爸罷耙霸","ㄅㄛ":"剝啵撥波玻缽菠","ㄅㄛˇ":"簸跛","ㄅㄛˊ":"亳伯勃博帛搏渤箔脖膊舶蔔鈸鉑駁","ㄅㄛˋ":"播檗蘗","ㄅㄞ":"擘","ㄅㄞˇ":"佰擺柏百襬","ㄅㄞˊ":"白","ㄅㄞˋ":"拜敗","ㄅㄟ":"卑悲揹杯盃碑陂","ㄅㄟˇ":"北","ㄅㄟˋ":"倍備孛悖憊焙狽背蓓被貝輩邶鋇","ㄅㄠ":"包胞苞褒","ㄅㄠˇ":"保堡寶葆褓飽","ㄅㄠˊ":"薄雹","ㄅㄠˋ":"報抱暴爆豹鉋鑤鮑","ㄅㄢ":"扳搬斑班瘢般頒","ㄅㄢˇ":"板版舨鈑闆阪","ㄅㄢˋ":"伴半姅扮拌瓣絆辦","ㄅㄣ":"奔","ㄅㄣˇ":"本畚苯","ㄅㄣˋ":"笨","ㄅㄤ":"幫梆邦","ㄅㄤˇ":"榜綁膀","ㄅㄤˋ":"傍棒磅蚌謗鎊","ㄅㄥ":"崩","ㄅㄥˇ":"繃","ㄅㄥˊ":"甭","ㄅㄥˋ":"泵蹦迸","ㄅㄧ":"逼","ㄅㄧˇ":"俾匕妣彼比沘筆箄鄙","ㄅㄧˊ":"荸鼻","ㄅㄧˋ":"嗶壁婢幣庇弊弼必愎敝斃璧畢痺碧篦臂蔽薜裨襞詖賁蹕避鉍閉陛","ㄅㄧㄝ":"鱉","ㄅㄧㄝˇ":"癟","ㄅㄧㄝˊ":"別","ㄅㄧㄝˋ":"彆","ㄅㄧㄠ":"彪杓標膘鏢鑣驃","ㄅㄧㄠˇ":"婊表錶","ㄅㄧㄠˋ":"鰾","ㄅㄧㄢ":"砭編蝙邊鞭","ㄅㄧㄢˇ":"匾扁褊貶","ㄅㄧㄢˋ":"便卞弁汴變辨辮辯遍釆","ㄅㄧㄣ":"儐彬檳濱瀕繽豳賓","ㄅㄧㄣˋ":"殯臏鬢","ㄅㄧㄥ":"兵冰","ㄅㄧㄥˇ":"丙摒柄炳秉稟鉼餅","ㄅㄧㄥˋ":"並併并病","ㄅㄨ":"誧鈽","ㄅㄨˇ":"哺捕補","ㄅㄨˋ":"不佈埠布怖步簿部","ㄆㄚ":"啪葩趴","ㄆㄚˊ":"杷爬琶","ㄆㄚˋ":"帕怕","ㄆㄛ":"坡泊潑頗","ㄆㄛˇ":"叵","ㄆㄛˊ":"婆鄱","ㄆㄛˋ":"珀破粕迫釙魄","ㄆㄞ":"拍","ㄆㄞˊ":"俳徘排牌","ㄆㄞˋ":"派湃","ㄆㄟ":"呸胚","ㄆㄟˊ":"培裴賠陪","ㄆㄟˋ":"佩沛珮轡配","ㄆㄠ":"拋","ㄆㄠˇ":"跑","ㄆㄠˊ":"刨匏咆庖袍","ㄆㄠˋ":"泡炮皰砲","ㄆㄡ":"剖","ㄆㄡˊ":"裒","ㄆㄢ":"攀潘","ㄆㄢˊ":"槃盤磐蟠蹣","ㄆㄢˋ":"判叛拚畔盼","ㄆㄣ":"噴","ㄆㄣˊ":"盆","ㄆㄤ":"乓滂","ㄆㄤˊ":"彷徬旁螃龐","ㄆㄤˋ":"胖","ㄆㄥ":"抨澎烹砰","ㄆㄥˇ":"捧","ㄆㄥˊ":"彭朋棚硼篷膨蓬鵬","ㄆㄥˋ":"碰踫","ㄆㄧ":"丕劈批披紕鈹霹","ㄆㄧˇ":"仳匹疋痞癖","ㄆㄧˊ":"啤埤枇毗琵疲皮脾陴鼙","ㄆㄧˋ":"僻媲屁睥譬辟闢","ㄆㄧㄝ":"撇瞥","ㄆㄧㄠ":"剽漂飄","ㄆㄧㄠˇ":"瞟縹","ㄆㄧㄠˊ":"嫖瓢","ㄆㄧㄠˋ":"票","ㄆㄧㄢ":"偏篇翩","ㄆㄧㄢˊ":"胼駢","ㄆㄧㄢˋ":"片騙","ㄆㄧㄣ":"姘拼","ㄆㄧㄣˇ":"品","ㄆㄧㄣˊ":"嬪貧頻顰","ㄆㄧㄣˋ":"牝聘","ㄆㄧㄥ":"乒娉","ㄆㄧㄥˊ":"坪屏平憑枰瓶萍蘋評","ㄆㄨ":"仆噗扑撲","ㄆㄨˇ":"圃埔普朴樸浦溥譜蹼","ㄆㄨˊ":"僕匍濮璞脯莆菩葡蒲","ㄆㄨˋ":"曝瀑鋪","ㄇㄚ":"媽嬤","ㄇㄚˇ":"瑪碼螞馬","ㄇㄚˊ":"痲蟆麻","ㄇㄚˋ":"罵","ㄇㄛ":"摸","ㄇㄛˇ":"抹","ㄇㄛˊ":"摩摹模磨糢膜蘑謨魔","ㄇㄛˋ":"墨寞末歿沫漠秣茉莫貊陌驀默","ㄇㄞˇ":"買","ㄇㄞˊ":"埋霾","ㄇㄞˋ":"脈賣邁麥","ㄇㄟˇ":"每美鎂","ㄇㄟˊ":"媒枚梅楣沒湄煤玫眉莓霉黴","ㄇㄟˋ":"妹媚寐昧沬袂魅","ㄇㄠ":"貓","ㄇㄠˇ":"卯泖鉚","ㄇㄠˊ":"毛犛矛茅茆錨髦","ㄇㄠˋ":"冒帽懋瑁耄茂貌貿","ㄇㄡ":"哞","ㄇㄡˇ":"某","ㄇㄡˊ":"牟眸繆謀","ㄇㄢˇ":"屘滿","ㄇㄢˊ":"瞞蠻饅鰻","ㄇㄢˋ":"幔慢曼漫縵蔓鏝","ㄇㄣˊ":"捫門","ㄇㄣˋ":"悶懣燜","ㄇㄤˇ":"莽蟒","ㄇㄤˊ":"忙杗氓盲芒茫","ㄇㄥˇ":"懵猛艋蜢錳","ㄇㄥˊ":"朦檬濛甍盟矇萌蒙虻","ㄇㄥˋ":"夢孟","ㄇㄧ":"咪瞇","ㄇㄧˇ":"弭敉米羋","ㄇㄧˊ":"彌瀰糜謎迷靡麋","ㄇㄧˋ":"冪密汨泌祕秘糸蜜覓謐","ㄇㄧㄝ":"咩","ㄇㄧㄝˋ":"滅篾蔑","ㄇㄧㄠ":"喵","ㄇㄧㄠˇ":"杪渺眇秒緲藐邈","ㄇㄧㄠˊ":"描瞄苗","ㄇㄧㄠˋ":"妙廟","ㄇㄧㄡˋ":"謬","ㄇㄧㄢˇ":"偭免冕勉娩沔湎澠緬","ㄇㄧㄢˊ":"棉眠綿","ㄇㄧㄢˋ":"面麵","ㄇㄧㄣˇ":"愍憫抿敏泯湣皿閔閩","ㄇㄧㄣˊ":"岷民","ㄇㄧㄥˇ":"酩","ㄇㄧㄥˊ":"冥名明暝瞑茗螟銘鳴","ㄇㄧㄥˋ":"命","ㄇㄨˇ":"姆拇母牡畝","ㄇㄨˋ":"募墓幕慕暮木沐牧目睦穆苜","ㄈㄚ":"發醱","ㄈㄚˇ":"法髮","ㄈㄚˊ":"乏伐砝筏罰閥","ㄈㄚˋ":"琺","ㄈㄟ":"啡妃扉菲霏非飛","ㄈㄟˇ":"匪斐翡誹","ㄈㄟˊ":"肥腓","ㄈㄟˋ":"吠屝廢沸痱肺芾費","ㄈㄡˇ":"否缶","ㄈㄢ":"幡番繙翻蕃藩","ㄈㄢˇ":"反返釩","ㄈㄢˊ":"凡墦帆樊煩礬繁","ㄈㄢˋ":"梵氾汎泛犯範范販飯","ㄈㄣ":"分吩棻氛紛芬","ㄈㄣˇ":"粉","ㄈㄣˊ":"墳汾焚","ㄈㄣˋ":"份奮忿憤糞","ㄈㄤ":"坊方枋芳","ㄈㄤˇ":"仿倣紡舫訪","ㄈㄤˊ":"妨房肪防","ㄈㄤˋ":"放","ㄈㄥ":"丰封峰楓烽瘋蜂豐鋒風","ㄈㄥˇ":"諷","ㄈㄥˊ":"逢馮","ㄈㄥˋ":"俸奉縫鳳","ㄈㄨ":"伕夫孵敷膚趺鈇麩","ㄈㄨˇ":"俯府撫斧甫腐腑輔釜頫","ㄈㄨˊ":"伏佛俘匐孚幅弗彿怫扶拂服氟浮涪福符紱紼芙芣菔蝠袱輻","ㄈㄨˋ":"付傅副咐婦富復父縛腹複覆訃負賦賻赴阜附馥駙","ㄉㄚ":"搭瘩褡","ㄉㄚˇ":"打","ㄉㄚˊ":"怛答躂達靼韃","ㄉㄚˋ":"大","ㄉㄜˊ":"德","ㄉㄞ":"呆","ㄉㄞˇ":"歹逮","ㄉㄞˋ":"代岱帶待怠戴殆玳袋貸迨黛","ㄉㄠ":"刀叨","ㄉㄠˇ":"導島搗禱蹈","ㄉㄠˋ":"倒到悼燾盜稻道","ㄉㄡ":"兜都","ㄉㄡˇ":"抖枓蚪陡","ㄉㄡˋ":"斗痘竇脰豆逗鬥","ㄉㄢ":"丹單擔簞耽","ㄉㄢˇ":"撢疸膽","ㄉㄢˋ":"但啖啗彈憚旦氮淡澹蛋誕","ㄉㄤ":"噹當襠鐺","ㄉㄤˇ":"擋讜黨","ㄉㄤˋ":"儅檔盪蕩","ㄉㄥ":"燈登蹬","ㄉㄥˇ":"等","ㄉㄥˋ":"凳嶝瞪磴鄧","ㄉㄧ":"低堤氐滴隄","ㄉㄧˇ":"底抵柢牴砥詆邸","ㄉㄧˊ":"嘀嫡敵滌狄笛翟荻迪鏑","ㄉㄧˋ":"地娣帝弟棣第締蒂諦遞","ㄉㄧㄝ":"爹","ㄉㄧㄝˊ":"喋牒疊碟絰耋蝶諜跌迭","ㄉㄧㄠ":"凋刁叼彫碉貂雕鯛鵰","ㄉㄧㄠˋ":"吊弔掉調釣","ㄉㄧㄡ":"丟","ㄉㄧㄢ":"巔滇甸癲顛","ㄉㄧㄢˇ":"典碘踮點","ㄉㄧㄢˋ":"佃墊奠店惦殿澱玷電靛","ㄉㄧㄥ":"丁仃叮盯酊釘","ㄉㄧㄥˇ":"頂鼎","ㄉㄧㄥˋ":"定訂錠","ㄉㄨ":"嘟督","ㄉㄨˇ":"堵睹篤賭","ㄉㄨˊ":"櫝毒瀆牘犢獨讀髑黷","ㄉㄨˋ":"妒度杜渡肚蠹鍍","ㄉㄨㄛ":"咄多","ㄉㄨㄛˇ":"朵綞躲","ㄉㄨㄛˊ":"奪踱鐸","ㄉㄨㄛˋ":"剁墮惰舵跺","ㄉㄨㄟ":"堆","ㄉㄨㄟˋ":"兌對碓隊","ㄉㄨㄢ":"端耑","ㄉㄨㄢˇ":"短","ㄉㄨㄢˋ":"斷段緞鍛","ㄉㄨㄣ":"噸墩惇敦蹲","ㄉㄨㄣˇ":"盹躉","ㄉㄨㄣˋ":"囤沌燉盾遁鈍頓","ㄉㄨㄥ":"冬咚東鼕","ㄉㄨㄥˇ":"懂董","ㄉㄨㄥˋ":"凍動峒恫棟洞湩胴","ㄊㄚ":"他塌她它牠","ㄊㄚˇ":"塔獺","ㄊㄚˋ":"撻榻踏蹋遝遢","ㄊㄜˋ":"慝特","ㄊㄞ":"胎","ㄊㄞˊ":"台抬檯臺苔薹跆颱","ㄊㄞˋ":"太態汰泰","ㄊㄠ":"掏滔濤絛韜饕","ㄊㄠˇ":"討","ㄊㄠˊ":"啕桃檮洮淘萄逃陶","ㄊㄠˋ":"套","ㄊㄡ":"偷","ㄊㄡˊ":"投頭骰","ㄊㄡˋ":"透","ㄊㄢ":"坍攤灘癱貪","ㄊㄢˇ":"坦毯袒","ㄊㄢˊ":"壇曇檀潭痰罈覃談譚","ㄊㄢˋ":"嘆探歎炭碳","ㄊㄤ":"湯鏜","ㄊㄤˇ":"倘儻帑淌躺","ㄊㄤˊ":"唐堂塘搪棠瑭糖膛螳醣","ㄊㄤˋ":"燙趟","ㄊㄥˊ":"滕疼籐藤謄騰","ㄊㄧ":"剔梯踢","ㄊㄧˇ":"體","ㄊㄧˊ":"啼提緹蹄銻題","ㄊㄧˋ":"剃嚏屜悌惕替涕逖","ㄊㄧㄝ":"帖貼","ㄊㄧㄝˇ":"鐵","ㄊㄧㄝˋ":"餮","ㄊㄧㄠ":"佻挑","ㄊㄧㄠˇ":"窕","ㄊㄧㄠˊ":"條蜩迢鯈","ㄊㄧㄠˋ":"眺覜跳","ㄊㄧㄢ":"天添","ㄊㄧㄢˇ":"忝腆舔靦","ㄊㄧㄢˊ":"填恬甜田畋鈿闐","ㄊㄧㄥ":"听廳汀聽","ㄊㄧㄥˇ":"挺梃艇","ㄊㄧㄥˊ":"亭停婷庭廷蜓霆","ㄊㄨ":"凸禿","ㄊㄨˇ":"吐土","ㄊㄨˊ":"圖塗屠徒突荼菟途酴","ㄊㄨˋ":"兔","ㄊㄨㄛ":"托拖脫託","ㄊㄨㄛˇ":"妥橢","ㄊㄨㄛˊ":"佗沱跎陀馱駝鴕","ㄊㄨㄛˋ":"唾拓柝","ㄊㄨㄟ":"推","ㄊㄨㄟˇ":"腿","ㄊㄨㄟˊ":"頹","ㄊㄨㄟˋ":"蛻褪退","ㄊㄨㄢ":"湍","ㄊㄨㄢˊ":"團糰","ㄊㄨㄣ":"吞","ㄊㄨㄣˊ":"屯臀豚飩","ㄊㄨㄥ":"通","ㄊㄨㄥˇ":"桶筒統","ㄊㄨㄥˊ":"僮同彤桐潼瞳童銅","ㄊㄨㄥˋ":"慟痛","ㄋㄚˇ":"哪","ㄋㄚˊ":"拿","ㄋㄚˋ":"吶娜捺納那鈉","ㄋㄜˋ":"訥","ㄋㄞˇ":"乃奶氖迺","ㄋㄞˋ":"奈耐","ㄋㄟˇ":"餒","ㄋㄟˋ":"內","ㄋㄠˇ":"惱瑙腦","ㄋㄠˊ":"呶撓蟯鐃","ㄋㄠˋ":"鬧","ㄋㄡˋ":"耨","ㄋㄢˇ":"赧","ㄋㄢˊ":"南喃楠男難","ㄋㄣˋ":"嫩","ㄋㄤˇ":"曩","ㄋㄤˊ":"囊","ㄋㄥˊ":"能","ㄋㄧ":"妮","ㄋㄧˇ":"你妳擬旎","ㄋㄧˊ":"倪尼怩泥霓","ㄋㄧˋ":"匿暱溺睨膩逆","ㄋㄧㄝ":"捏","ㄋㄧㄝˋ":"囁孽涅聶臬躡鎳鑷齧","ㄋㄧㄠˇ":"嬝裊鳥","ㄋㄧㄠˋ":"尿","ㄋㄧㄡ":"妞","ㄋㄧㄡˇ":"忸扭紐鈕","ㄋㄧㄡˊ":"牛","ㄋㄧㄢ":"拈","ㄋㄧㄢˇ":"捻撚攆涊碾輦","ㄋㄧㄢˊ":"年黏","ㄋㄧㄢˋ":"唸廿念","ㄋㄧㄣˊ":"您","ㄋㄧㄤˊ":"娘孃","ㄋㄧㄤˋ":"釀","ㄋㄧㄥˊ":"凝嚀寧擰檸獰苧","ㄋㄧㄥˋ":"佞濘","ㄋㄨˇ":"努弩","ㄋㄨˊ":"奴駑","ㄋㄨˋ":"怒","ㄋㄨㄛˊ":"挪","ㄋㄨㄛˋ":"懦糯諾","ㄋㄨㄢˇ":"暖煖","ㄋㄨㄥˊ":"儂噥濃穠膿農","ㄋㄨㄥˋ":"弄","ㄋㄩˇ":"女","ㄋㄩㄝˋ":"瘧虐","ㄌㄚ":"拉邋","ㄌㄚˇ":"喇","ㄌㄚˊ":"剌","ㄌㄚˋ":"臘蠟辣","ㄌㄜ":"肋","ㄌㄜˋ":"叻垃樂","ㄌㄞˊ":"來徠萊","ㄌㄞˋ":"瀨癩睞籟賴","ㄌㄟ":"勒","ㄌㄟˇ":"儡壘磊耒蕾","ㄌㄟˊ":"嫘擂縲纍羸鐳雷","ㄌㄟˋ":"淚累類","ㄌㄠ":"撈","ㄌㄠˇ":"佬姥潦老","ㄌㄠˊ":"勞嘮牢癆","ㄌㄠˋ":"烙酪","ㄌㄡˇ":"摟簍","ㄌㄡˊ":"嘍婁樓螻髏","ㄌㄡˋ":"漏瘺鏤陋","ㄌㄢˇ":"懶攬欖纜覽","ㄌㄢˊ":"婪嵐攔斕欄瀾籃籣藍蘭襤闌","ㄌㄢˋ":"濫爛","ㄌㄤˇ":"塱朗","ㄌㄤˊ":"廊榔狼琅瑯螂郎","ㄌㄤˋ":"浪","ㄌㄥˇ":"冷","ㄌㄥˊ":"楞稜","ㄌㄥˋ":"愣","ㄌㄧ":"哩","ㄌㄧˇ":"俚娌李浬澧理禮裡邐醴里鋰鯉","ㄌㄧˊ":"喱梨漓犁狸琍璃籬罹蜊蠡貍釐離驪黎","ㄌㄧˋ":"例俐儷利力勵厲吏唳壢慄戾曆栗欐歷溧瀝痢癘礪礫立笠粒荔莉蒞蠣酈鎘隸靂麗","ㄌㄧㄚˇ":"倆","ㄌㄧㄝˇ":"咧","ㄌㄧㄝˋ":"冽列劣捩洌烈獵裂鬣","ㄌㄧㄠ":"撩","ㄌㄧㄠˇ":"瞭","ㄌㄧㄠˊ":"僚嘹寥寮暸燎療繚聊遼","ㄌㄧㄠˋ":"廖料","ㄌㄧㄡ":"溜","ㄌㄧㄡˇ":"柳","ㄌㄧㄡˊ":"劉榴流瀏琉留瘤硫遛","ㄌㄧㄡˋ":"六霤餾","ㄌㄧㄢˇ":"斂臉","ㄌㄧㄢˊ":"奩帘廉憐漣濂簾聯蓮連鐮鰱","ㄌㄧㄢˋ":"戀楝殮瀲煉練鍊鏈","ㄌㄧㄣ":"拎","ㄌㄧㄣˇ":"凜懍","ㄌㄧㄣˊ":"林淋燐琳璘痳磷臨轔遴鄰霖鱗麟","ㄌㄧㄣˋ":"吝藺賃躪","ㄌㄧㄤˇ":"兩魎","ㄌㄧㄤˊ":"梁樑涼粱糧良","ㄌㄧㄤˋ":"亮晾諒輛量","ㄌㄧㄥˇ":"嶺領","ㄌㄧㄥˊ":"伶凌昤櫺泠玲綾羚翎聆苓菱蔆蛉鈴陵零靈鴒齡","ㄌㄧㄥˋ":"令另","ㄌㄨˇ":"嚕擄櫓滷虜魯鹵","ㄌㄨˊ":"廬瀘爐盧臚蘆鑪顱鱸","ㄌㄨˋ":"僇戮碌祿穋賂路錄陸露鷺鹿麓","ㄌㄨㄛ":"囉","ㄌㄨㄛˇ":"裸","ㄌㄨㄛˊ":"儸玀籮羅蘿螺邏鏍鑼騾","ㄌㄨㄛˋ":"洛漯犖珞絡落雒駱","ㄌㄨㄢˇ":"卵","ㄌㄨㄢˊ":"孿巒攣灤鑾鸞","ㄌㄨㄢˋ":"亂","ㄌㄨㄣ":"掄","ㄌㄨㄣˊ":"侖倫崙淪綸輪","ㄌㄨㄣˋ":"論","ㄌㄨㄥˇ":"壟攏隴","ㄌㄨㄥˊ":"嚨朧瓏矓窿籠聾隆龍","ㄌㄩˇ":"侶呂屢履旅縷膂褸鋁","ㄌㄩˊ":"櫚閭驢","ㄌㄩˋ":"律慮氯濾率綠","ㄌㄩㄝˋ":"掠略","ㄍㄚ":"伽呷嘎","ㄍㄚˊ":"噶","ㄍㄚˋ":"尬","ㄍㄜ":"割咯哥戈擱歌疙胳鴿","ㄍㄜˊ":"格膈葛閣閤隔革骼鬲","ㄍㄜˋ":"個各箇鉻","ㄍㄞ":"垓該賅","ㄍㄞˇ":"改","ㄍㄞˋ":"丐概溉蓋鈣","ㄍㄟˇ":"給","ㄍㄠ":"皋篙糕羔膏高","ㄍㄠˇ":"搞杲槁稿縞","ㄍㄠˋ":"告誥","ㄍㄡ":"佝勾溝鉤","ㄍㄡˇ":"枸狗苟","ㄍㄡˋ":"垢夠媾搆構詬購遘雊","ㄍㄢ":"乾坩尷杆柑甘疳竿肝","ㄍㄢˇ":"感敢桿橄稈趕","ㄍㄢˋ":"干幹榦淦贛","ㄍㄣ":"根跟","ㄍㄣˇ":"艮","ㄍㄣˊ":"哏","ㄍㄣˋ":"亙","ㄍㄤ":"剛岡杠綱缸肛釭鋼","ㄍㄤˇ":"崗港","ㄍㄤˋ":"槓","ㄍㄥ":"庚羹耕賡","ㄍㄥˇ":"哽埂梗耿","ㄍㄥˋ":"更","ㄍㄨ":"估呱咕姑孤沽菇菰蛄辜鴣","ㄍㄨˇ":"古牯瞽穀罟股蠱詁谷轂鈷骨鼓","ㄍㄨˋ":"僱固故錮雇顧","ㄍㄨㄚ":"刮瓜聒颳","ㄍㄨㄚˇ":"寡","ㄍㄨㄚˋ":"卦挂掛褂","ㄍㄨㄛ":"堝蟈郭鍋","ㄍㄨㄛˇ":"果槨猓裹","ㄍㄨㄛˊ":"國幗","ㄍㄨㄛˋ":"過","ㄍㄨㄞ":"乖摑","ㄍㄨㄞˇ":"拐枴","ㄍㄨㄞˋ":"怪","ㄍㄨㄟ":"傀圭歸珪瑰皈規閨鮭龜","ㄍㄨㄟˇ":"晷癸詭軌鬼","ㄍㄨㄟˋ":"劊匱桂檜櫃貴跪鱖","ㄍㄨㄢ":"倌冠官棺觀關鰥","ㄍㄨㄢˇ":"琯管莞館","ㄍㄨㄢˋ":"慣灌盥罐貫鸛","ㄍㄨㄣˇ":"滾袞輥鯀","ㄍㄨㄣˋ":"棍","ㄍㄨㄤ":"光洸胱","ㄍㄨㄤˇ":"廣獷","ㄍㄨㄤˋ":"逛","ㄍㄨㄥ":"供公功宮工弓恭攻肱蚣躬龔","ㄍㄨㄥˇ":"廾拱汞鞏","ㄍㄨㄥˋ":"共貢","ㄎㄚ":"咖喀","ㄎㄚˇ":"卡","ㄎㄜ":"嗑柯棵瞌磕科稞窠苛蝌軻顆髁","ㄎㄜˇ":"可坷渴","ㄎㄜˊ":"咳殼","ㄎㄜˋ":"克刻剋客恪溘緙課","ㄎㄞ":"揩開","ㄎㄞˇ":"凱剴愷慨楷","ㄎㄞˋ":"愒愾","ㄎㄠˇ":"拷烤考","ㄎㄠˋ":"犒銬靠","ㄎㄡˇ":"口","ㄎㄡˋ":"叩寇扣釦","ㄎㄢ":"刊勘堪戡","ㄎㄢˇ":"侃坎檻砍","ㄎㄢˋ":"崁看瞰","ㄎㄣˇ":"啃墾懇肯齦","ㄎㄤ":"康慷糠","ㄎㄤˊ":"扛","ㄎㄤˋ":"亢伉抗炕","ㄎㄥ":"吭坑鏗阬","ㄎㄨ":"哭枯窟骷","ㄎㄨˇ":"苦","ㄎㄨˋ":"庫褲酷","ㄎㄨㄚ":"夸誇","ㄎㄨㄚˇ":"垮","ㄎㄨㄚˋ":"胯跨","ㄎㄨㄛˋ":"廓括擴蛞闊","ㄎㄨㄞˋ":"儈塊快筷膾","ㄎㄨㄟ":"盔窺虧","ㄎㄨㄟˊ":"夔奎揆睽葵逵魁","ㄎㄨㄟˋ":"喟愧潰簣餽","ㄎㄨㄢ":"寬髖","ㄎㄨㄢˇ":"款","ㄎㄨㄣ":"坤崑昆焜琨錕髡","ㄎㄨㄣˇ":"捆梱綑","ㄎㄨㄣˋ":"困睏","ㄎㄨㄤ":"劻匡框筐","ㄎㄨㄤˊ":"狂誑","ㄎㄨㄤˋ":"壙曠況眶礦","ㄎㄨㄥ":"倥崆硿空","ㄎㄨㄥˇ":"孔恐","ㄎㄨㄥˋ":"控","ㄏㄚ":"哈","ㄏㄚˊ":"蛤","ㄏㄜ":"呵喝訶","ㄏㄜˊ":"何劾合和曷核河涸盍盒禾紇翮荷蚵郃闔頜","ㄏㄜˋ":"壑褐賀赫鶴","ㄏㄞ":"嗨","ㄏㄞˇ":"海","ㄏㄞˊ":"孩還骸","ㄏㄞˋ":"亥害氦駭","ㄏㄟ":"嘿黑","ㄏㄠ":"蒿","ㄏㄠˇ":"好郝","ㄏㄠˊ":"嗥嚎壕毫濠蠔豪貉","ㄏㄠˋ":"昊浩皓耗號鄗鎬顥","ㄏㄡˇ":"吼","ㄏㄡˊ":"侯喉猴篌","ㄏㄡˋ":"候厚后堠後逅鱟","ㄏㄢ":"蚶酣鼾","ㄏㄢˇ":"喊罕","ㄏㄢˊ":"函含寒涵韓","ㄏㄢˋ":"悍憾捍撼旱汗漢瀚焊翰銲頷","ㄏㄣˇ":"很狠","ㄏㄣˊ":"痕","ㄏㄣˋ":"恨","ㄏㄤˊ":"杭航","ㄏㄤˋ":"沆","ㄏㄥ":"亨哼","ㄏㄥˊ":"恆桁橫衡","ㄏㄨ":"乎呼忽惚","ㄏㄨˇ":"唬琥虎","ㄏㄨˊ":"囫壺弧斛湖狐瑚糊胡葫蝴鬍鵠","ㄏㄨˋ":"互戶扈楛沍滬瓠護","ㄏㄨㄚ":"嘩花","ㄏㄨㄚˊ":"滑猾華譁","ㄏㄨㄚˋ":"划劃化樺畫話","ㄏㄨㄛ":"豁","ㄏㄨㄛˇ":"伙夥火","ㄏㄨㄛˊ":"活","ㄏㄨㄛˋ":"惑或濩獲禍穫貨霍","ㄏㄨㄞˊ":"徊懷槐淮踝","ㄏㄨㄞˋ":"坏壞","ㄏㄨㄟ":"徽恢揮暉灰虺詼輝麾","ㄏㄨㄟˇ":"悔毀燬","ㄏㄨㄟˊ":"回茴蛔迴","ㄏㄨㄟˋ":"匯卉喙彗彙惠慧晦會燴穢繪蕙誨諱賄","ㄏㄨㄢ":"歡","ㄏㄨㄢˇ":"緩","ㄏㄨㄢˊ":"寰桓洹澴環鍰鬟","ㄏㄨㄢˋ":"喚奐宦幻患換渙煥瘓豢","ㄏㄨㄣ":"婚昏葷","ㄏㄨㄣˊ":"梡渾琿餛魂","ㄏㄨㄣˋ":"混","ㄏㄨㄤ":"慌肓荒","ㄏㄨㄤˇ":"幌恍晃謊","ㄏㄨㄤˊ":"凰徨惶湟煌璜皇磺篁簧蝗遑隍韹黃","ㄏㄨㄥ":"烘薨轟","ㄏㄨㄥˇ":"哄","ㄏㄨㄥˊ":"宏弘泓洪紅虹閎鴻黌","ㄏㄨㄥˋ":"訌鬨","ㄐㄧ":"乩勣唧嘰基姬屐嵇機激犄璣畸畿磯稽積箕緝績羈肌譏跡蹟躋雞飢饑","ㄐㄧˇ":"几己幾戟擠麂","ㄐㄧˊ":"亟伋即及吉嫉岌急戢擊棘楫極汲疾瘠籍級脊藉輯集","ㄐㄧˋ":"冀劑妓季寂寄忌悸技既暨洎濟祭稷紀繼芰薊薺覬計記際霽驥髻","ㄐㄧㄚ":"佳傢加嘉夾家浹痂茄葭袈豭迦","ㄐㄧㄚˇ":"假甲胛賈鉀","ㄐㄧㄚˊ":"戛莢頰","ㄐㄧㄚˋ":"價嫁架稼駕","ㄐㄧㄝ":"嗟接揭皆街階","ㄐㄧㄝˇ":"姐解","ㄐㄧㄝˊ":"傑劫孑截拮捷杰桀潔睫碣竭節結羯訐詰","ㄐㄧㄝˋ":"介借屆戒界疥芥誡","ㄐㄧㄠ":"交姣嬌椒澆焦礁膠蕉蛟跤郊驕鮫","ㄐㄧㄠˇ":"僥剿攪狡皎矯絞繳腳角鉸餃","ㄐㄧㄠˋ":"叫教窖較轎醮","ㄐㄧㄡ":"啾揪糾赳鳩","ㄐㄧㄡˇ":"久九灸玖酒韭","ㄐㄧㄡˋ":"咎就廄救柩疚究臼舅舊","ㄐㄧㄢ":"兼堅奸姦尖殲湔煎監箋緘縑肩艱菅間韉","ㄐㄧㄢˇ":"儉剪囝揀撿柬檢減瞼筧簡繭鹼","ㄐㄧㄢˋ":"件健僭劍建毽漸澗濺箭腱艦荐薦見諫賤踐鍵鑑鑒餞","ㄐㄧㄣ":"今巾斤津矜筋襟觔金","ㄐㄧㄣˇ":"僅儘瑾盡緊謹錦饉","ㄐㄧㄣˋ":"勁噤晉浸燼禁縉覲近進","ㄐㄧㄤ":"僵姜將江漿疆薑韁","ㄐㄧㄤˇ":"槳獎蔣講","ㄐㄧㄤˋ":"匠彊絳醬降","ㄐㄧㄥ":"京兢旌晶涇睛粳精經荊莖菁驚鯨","ㄐㄧㄥˇ":"井憬景璟警阱頸","ㄐㄧㄥˋ":"境徑敬淨痙竟競逕鏡靖靜","ㄐㄩ":"居拘掬狙疽砠駒","ㄐㄩˇ":"咀沮矩舉莒齟","ㄐㄩˊ":"侷局桔橘菊跼鞠","ㄐㄩˋ":"俱倨具劇句屨巨懼拒據炬聚苣距踞遽鉅鋸颶","ㄐㄩㄝˊ":"倔劂厥噱嚼孓崛抉掘攫決爵獗玨絕蕨覺觼訣譎蹶鴃","ㄐㄩㄢ":"娟捐涓鐫鵑","ㄐㄩㄢˇ":"卷捲","ㄐㄩㄢˋ":"倦狷眷絹雋","ㄐㄩㄣ":"君均軍鈞","ㄐㄩㄣˋ":"俊峻浚濬竣菌郡駿","ㄐㄩㄥˇ":"炯窘迥","ㄑㄧ":"七妻悽慼戚柒棲槭欺淒漆萋蹊","ㄑㄧˇ":"乞啟杞綺豈起","ㄑㄧˊ":"俟其圻奇岐崎旗期棋歧淇琦琪畦祁祇祈祺耆臍錡騎鰭麒齊","ㄑㄧˋ":"企器契憩棄氣汽泣砌磧訖迄","ㄑㄧㄚˋ":"恰洽","ㄑㄧㄝˇ":"且","ㄑㄧㄝˋ":"切妾怯愜挈竊鍥","ㄑㄧㄠ":"悄敲橇蹺鍬","ㄑㄧㄠˇ":"巧愀","ㄑㄧㄠˊ":"僑喬憔樵橋瞧","ㄑㄧㄠˋ":"俏峭撬竅翹誚譙鞘","ㄑㄧㄡ":"丘秋蚯邱鞦鰍","ㄑㄧㄡˊ":"囚梂毬求泅球裘酋","ㄑㄧㄢ":"仟千愆搴牽簽籤謙遷鉛阡韆騫","ㄑㄧㄢˇ":"淺譴遣","ㄑㄧㄢˊ":"前潛箝虔鈐鉗錢黔","ㄑㄧㄢˋ":"倩塹嵌欠歉縴芡","ㄑㄧㄣ":"侵嶔欽親","ㄑㄧㄣˇ":"寢","ㄑㄧㄣˊ":"勤噙擒琴禽秦芹","ㄑㄧㄣˋ":"撳沁","ㄑㄧㄤ":"嗆戕槍羌腔鎗鏘","ㄑㄧㄤˇ":"搶繈","ㄑㄧㄤˊ":"強檣牆薔","ㄑㄧㄥ":"傾卿氫清蜻輕青","ㄑㄧㄥˇ":"請頃","ㄑㄧㄥˊ":"情擎晴檠","ㄑㄧㄥˋ":"慶磬罄","ㄑㄩ":"區屈嶇曲蛆蛐袪趨軀驅麴","ㄑㄩˇ":"取娶齲","ㄑㄩˊ":"劬渠璩瞿衢","ㄑㄩˋ":"去趣","ㄑㄩㄝ":"缺","ㄑㄩㄝˊ":"瘸","ㄑㄩㄝˋ":"卻榷確闋闕雀鵲","ㄑㄩㄢ":"圈","ㄑㄩㄢˇ":"犬畎","ㄑㄩㄢˊ":"佺全拳權泉痊荃蜷詮踡銓","ㄑㄩㄢˋ":"券勸","ㄑㄩㄣˊ":"群裙","ㄑㄩㄥˊ":"瓊穹窮","ㄒㄧ":"僖兮吸唏嘻奚嬉希悉晞晰曦析汐淅溪烯熄熙熹犀犧皙稀羲翕膝蜥蟋西譆谿錫","ㄒㄧˇ":"喜徙洗璽禧","ㄒㄧˊ":"媳席息惜昔檄習蓆襲","ㄒㄧˋ":"係夕戲潟矽系細繫隙","ㄒㄧㄚ":"煆瞎蝦","ㄒㄧㄚˊ":"俠匣峽暇柙狎狹瑕轄遐霞黠","ㄒㄧㄚˋ":"下嚇夏","ㄒㄧㄝ":"些楔歇蠍","ㄒㄧㄝˇ":"寫","ㄒㄧㄝˊ":"偕勰協挾擷攜斜脅諧邪鞋頡","ㄒㄧㄝˋ":"卸屑懈械榭泄洩瀉燮紲蟹褻謝邂","ㄒㄧㄠ":"哮嘐囂宵梟消瀟硝簫蕭逍銷霄驍","ㄒㄧㄠˇ":"小曉篠","ㄒㄧㄠˊ":"崤淆","ㄒㄧㄠˋ":"傚嘯孝效校笑肖詨酵","ㄒㄧㄡ":"休修咻羞脩","ㄒㄧㄡˇ":"朽","ㄒㄧㄡˋ":"嗅岫溴秀繡袖鏽","ㄒㄧㄢ":"仙先掀暹祆秈纖鮮","ㄒㄧㄢˇ":"蘚銑險顯","ㄒㄧㄢˊ":"咸啣嫌嫻弦涎絃舷賢銜閑閒鹹","ㄒㄧㄢˋ":"僩峴憲獻現線縣羨腺莧蜆限陷霰餡","ㄒㄧㄣ":"心新昕欣芯薪訢辛鋅馨","ㄒㄧㄣˋ":"信釁","ㄒㄧㄤ":"廂湘瓖相箱襄鄉鑲香","ㄒㄧㄤˇ":"享想響餉饗","ㄒㄧㄤˊ":"庠祥翔詳","ㄒㄧㄤˋ":"像向嚮巷橡象項","ㄒㄧㄥ":"惺星猩腥","ㄒㄧㄥˇ":"醒","ㄒㄧㄥˊ":"刑型形硎行邢陘","ㄒㄧㄥˋ":"倖姓幸性悻杏興","ㄒㄩ":"吁噓墟戌胥虛訏需須頊鬚","ㄒㄩˇ":"栩許","ㄒㄩˊ":"徐","ㄒㄩˋ":"勗卹婿序恤敘旭洫煦絮緒續蓄酗","ㄒㄩㄝ":"削薛靴","ㄒㄩㄝˇ":"雪","ㄒㄩㄝˊ":"學","ㄒㄩㄝˋ":"穴血","ㄒㄩㄢ":"喧宣暄萱諼軒","ㄒㄩㄢˇ":"晅癬選","ㄒㄩㄢˊ":"懸旋漩玄璿","ㄒㄩㄢˋ":"渲炫眩絢鉉","ㄒㄩㄣ":"勛勳壎燻薰醺","ㄒㄩㄣˊ":"尋巡循旬洵潯荀詢馴","ㄒㄩㄣˋ":"巽徇殉汛潠蕈訊訓迅遜","ㄒㄩㄥ":"兄兇凶匈洶胸","ㄒㄩㄥˊ":"熊雄","ㄓ":"之卮吱支枝梔汁泜知祗織肢胝脂芝蜘隻","ㄓˇ":"只咫址指旨止祉紙芷衹趾","ㄓˊ":"值執姪摭植殖直職質躑","ㄓˋ":"制峙幟志摯擲智櫛治滯炙痔痣秩稚窒緻置至致蛭製誌躓輊雉","ㄓㄚ":"吒喳扎渣","ㄓㄚˇ":"眨砟","ㄓㄚˊ":"札閘","ㄓㄚˋ":"乍搾柞榨炸蚱詐","ㄓㄜ":"蜇遮","ㄓㄜˇ":"者褶赭","ㄓㄜˊ":"哲折摺謫輒轍","ㄓㄜˋ":"浙蔗這鷓","ㄓㄞ":"摘齋","ㄓㄞˇ":"窄","ㄓㄞˊ":"宅","ㄓㄞˋ":"債寨","ㄓㄠ":"啁招昭釗","ㄓㄠˇ":"找沼爪","ㄓㄠˋ":"兆召棹櫂炤照罩肇詔趙","ㄓㄡ":"周州洲粥舟週","ㄓㄡˇ":"帚肘","ㄓㄡˊ":"妯軸","ㄓㄡˋ":"冑咒宙晝皺籀紂縐胄","ㄓㄢ":"氈沾瞻詹譫霑","ㄓㄢˇ":"展嶄斬盞輾","ㄓㄢˋ":"佔占戰暫棧湛站綻蘸","ㄓㄣ":"偵斟楨榛珍甄真砧禎箴臻貞針","ㄓㄣˇ":"枕疹診","ㄓㄣˋ":"圳振朕甽賑鎮陣震鴆","ㄓㄤ":"張彰樟漳獐璋章蟑","ㄓㄤˇ":"掌漲","ㄓㄤˋ":"丈仗帳幛杖瘴脹賬障","ㄓㄥ":"崢征徵怔掙爭猙癥睜箏蒸錚鯖","ㄓㄥˇ":"拯整","ㄓㄥˋ":"幀政正症証諍證鄭","ㄓㄨ":"侏朱株珠硃茱蛛誅諸豬跦銖","ㄓㄨˇ":"主囑拄渚煮矚","ㄓㄨˊ":"燭竹竺躅逐","ㄓㄨˋ":"佇住助杼柱注祝筑箸築蛀註貯鑄駐","ㄓㄨㄚ":"抓","ㄓㄨㄛ":"捉桌涿","ㄓㄨㄛˊ":"卓啄拙擢斫濁濯灼茁酌鐲","ㄓㄨㄞ":"拽","ㄓㄨㄟ":"追錐隹","ㄓㄨㄟˋ":"墜惴綴贅","ㄓㄨㄢ":"專磚顓","ㄓㄨㄢˇ":"轉","ㄓㄨㄢˋ":"僎囀撰篆賺","ㄓㄨㄣ":"肫諄","ㄓㄨㄣˇ":"准準","ㄓㄨㄤ":"妝樁莊裝","ㄓㄨㄤˋ":"壯撞狀","ㄓㄨㄥ":"中忠盅終衷鍾鐘","ㄓㄨㄥˇ":"冢塚種腫踵","ㄓㄨㄥˋ":"仲眾重","ㄔ":"吃喫嗤痴癡笞蚩魑","ㄔˇ":"侈呎尺恥褫齒","ㄔˊ":"匙墀弛持池踟遲馳","ㄔˋ":"叱啻敕斥熾翅赤飭","ㄔㄚ":"叉插","ㄔㄚˊ":"察搽查茶","ㄔㄚˋ":"岔差詫","ㄔㄜ":"車","ㄔㄜˇ":"扯","ㄔㄜˋ":"坼徹掣撤澈","ㄔㄞ":"拆釵","ㄔㄞˊ":"儕柴豺齜","ㄔㄠ":"勦抄超鈔","ㄔㄠˇ":"吵炒","ㄔㄠˊ":"嘲巢晁朝潮","ㄔㄡ":"抽","ㄔㄡˇ":"丑醜","ㄔㄡˊ":"仇儔惆愁疇稠籌綢裯躊酬","ㄔㄡˋ":"臭","ㄔㄢ":"攙","ㄔㄢˇ":"剷產諂鏟闡","ㄔㄢˊ":"儳嬋巉毚潺澶禪纏蟬蟾讒饞","ㄔㄢˋ":"懺羼顫","ㄔㄣ":"琛瞋縝","ㄔㄣˊ":"塵宸忱晨沉臣諶辰陳","ㄔㄣˋ":"櫬疢襯讖趁","ㄔㄤ":"倀娼昌猖鯧","ㄔㄤˇ":"場廠敞氅","ㄔㄤˊ":"償嘗嚐嫦常徜腸萇長","ㄔㄤˋ":"倡唱悵暢","ㄔㄥ":"撐瞠稱","ㄔㄥˇ":"逞騁","ㄔㄥˊ":"丞乘呈城懲成承橙澄程誠","ㄔㄥˋ":"秤","ㄔㄨ":"出初齣","ㄔㄨˇ":"儲杵楚楮礎褚","ㄔㄨˊ":"廚櫥芻躇鋤除雛","ㄔㄨˋ":"怵歜畜矗絀處觸黜","ㄔㄨㄛ":"戳","ㄔㄨㄛˋ":"綽輟齪","ㄔㄨㄞ":"揣","ㄔㄨㄞˋ":"啜踹","ㄔㄨㄟ":"吹炊","ㄔㄨㄟˊ":"垂捶椎槌箠錘鎚陲","ㄔㄨㄢ":"川穿","ㄔㄨㄢˇ":"喘舛","ㄔㄨㄢˊ":"傳船","ㄔㄨㄢˋ":"串釧","ㄔㄨㄣ":"春","ㄔㄨㄣˇ":"蠢","ㄔㄨㄣˊ":"唇淳純脣醇鶉","ㄔㄨㄤ":"瘡窗","ㄔㄨㄤˇ":"闖","ㄔㄨㄤˊ":"幢床","ㄔㄨㄤˋ":"創愴","ㄔㄨㄥ":"充憧沖舂衝","ㄔㄨㄥˇ":"寵","ㄔㄨㄥˊ":"崇虫蟲","ㄕ":"失尸屍師施溼濕獅虱蝨詩","ㄕˇ":"使史始屎矢豕駛","ㄕˊ":"十塒實拾時石蝕食","ㄕˋ":"世事仕似侍勢嗜噬士奭室市式弒恃拭是柿氏示筮舐螫視試誓識豉軾逝適釋飾","ㄕㄚ":"剎殺沙煞砂紗莎裟鯊","ㄕㄚˇ":"傻","ㄕㄚˋ":"廈霎","ㄕㄜ":"奢賒","ㄕㄜˇ":"捨舍","ㄕㄜˊ":"舌蛇","ㄕㄜˋ":"射懾攝歙涉社設赦麝","ㄕㄞ":"篩","ㄕㄞˋ":"晒曬","ㄕㄟˊ":"誰","ㄕㄠ":"捎梢燒稍","ㄕㄠˇ":"少","ㄕㄠˊ":"勺芍韶","ㄕㄠˋ":"哨紹邵","ㄕㄡ":"收","ㄕㄡˇ":"守手首","ㄕㄡˋ":"受售壽授狩獸瘦綬","ㄕㄢ":"刪姍山搧杉柵潸煽珊縿羶舢芟衫跚","ㄕㄢˇ":"閃陝","ㄕㄢˋ":"善扇擅汕疝繕膳訕贍鱔","ㄕㄣ":"伸呻娠深申砷紳莘身","ㄕㄣˇ":"哂嬸審沈瀋","ㄕㄣˊ":"什神","ㄕㄣˋ":"慎滲甚脤腎蜃","ㄕㄤ":"傷商殤觴","ㄕㄤˇ":"晌賞","ㄕㄤˋ":"上尚","ㄕㄥ":"升昇牲生甥笙聲陞","ㄕㄥˇ":"省","ㄕㄥˊ":"繩","ㄕㄥˋ":"剩勝盛聖賸","ㄕㄨ":"倏叔抒書梳樞橾殊淑疏舒菽蔬輸","ㄕㄨˇ":"屬暑曙署薯藷蜀黍鼠","ㄕㄨˊ":"塾孰熟贖","ㄕㄨˋ":"墅庶恕戍數朮束樹漱術豎述","ㄕㄨㄚ":"刷","ㄕㄨㄚˇ":"耍","ㄕㄨㄛ":"說","ㄕㄨㄛˋ":"妁朔爍碩鑠","ㄕㄨㄞ":"摔衰","ㄕㄨㄞˇ":"甩","ㄕㄨㄞˋ":"帥蟀","ㄕㄨㄟˇ":"水","ㄕㄨㄟˋ":"睡稅","ㄕㄨㄢ":"拴栓閂","ㄕㄨㄢˋ":"涮","ㄕㄨㄣˇ":"吮","ㄕㄨㄣˋ":"瞬舜順","ㄕㄨㄤ":"孀雙霜","ㄕㄨㄤˇ":"塽爽","ㄖˋ":"日","ㄖㄜˇ":"惹","ㄖㄜˋ":"熱","ㄖㄠˇ":"擾","ㄖㄠˊ":"嬈橈饒","ㄖㄠˋ":"繞","ㄖㄡˊ":"揉柔蹂鞣","ㄖㄡˋ":"肉","ㄖㄢˇ":"冉染苒","ㄖㄢˊ":"然燃髯","ㄖㄣˇ":"忍稔荏","ㄖㄣˊ":"人仁壬","ㄖㄣˋ":"仞任刃妊紉衽認軔韌飪","ㄖㄤˇ":"嚷壤攘","ㄖㄤˊ":"瓤禳","ㄖㄤˋ":"讓","ㄖㄥ":"扔","ㄖㄥˊ":"仍","ㄖㄨˇ":"乳汝辱","ㄖㄨˊ":"儒嚅如孺濡燸茹蠕","ㄖㄨˋ":"入褥","ㄖㄨㄛˋ":"偌弱篛若鶸","ㄖㄨㄟˇ":"蕊","ㄖㄨㄟˋ":"瑞睿銳","ㄖㄨㄢˇ":"軟阮","ㄖㄨㄣˋ":"潤閏","ㄖㄨㄥ":"茸","ㄖㄨㄥˇ":"冗","ㄖㄨㄥˊ":"容嶸戎榕榮溶熔絨蓉融鎔","ㄗ":"咨姿孜孳淄滋玆緇茲訾諮貲資輜錙髭","ㄗˇ":"姊梓滓籽紫","ㄗˋ":"字恣漬自","ㄗㄚ":"匝紮臢","ㄗㄚˇ":"咋","ㄗㄚˊ":"偺砸雜","ㄗㄜˊ":"則嘖擇澤笮責","ㄗㄜˋ":"仄","ㄗㄞ":"哉栽災","ㄗㄞˇ":"仔宰","ㄗㄞˋ":"再在載","ㄗㄟˊ":"賊鯽","ㄗㄠ":"糟遭","ㄗㄠˇ":"早棗澡藻蚤","ㄗㄠˊ":"鑿","ㄗㄠˋ":"噪灶燥皂譟躁造","ㄗㄡ":"鄒鄹陬","ㄗㄡˇ":"走","ㄗㄡˋ":"奏揍驟","ㄗㄢ":"簪","ㄗㄢˊ":"咱","ㄗㄢˋ":"瓚讚贊鏨","ㄗㄣˇ":"怎","ㄗㄤ":"臧贓髒","ㄗㄤˋ":"奘臟葬","ㄗㄥ":"增憎繒","ㄗㄥˋ":"贈","ㄗㄨ":"租","ㄗㄨˇ":"俎祖組詛阻","ㄗㄨˊ":"卒族足鏃","ㄗㄨㄛˇ":"佐左","ㄗㄨㄛˊ":"昨琢","ㄗㄨㄛˋ":"作做坐座祚","ㄗㄨㄟˇ":"嘴","ㄗㄨㄟˋ":"最罪蕞醉","ㄗㄨㄢ":"鑽","ㄗㄨㄢˇ":"纂","ㄗㄨㄣ":"尊樽遵","ㄗㄨㄣˇ":"撙","ㄗㄨㄥ":"宗棕蹤鬃","ㄗㄨㄥˇ":"傯總","ㄗㄨㄥˋ":"粽綜縱","ㄘ":"疵","ㄘˇ":"此","ㄘˊ":"慈瓷磁祠茨詞辭雌","ㄘˋ":"伺刺次賜","ㄘㄚ":"擦","ㄘㄜˋ":"側冊廁惻測策","ㄘㄞ":"猜","ㄘㄞˇ":"彩採睬綵踩采","ㄘㄞˊ":"才材纔裁財","ㄘㄞˋ":"菜蔡","ㄘㄠ":"操糙","ㄘㄠˇ":"草","ㄘㄠˊ":"嘈曹槽漕","ㄘㄡˋ":"湊輳","ㄘㄢ":"參餐","ㄘㄢˇ":"慘","ㄘㄢˊ":"慚殘蠶","ㄘㄢˋ":"孱摻燦璨","ㄘㄣˊ":"岑涔","ㄘㄤ":"倉傖滄艙蒼","ㄘㄤˊ":"藏","ㄘㄥˊ":"層曾","ㄘㄨ":"粗","ㄘㄨˋ":"促簇蹙蹴醋","ㄘㄨㄛ":"搓撮磋蹉","ㄘㄨㄛˊ":"嵯","ㄘㄨㄛˋ":"厝挫措銼錯","ㄘㄨㄟ":"催崔摧","ㄘㄨㄟˇ":"璀","ㄘㄨㄟˋ":"悴淬瘁粹翠脆萃","ㄘㄨㄢˋ":"爨竄篡","ㄘㄨㄣ":"村皴","ㄘㄨㄣˇ":"忖","ㄘㄨㄣˊ":"存","ㄘㄨㄣˋ":"吋寸","ㄘㄨㄥ":"匆囪樅聰蔥","ㄘㄨㄥˊ":"叢從淙","ㄙ":"司嘶廝思撕斯私絲鷥","ㄙˇ":"死","ㄙˋ":"兕嗣四姒寺巳泗祀耜肆飼駟","ㄙㄚ":"撒","ㄙㄚˇ":"灑","ㄙㄚˋ":"卅薩颯","ㄙㄜˋ":"嗇圾澀瑟穡色","ㄙㄞ":"塞腮鰓","ㄙㄞˋ":"賽","ㄙㄠ":"搔繅騷","ㄙㄠˇ":"嫂掃","ㄙㄡ":"搜艘蒐颼餿","ㄙㄡˇ":"叟嗾擻藪","ㄙㄡˋ":"嗽","ㄙㄢ":"三","ㄙㄢˇ":"傘糝","ㄙㄢˋ":"散","ㄙㄣ":"森","ㄙㄤ":"桑","ㄙㄤˇ":"嗓","ㄙㄤˋ":"喪","ㄙㄥ":"僧","ㄙㄨ":"囌甦穌蘇酥","ㄙㄨˊ":"俗","ㄙㄨˋ":"嗉塑夙宿溯簌粟素肅訴速","ㄙㄨㄛ":"唆娑梭簑縮蓑","ㄙㄨㄛˇ":"所瑣索鎖","ㄙㄨㄟ":"睢綏雖","ㄙㄨㄟˇ":"髓","ㄙㄨㄟˊ":"隋隨","ㄙㄨㄟˋ":"歲燧碎祟穗誶遂邃隧","ㄙㄨㄢ":"痠酸","ㄙㄨㄢˋ":"算蒜","ㄙㄨㄣ":"孫蓀飧","ㄙㄨㄣˇ":"損榫筍","ㄙㄨㄥ":"崧嵩忪松淞鬆","ㄙㄨㄥˇ":"悚慫聳","ㄙㄨㄥˋ":"宋訟誦送頌","ㄚ":"阿","ㄛ":"喔噢","ㄛˊ":"哦","ㄜ":"婀","ㄜˊ":"俄娥峨蛾訛額鵝","ㄜˋ":"厄呃噩堊惡愕扼萼詻軛遏鄂鍔顎餓鱷","ㄞ":"哀哎唉噯埃挨欸","ㄞˇ":"矮藹靄","ㄞˊ":"捱皚","ㄞˋ":"愛曖璦礙艾閡隘","ㄠ":"凹","ㄠˇ":"媼拗襖","ㄠˊ":"嗷敖熬翱聱遨鏖鼇","ㄠˋ":"傲奧懊澳","ㄡ":"歐毆甌鷗","ㄡˇ":"偶嘔耦藕","ㄢ":"安庵氨菴諳鞍鵪","ㄢˇ":"俺銨","ㄢˋ":"岸按暗案黯","ㄣ":"恩","ㄣˊ":"嗯","ㄤ":"骯","ㄤˊ":"昂","ㄤˋ":"盎","ㄥ":"鞥","ㄦˇ":"洱爾耳邇餌","ㄦˊ":"儿兒而","ㄦˋ":"二貳","ㄧ":"一伊依咿噫壹揖漪衣醫","ㄧˇ":"乙以倚偯已旖椅矣蟻","ㄧˊ":"儀咦圯夷姨宜彝怡栘沂疑痍移胰訑貽迆迤遺頤飴","ㄧˋ":"亦佚佾億刈劓囈奕屹帟弈弋役意憶懿抑易毅浥液溢異疫益睪縊繹義羿翌翳翼肄臆藝蜴裔詣誼譯議軼逸邑鎰驛","ㄧㄚ":"丫壓押椏鴉鴨","ㄧㄚˇ":"啞雅","ㄧㄚˊ":"崖涯牙琊芽蚜衙","ㄧㄚˋ":"亞氬訝軋","ㄧㄛ":"唷喲","ㄧㄝ":"噎掖暍椰","ㄧㄝˇ":"也冶吔野","ㄧㄝˊ":"揶爺耶","ㄧㄝˋ":"夜曄曳業腋葉謁鄴靨頁","ㄧㄠ":"吆夭妖腰邀","ㄧㄠˇ":"咬杳窈舀","ㄧㄠˊ":"堯姚搖榣爻瑤窯肴謠遙餚","ㄧㄠˋ":"曜耀藥要鑰鷂","ㄧㄡ":"優幽悠憂攸","ㄧㄡˇ":"友有牖莠酉黝","ㄧㄡˊ":"尢尤油游猶猷由疣遊郵鈾魷","ㄧㄡˋ":"佑侑又右囿宥幼柚祐誘釉鼬","ㄧㄢ":"嫣淹湮焉煙胭腌菸醃","ㄧㄢˇ":"偃儼兗奄掩演眼縯衍郾魘鼴","ㄧㄢˊ":"嚴妍岩巖延檐沿炎癌研筵簷言閻顏鹽","ㄧㄢˋ":"厭咽唁嚥堰宴彥晏焰燄燕硯艷諺豔贗釅雁饜驗","ㄧㄣ":"因姻慇殷氤茵蔭陰音","ㄧㄣˇ":"尹引癮蚓隱飲","ㄧㄣˊ":"吟垠夤寅淫鄞銀霪","ㄧㄣˋ":"印胤","ㄧㄤ":"央殃泱秧鞅鴦","ㄧㄤˇ":"仰氧癢養","ㄧㄤˊ":"佯徉揚暘楊洋烊煬瘍羊鍚陽颺","ㄧㄤˋ":"怏恙樣漾","ㄧㄥ":"嚶嬰應櫻瑛瓔纓罌膺英鶯鷹鸚","ㄧㄥˇ":"影穎郢","ㄧㄥˊ":"塋嬴楹瀛熒營瑩盈縈螢蠅贏迎","ㄧㄥˋ":"映硬","ㄨ":"嗚圬屋巫汙污烏誣鎢","ㄨˇ":"五伍侮午嫵憮捂武舞鵡","ㄨˊ":"吳吾唔梧毋無蕪蜈鼯","ㄨˋ":"兀務勿塢寤悟戊晤物誤霧騖","ㄨㄚ":"哇媧挖窪蛙","ㄨㄚˇ":"瓦","ㄨㄚˊ":"娃","ㄨㄚˋ":"襪","ㄨㄛ":"倭撾渦窩萵蝸","ㄨㄛˇ":"我","ㄨㄛˋ":"握擭斡沃渥臥齷","ㄨㄞ":"歪","ㄨㄞˇ":"崴","ㄨㄞˋ":"外","ㄨㄟ":"偎威煨萎逶","ㄨㄟˇ":"偉偽委娓尾洧猥痿緯葦諉鮪","ㄨㄟˊ":"危唯圍圩巍帷幃微惟桅濰維薇違闈韋","ㄨㄟˋ":"位味喂尉慰未渭為畏胃蔚蝟衛褽謂餵魏","ㄨㄢ":"剜彎灣蜿豌","ㄨㄢˇ":"婉宛惋挽晚皖碗綰輓","ㄨㄢˊ":"丸完汍玩頑","ㄨㄢˋ":"腕萬","ㄨㄣ":"塭溫瘟","ㄨㄣˇ":"刎吻抆穩紊","ㄨㄣˊ":"文玟紋聞蚊雯","ㄨㄣˋ":"問汶","ㄨㄤ":"汪","ㄨㄤˇ":"往惘枉網罔輞魍","ㄨㄤˊ":"亡王","ㄨㄤˋ":"妄忘旺望","ㄨㄥ":"嗡翁","ㄨㄥˇ":"蓊","ㄨㄥˋ":"甕","ㄩ":"淤瘀紆迂","ㄩˇ":"予圄圉宇嶼庾敔禹羽與語雨齬","ㄩˊ":"于余俞妤娛愉愚揄於榆歟渝漁瑜盂禺竽腴臾萸虞蝓褕覦諛輿逾隅雩餘魚","ㄩˋ":"喻域堉嫗寓峪御愈慾昱欲毓浴澦煜燠獄玉瘉癒禦籲聿育芋裕諭譽豫遇郁預馭鬱","ㄩㄝ":"曰約","ㄩㄝˋ":"刖岳嶽悅月玥籥粵越躍軏閱","ㄩㄢ":"冤淵鳶鴛","ㄩㄢˇ":"遠","ㄩㄢˊ":"元原員園圓垣援沅湲源爰猿緣袁轅騵","ㄩㄢˋ":"媛怨愿苑院願","ㄩㄣ":"暈氳","ㄩㄣˇ":"允隕","ㄩㄣˊ":"云勻昀筠紜耘芸雲","ㄩㄣˋ":"孕慍熨蘊運醞韻","ㄩㄥ":"佣傭壅庸慵擁臃邕鄘雍","ㄩㄥˇ":"俑勇恿永泳涌湧甬蛹詠踴","ㄩㄥˋ":"用"};
-const ZY_PH={"一數":"ㄧ ㄕㄨˇ","一隻":"ㄧ ㄓ","一點":"ㄧ ㄉㄧㄢˇ","丑角":"ㄔㄡˇ ㄐㄩㄝˊ","丞相":"ㄔㄥˊ ㄒㄧㄤˋ","丫頭":"ㄧㄚ ˙ㄊㄡ","么麼":"ㄧㄠ ㄇㄛˊ","乩勣":"ㄐㄧ ㄐㄧˋ","乾淨":"ㄍㄢ ㄐㄧㄥˋ","乾燥":"ㄍㄢ ㄗㄠˋ","了解":"ㄌㄧㄠˇ ㄐㄧㄝˇ","似乎":"ㄙˋ ㄏㄨ","作為":"ㄗㄨㄛˋ ㄨㄟˊ","供應":"ㄍㄨㄥ ㄧㄥˋ","便宜":"ㄆㄧㄢˊ ˙ㄧ","倒塌":"ㄉㄠˇ ㄊㄚ","倒數":"ㄉㄠˋ ㄕㄨˇ","倒閉":"ㄉㄠˇ ㄅㄧˋ","值得":"ㄓˊ ˙ㄉㄜ","假日":"ㄐㄧㄚˋ ㄖˋ","傢伙":"ㄐㄧㄚ ˙ㄏㄨㄛ","僕匍":"ㄆㄨ ㄆㄨˊ","充分":"ㄔㄨㄥ ㄈㄣˋ","刀把":"ㄉㄠ ㄅㄚˋ","切割":"ㄑㄧㄝ ㄍㄜ","切口":"ㄑㄧㄝ ㄎㄡˇ","切斷":"ㄑㄧㄝ ㄉㄨㄢˋ","划劃":"ㄏㄨㄚˊ ㄏㄨㄚˊ","劊匱":"ㄍㄨㄟˋ ㄎㄨㄟˋ","勉強":"ㄇㄧㄢˇ ㄑㄧㄤˇ","匝紮":"ㄗㄚ ㄓㄚ","卷捲":"ㄐㄩㄢˋ ㄐㄩㄢˋ","參與":"ㄘㄢ ㄩˋ","反應":"ㄈㄢˇ ㄧㄥˋ","取得":"ㄑㄩˇ ㄉㄜˊ","吒喳":"ㄓㄚˋ ㄓㄚ","君子":"ㄐㄩㄣ ㄗˇ","吞沒":"ㄊㄨㄣ ㄇㄛˋ","呵喝":"ㄏㄜ ㄏㄜˋ","哪個":"ㄋㄚˇ ˙ㄍㄜ","啞巴":"ㄧㄚˇ ˙ㄅㄚ","喔喔":"ㄨㄛ ㄨㄛ","嗜好":"ㄕˋ ㄏㄠˋ","嘩啦":"ㄏㄨㄚ ㄌㄚ","嘴巴":"ㄗㄨㄟˇ ˙ㄅㄚ","嚕擄":"ㄌㄨ ㄌㄨˇ","埋怨":"ㄇㄢˊ ㄩㄢˋ","好奇":"ㄏㄠˋ ㄑㄧˊ","妻子":"ㄑㄧ ㄗˇ","婆婆":"ㄆㄛˊ ˙ㄆㄛ","子女":"ㄗˇ ㄋㄩˇ","子彈":"ㄗˇ ㄉㄢˋ","定都":"ㄉㄧㄥˋ ㄉㄨ","家長":"ㄐㄧㄚ ㄓㄤˇ","對應":"ㄉㄨㄟˋ ㄧㄥˋ","對稱":"ㄉㄨㄟˋ ㄔㄣˋ","尾巴":"ㄨㄟˇ ˙ㄅㄚ","差別":"ㄔㄚ ㄅㄧㄝˊ","差異":"ㄔㄚ ㄧˋ","差距":"ㄔㄚ ㄐㄩˋ","幀政":"ㄓㄣ ㄓㄥˋ","干擾":"ㄍㄢ ㄖㄠˇ","幾格":"ㄐㄧˇ ㄍㄜˊ","廉頗":"ㄌㄧㄢˊ ㄆㄛˇ","弟子":"ㄉㄧˋ ㄗˇ","弟弟":"ㄉㄧˋ ˙ㄉㄧ","彈琴":"ㄊㄢˊ ㄑㄧㄣˊ","彈簧":"ㄊㄢˊ ㄏㄨㄤˊ","彷彿":"ㄈㄤˇ ㄈㄨˊ","得到":"ㄉㄜˊ ㄉㄠˋ","恐嚇":"ㄎㄨㄥˇ ㄏㄜˋ","恰當":"ㄑㄧㄚˋ ㄉㄤˋ","意思":"ㄧˋ ˙ㄙ","應用":"ㄧㄥˋ ㄩㄥˋ","懶散":"ㄌㄢˇ ㄙㄢˇ","成為":"ㄔㄥˊ ㄨㄟˊ","成長":"ㄔㄥˊ ㄓㄤˇ","挑戰":"ㄊㄧㄠˇ ㄓㄢˋ","挑逗":"ㄊㄧㄠˇ ㄉㄡˋ","振興":"ㄓㄣˋ ㄒㄧㄥ","捱皚":"ㄞ ㄞˊ","攪和":"ㄐㄧㄠˇ ˙ㄏㄨㄛ","敢桿":"ㄍㄢˇ ㄍㄢ","散發":"ㄙㄢˋ ㄈㄚˋ","數一":"ㄕㄨˇ ㄧ","數數":"ㄕㄨˇ ㄕㄨˇ","星期":"ㄒㄧㄥ ㄑㄧˊ","暈倒":"ㄩㄣ ㄉㄠˇ","暑假":"ㄕㄨˇ ㄐㄧㄚˋ","更換":"ㄍㄥ ㄏㄨㄢˋ","更新":"ㄍㄥ ㄒㄧㄣ","更迭":"ㄍㄥ ㄉㄧㄝˊ","會計":"ㄎㄨㄞˋ ㄐㄧˋ","杉柵":"ㄕㄢ ㄓㄚˋ","杏興":"ㄒㄧㄥˋ ㄒㄧㄥ","村長":"ㄘㄨㄣ ㄓㄤˇ","枕頭":"ㄓㄣˇ ˙ㄊㄡ","柵欄":"ㄓㄚˋ ㄌㄢˊ","校長":"ㄒㄧㄠˋ ㄓㄤˇ","格長":"ㄍㄜˊ ㄔㄤˊ","栽種":"ㄗㄞ ㄓㄨㄥˋ","桿狀":"ㄍㄢ ㄓㄨㄤˋ","樂師":"ㄩㄝˋ ㄕ","歉縴":"ㄑㄧㄢˋ ㄒㄧㄢ","歸還":"ㄍㄨㄟ ㄏㄨㄢˊ","比長":"ㄅㄧˇ ㄔㄤˊ","洋行":"ㄧㄤˊ ㄏㄤˊ","渾琿":"ㄏㄨㄣˊ ㄏㄨㄟ","漂亮":"ㄆㄧㄠˋ ㄌㄧㄤˋ","潑頗":"ㄆㄛ ㄆㄛˇ","為主":"ㄨㄟˊ ㄓㄨˇ","為止":"ㄨㄟˊ ㄓˇ","照片":"ㄓㄠˋ ㄆㄧㄢ","猙癥":"ㄓㄥ ㄓㄥˋ","獰苧":"ㄋㄧㄥˊ ㄓㄨˋ","獲得":"ㄏㄨㄛˋ ㄉㄜˊ","王子":"ㄨㄤˊ ㄗˇ","生長":"ㄕㄥ ㄓㄤˇ","畋鈿":"ㄊㄧㄢˊ ㄉㄧㄢˋ","番茄":"ㄈㄢ ㄑㄧㄝˊ","當天":"ㄉㄤˋ ㄊㄧㄢ","當成":"ㄉㄤˋ ㄔㄥˊ","發醱":"ㄈㄚ ㄆㄛˋ","的當":"ㄉㄧˊ ㄉㄤˋ","盞輾":"ㄓㄢˇ ㄋㄧㄢˇ","相似":"ㄒㄧㄤ ㄙˋ","相機":"ㄒㄧㄤˋ ㄐㄧ","睡著":"ㄕㄨㄟˋ ㄓㄠˊ","睡覺":"ㄕㄨㄟˋ ㄐㄧㄠˋ","睢綏":"ㄙㄨㄟ ㄙㄨㄟˊ","瞋縝":"ㄔㄣ ㄓㄣˇ","瞟縹":"ㄆㄧㄠˇ ㄆㄧㄠ","石頭":"ㄕˊ ˙ㄊㄡ","磨難":"ㄇㄛˊ ㄋㄢˋ","禦籲":"ㄩˋ ㄒㄩ","禾紇":"ㄏㄜˊ ㄍㄜ","種植":"ㄓㄨㄥˋ ㄓˊ","稱為":"ㄔㄥ ㄨㄟˊ","空格":"ㄎㄨㄥˋ ㄍㄜˊ","空白":"ㄎㄨㄥˋ ㄅㄞˊ","空閒":"ㄎㄨㄥˋ ㄒㄧㄢˊ","空隙":"ㄎㄨㄥˋ ㄒㄧˋ","竭盡":"ㄐㄧㄝˊ ㄐㄧㄣˋ","箭桿":"ㄐㄧㄢˋ ㄍㄢ","紮實":"ㄓㄚ ㄕˊ","紮營":"ㄓㄚ ㄧㄥˊ","累積":"ㄌㄟˇ ㄐㄧ","累計":"ㄌㄟˇ ㄐㄧˋ","給予":"ㄐㄧˇ ㄩˇ","給與":"ㄐㄧˇ ㄩˇ","縲纍":"ㄌㄟˊ ㄌㄟˋ","罐頭":"ㄍㄨㄢˋ ˙ㄊㄡ","肚子":"ㄉㄨˇ ˙ㄗ","胰訑":"ㄧˊ ㄧˋ","興奮":"ㄒㄧㄥ ㄈㄣˋ","興起":"ㄒㄧㄥ ㄑㄧˇ","舌頭":"ㄕㄜˊ ˙ㄊㄡ","舔靦":"ㄊㄧㄢˇ ㄇㄧㄢˇ","舶蔔":"ㄅㄛˊ ˙ㄅㄛ","船長":"ㄔㄨㄢˊ ㄓㄤˇ","艾閡":"ㄞˋ ㄏㄜˊ","苦難":"ㄎㄨˇ ㄋㄢˋ","莧蜆":"ㄒㄧㄢˋ ㄒㄧㄢˇ","華譁":"ㄏㄨㄚˊ ㄏㄨㄚ","蘚銑":"ㄒㄧㄢˇ ㄒㄧˇ","蘿蔔":"ㄌㄨㄛˊ ˙ㄅㄛ","虎將":"ㄏㄨˇ ㄐㄧㄤˋ","處理":"ㄔㄨˇ ㄌㄧˇ","處罰":"ㄔㄨˇ ㄈㄚˊ","行為":"ㄒㄧㄥˊ ㄨㄟˊ","要求":"ㄧㄠ ㄑㄧㄡˊ","覺得":"ㄐㄩㄝˊ ˙ㄉㄜ","角色":"ㄐㄩㄝˊ ㄙㄜˋ","訌鬨":"ㄏㄨㄥˋ ㄏㄨㄥˇ","訐詰":"ㄐㄧㄝˊ ㄐㄧˊ","記得":"ㄐㄧˋ ˙ㄉㄜ","詖賁":"ㄅㄧˋ ㄅㄣ","詢馴":"ㄒㄩㄣˊ ㄒㄩㄣˋ","認為":"ㄖㄣˋ ㄨㄟˊ","誚譙":"ㄑㄧㄠˋ ㄑㄧㄠˊ","調侃":"ㄊㄧㄠˊ ㄎㄢˇ","調劑":"ㄊㄧㄠˊ ㄐㄧˋ","調整":"ㄊㄧㄠˊ ㄓㄥˇ","調羹":"ㄊㄧㄠˊ ㄍㄥ","變更":"ㄅㄧㄢˋ ㄍㄥ","豺齜":"ㄔㄞˊ ㄗ","賊鯽":"ㄗㄟˊ ㄐㄧˋ","起哄":"ㄑㄧˇ ㄏㄨㄥˋ","跌倒":"ㄉㄧㄝˊ ㄉㄠˇ","蹄銻":"ㄊㄧˊ ㄊㄧ","較為":"ㄐㄧㄠˋ ㄨㄟˊ","較長":"ㄐㄧㄠˋ ㄔㄤˊ","返釩":"ㄈㄢˇ ㄈㄢˊ","迪鏑":"ㄉㄧˊ ㄉㄧ","迫釙":"ㄆㄛˋ ㄆㄛ","這個":"ㄓㄜˋ ˙ㄍㄜ","適應":"ㄕˋ ㄧㄥˋ","還原":"ㄏㄨㄢˊ ㄩㄢˊ","還給":"ㄏㄨㄢˊ ㄍㄟˇ","那個":"ㄋㄚˋ ˙ㄍㄜ","部分":"ㄅㄨˋ ㄈㄣˋ","郵差":"ㄧㄡˊ ㄔㄞ","鄗鎬":"ㄏㄠˋ ㄍㄠˇ","酈鎘":"ㄌㄧˋ ㄍㄜˊ","重新":"ㄔㄨㄥˊ ㄒㄧㄣ","重疊":"ㄔㄨㄥˊ ㄉㄧㄝˊ","重複":"ㄔㄨㄥˊ ㄈㄨˋ","重返":"ㄔㄨㄥˊ ㄈㄢˇ","重逢":"ㄔㄨㄥˊ ㄈㄥˊ","銀行":"ㄧㄣˊ ㄏㄤˊ","錚鯖":"ㄓㄥ ㄑㄧㄥ","長大":"ㄓㄤˇ ㄉㄚˋ","長短":"ㄔㄤˊ ㄉㄨㄢˇ","間隔":"ㄐㄧㄢˋ ㄍㄜˊ","閣閤":"ㄍㄜˊ ㄏㄜˊ","闋闕":"ㄑㄩㄝˋ ㄑㄩㄝ","關卡":"ㄍㄨㄢ ㄑㄧㄚˇ","霤餾":"ㄌㄧㄡˋ ㄌㄧㄡˊ","鞋頡":"ㄒㄧㄝˊ ㄐㄧㄝˊ","音樂":"ㄧㄣ ㄩㄝˋ","響應":"ㄒㄧㄤˇ ㄧㄥˋ","頭髮":"ㄊㄡˊ ㄈㄚˇ","類似":"ㄌㄟˋ ㄙˋ","餅乾":"ㄅㄧㄥˇ ㄍㄢ","首都":"ㄕㄡˇ ㄉㄨ","馴鹿":"ㄒㄩㄣˋ ㄌㄨˋ","骨頭":"ㄍㄨˇ ˙ㄊㄡ","高麗":"ㄍㄠ ㄌㄧˊ","鬍鵠":"ㄏㄨˊ ㄍㄨˇ"};
+const ZY_PH={"一數":"ㄧ ㄕㄨˇ","一隻":"ㄧ ㄓ","一點":"ㄧ ㄉㄧㄢˇ","丑角":"ㄔㄡˇ ㄐㄩㄝˊ","丞相":"ㄔㄥˊ ㄒㄧㄤˋ","丫頭":"ㄧㄚ ˙ㄊㄡ","么麼":"ㄧㄠ ㄇㄛˊ","乩勣":"ㄐㄧ ㄐㄧˋ","乾淨":"ㄍㄢ ㄐㄧㄥˋ","乾燥":"ㄍㄢ ㄗㄠˋ","了解":"ㄌㄧㄠˇ ㄐㄧㄝˇ","似乎":"ㄙˋ ㄏㄨ","作為":"ㄗㄨㄛˋ ㄨㄟˊ","供應":"ㄍㄨㄥ ㄧㄥˋ","便宜":"ㄆㄧㄢˊ ˙ㄧ","倒塌":"ㄉㄠˇ ㄊㄚ","倒數":"ㄉㄠˋ ㄕㄨˇ","倒閉":"ㄉㄠˇ ㄅㄧˋ","值得":"ㄓˊ ˙ㄉㄜ","假日":"ㄐㄧㄚˋ ㄖˋ","傢伙":"ㄐㄧㄚ ˙ㄏㄨㄛ","僕匍":"ㄆㄨ ㄆㄨˊ","充分":"ㄔㄨㄥ ㄈㄣˋ","刀把":"ㄉㄠ ㄅㄚˋ","切割":"ㄑㄧㄝ ㄍㄜ","切口":"ㄑㄧㄝ ㄎㄡˇ","切斷":"ㄑㄧㄝ ㄉㄨㄢˋ","划劃":"ㄏㄨㄚˊ ㄏㄨㄚˊ","劊匱":"ㄍㄨㄟˋ ㄎㄨㄟˋ","勉強":"ㄇㄧㄢˇ ㄑㄧㄤˇ","匝紮":"ㄗㄚ ㄓㄚ","卷捲":"ㄐㄩㄢˋ ㄐㄩㄢˋ","參與":"ㄘㄢ ㄩˋ","反應":"ㄈㄢˇ ㄧㄥˋ","取得":"ㄑㄩˇ ㄉㄜˊ","吒喳":"ㄓㄚˋ ㄓㄚ","君子":"ㄐㄩㄣ ㄗˇ","吞沒":"ㄊㄨㄣ ㄇㄛˋ","呵喝":"ㄏㄜ ㄏㄜˋ","哪個":"ㄋㄚˇ ˙ㄍㄜ","啞巴":"ㄧㄚˇ ˙ㄅㄚ","喔喔":"ㄨㄛ ㄨㄛ","嗜好":"ㄕˋ ㄏㄠˋ","嘩啦":"ㄏㄨㄚ ㄌㄚ","嘴巴":"ㄗㄨㄟˇ ˙ㄅㄚ","嚕擄":"ㄌㄨ ㄌㄨˇ","埋怨":"ㄇㄢˊ ㄩㄢˋ","好奇":"ㄏㄠˋ ㄑㄧˊ","妻子":"ㄑㄧ ㄗˇ","婆婆":"ㄆㄛˊ ˙ㄆㄛ","子女":"ㄗˇ ㄋㄩˇ","子彈":"ㄗˇ ㄉㄢˋ","定都":"ㄉㄧㄥˋ ㄉㄨ","家長":"ㄐㄧㄚ ㄓㄤˇ","對應":"ㄉㄨㄟˋ ㄧㄥˋ","對稱":"ㄉㄨㄟˋ ㄔㄣˋ","尾巴":"ㄨㄟˇ ˙ㄅㄚ","差別":"ㄔㄚ ㄅㄧㄝˊ","差異":"ㄔㄚ ㄧˋ","差距":"ㄔㄚ ㄐㄩˋ","幀政":"ㄓㄣ ㄓㄥˋ","干擾":"ㄍㄢ ㄖㄠˇ","幾格":"ㄐㄧˇ ㄍㄜˊ","廉頗":"ㄌㄧㄢˊ ㄆㄛˇ","弟子":"ㄉㄧˋ ㄗˇ","弟弟":"ㄉㄧˋ ˙ㄉㄧ","彈琴":"ㄊㄢˊ ㄑㄧㄣˊ","彈簧":"ㄊㄢˊ ㄏㄨㄤˊ","彷彿":"ㄈㄤˇ ㄈㄨˊ","得到":"ㄉㄜˊ ㄉㄠˋ","恐嚇":"ㄎㄨㄥˇ ㄏㄜˋ","恰當":"ㄑㄧㄚˋ ㄉㄤˋ","意思":"ㄧˋ ˙ㄙ","應用":"ㄧㄥˋ ㄩㄥˋ","懶散":"ㄌㄢˇ ㄙㄢˇ","成為":"ㄔㄥˊ ㄨㄟˊ","成長":"ㄔㄥˊ ㄓㄤˇ","挑戰":"ㄊㄧㄠˇ ㄓㄢˋ","挑逗":"ㄊㄧㄠˇ ㄉㄡˋ","振興":"ㄓㄣˋ ㄒㄧㄥ","捱皚":"ㄞ ㄞˊ","攪和":"ㄐㄧㄠˇ ˙ㄏㄨㄛ","敢桿":"ㄍㄢˇ ㄍㄢ","散發":"ㄙㄢˋ ㄈㄚˋ","數一":"ㄕㄨˇ ㄧ","數數":"ㄕㄨˇ ㄕㄨˇ","星期":"ㄒㄧㄥ ㄑㄧˊ","暈倒":"ㄩㄣ ㄉㄠˇ","暑假":"ㄕㄨˇ ㄐㄧㄚˋ","更換":"ㄍㄥ ㄏㄨㄢˋ","更新":"ㄍㄥ ㄒㄧㄣ","更迭":"ㄍㄥ ㄉㄧㄝˊ","會計":"ㄎㄨㄞˋ ㄐㄧˋ","杉柵":"ㄕㄢ ㄓㄚˋ","杏興":"ㄒㄧㄥˋ ㄒㄧㄥ","村長":"ㄘㄨㄣ ㄓㄤˇ","枕頭":"ㄓㄣˇ ˙ㄊㄡ","柵欄":"ㄓㄚˋ ㄌㄢˊ","校長":"ㄒㄧㄠˋ ㄓㄤˇ","格長":"ㄍㄜˊ ㄔㄤˊ","栽種":"ㄗㄞ ㄓㄨㄥˋ","桿狀":"ㄍㄢ ㄓㄨㄤˋ","樂師":"ㄩㄝˋ ㄕ","歉縴":"ㄑㄧㄢˋ ㄒㄧㄢ","歸還":"ㄍㄨㄟ ㄏㄨㄢˊ","比長":"ㄅㄧˇ ㄔㄤˊ","洋行":"ㄧㄤˊ ㄏㄤˊ","渾琿":"ㄏㄨㄣˊ ㄏㄨㄟ","漂亮":"ㄆㄧㄠˋ ㄌㄧㄤˋ","潑頗":"ㄆㄛ ㄆㄛˇ","為主":"ㄨㄟˊ ㄓㄨˇ","為止":"ㄨㄟˊ ㄓˇ","照片":"ㄓㄠˋ ㄆㄧㄢ","猙癥":"ㄓㄥ ㄓㄥˋ","獰苧":"ㄋㄧㄥˊ ㄓㄨˋ","獲得":"ㄏㄨㄛˋ ㄉㄜˊ","王子":"ㄨㄤˊ ㄗˇ","生長":"ㄕㄥ ㄓㄤˇ","畋鈿":"ㄊㄧㄢˊ ㄉㄧㄢˋ","番茄":"ㄈㄢ ㄑㄧㄝˊ","當天":"ㄉㄤˋ ㄊㄧㄢ","當成":"ㄉㄤˋ ㄔㄥˊ","發醱":"ㄈㄚ ㄆㄛˋ","的當":"ㄉㄧˊ ㄉㄤˋ","盞輾":"ㄓㄢˇ ㄋㄧㄢˇ","目的":"ㄇㄨˋ ㄉㄧˋ","相似":"ㄒㄧㄤ ㄙˋ","相機":"ㄒㄧㄤˋ ㄐㄧ","睡著":"ㄕㄨㄟˋ ㄓㄠˊ","睡覺":"ㄕㄨㄟˋ ㄐㄧㄠˋ","睢綏":"ㄙㄨㄟ ㄙㄨㄟˊ","瞋縝":"ㄔㄣ ㄓㄣˇ","瞟縹":"ㄆㄧㄠˇ ㄆㄧㄠ","石頭":"ㄕˊ ˙ㄊㄡ","磨難":"ㄇㄛˊ ㄋㄢˋ","禦籲":"ㄩˋ ㄒㄩ","禾紇":"ㄏㄜˊ ㄍㄜ","種植":"ㄓㄨㄥˋ ㄓˊ","稱為":"ㄔㄥ ㄨㄟˊ","空格":"ㄎㄨㄥˋ ㄍㄜˊ","空白":"ㄎㄨㄥˋ ㄅㄞˊ","空閒":"ㄎㄨㄥˋ ㄒㄧㄢˊ","空隙":"ㄎㄨㄥˋ ㄒㄧˋ","竭盡":"ㄐㄧㄝˊ ㄐㄧㄣˋ","箭桿":"ㄐㄧㄢˋ ㄍㄢ","紮實":"ㄓㄚ ㄕˊ","紮營":"ㄓㄚ ㄧㄥˊ","累積":"ㄌㄟˇ ㄐㄧ","累計":"ㄌㄟˇ ㄐㄧˋ","給予":"ㄐㄧˇ ㄩˇ","給與":"ㄐㄧˇ ㄩˇ","縲纍":"ㄌㄟˊ ㄌㄟˋ","罐頭":"ㄍㄨㄢˋ ˙ㄊㄡ","考卷":"ㄎㄠˇ ㄐㄩㄢˋ","肚子":"ㄉㄨˇ ˙ㄗ","胰訑":"ㄧˊ ㄧˋ","興奮":"ㄒㄧㄥ ㄈㄣˋ","興起":"ㄒㄧㄥ ㄑㄧˇ","舌頭":"ㄕㄜˊ ˙ㄊㄡ","舔靦":"ㄊㄧㄢˇ ㄇㄧㄢˇ","舶蔔":"ㄅㄛˊ ˙ㄅㄛ","船長":"ㄔㄨㄢˊ ㄓㄤˇ","艾閡":"ㄞˋ ㄏㄜˊ","苦難":"ㄎㄨˇ ㄋㄢˋ","莧蜆":"ㄒㄧㄢˋ ㄒㄧㄢˇ","華譁":"ㄏㄨㄚˊ ㄏㄨㄚ","蘚銑":"ㄒㄧㄢˇ ㄒㄧˇ","蘿蔔":"ㄌㄨㄛˊ ˙ㄅㄛ","虎將":"ㄏㄨˇ ㄐㄧㄤˋ","處理":"ㄔㄨˇ ㄌㄧˇ","處罰":"ㄔㄨˇ ㄈㄚˊ","行為":"ㄒㄧㄥˊ ㄨㄟˊ","要求":"ㄧㄠ ㄑㄧㄡˊ","覺得":"ㄐㄩㄝˊ ˙ㄉㄜ","角色":"ㄐㄩㄝˊ ㄙㄜˋ","訌鬨":"ㄏㄨㄥˋ ㄏㄨㄥˇ","訐詰":"ㄐㄧㄝˊ ㄐㄧˊ","記得":"ㄐㄧˋ ˙ㄉㄜ","詖賁":"ㄅㄧˋ ㄅㄣ","詢馴":"ㄒㄩㄣˊ ㄒㄩㄣˋ","認為":"ㄖㄣˋ ㄨㄟˊ","誚譙":"ㄑㄧㄠˋ ㄑㄧㄠˊ","調侃":"ㄊㄧㄠˊ ㄎㄢˇ","調劑":"ㄊㄧㄠˊ ㄐㄧˋ","調整":"ㄊㄧㄠˊ ㄓㄥˇ","調羹":"ㄊㄧㄠˊ ㄍㄥ","變更":"ㄅㄧㄢˋ ㄍㄥ","豺齜":"ㄔㄞˊ ㄗ","賊鯽":"ㄗㄟˊ ㄐㄧˋ","起哄":"ㄑㄧˇ ㄏㄨㄥˋ","跌倒":"ㄉㄧㄝˊ ㄉㄠˇ","蹄銻":"ㄊㄧˊ ㄊㄧ","較為":"ㄐㄧㄠˋ ㄨㄟˊ","較長":"ㄐㄧㄠˋ ㄔㄤˊ","返釩":"ㄈㄢˇ ㄈㄢˊ","迪鏑":"ㄉㄧˊ ㄉㄧ","迫釙":"ㄆㄛˋ ㄆㄛ","這個":"ㄓㄜˋ ˙ㄍㄜ","適應":"ㄕˋ ㄧㄥˋ","還原":"ㄏㄨㄢˊ ㄩㄢˊ","還給":"ㄏㄨㄢˊ ㄍㄟˇ","那個":"ㄋㄚˋ ˙ㄍㄜ","部分":"ㄅㄨˋ ㄈㄣˋ","郵差":"ㄧㄡˊ ㄔㄞ","鄗鎬":"ㄏㄠˋ ㄍㄠˇ","酈鎘":"ㄌㄧˋ ㄍㄜˊ","重新":"ㄔㄨㄥˊ ㄒㄧㄣ","重疊":"ㄔㄨㄥˊ ㄉㄧㄝˊ","重複":"ㄔㄨㄥˊ ㄈㄨˋ","重返":"ㄔㄨㄥˊ ㄈㄢˇ","重逢":"ㄔㄨㄥˊ ㄈㄥˊ","銀行":"ㄧㄣˊ ㄏㄤˊ","錚鯖":"ㄓㄥ ㄑㄧㄥ","長大":"ㄓㄤˇ ㄉㄚˋ","長短":"ㄔㄤˊ ㄉㄨㄢˇ","間隔":"ㄐㄧㄢˋ ㄍㄜˊ","閣閤":"ㄍㄜˊ ㄏㄜˊ","闋闕":"ㄑㄩㄝˋ ㄑㄩㄝ","關卡":"ㄍㄨㄢ ㄑㄧㄚˇ","霤餾":"ㄌㄧㄡˋ ㄌㄧㄡˊ","鞋頡":"ㄒㄧㄝˊ ㄐㄧㄝˊ","音樂":"ㄧㄣ ㄩㄝˋ","響應":"ㄒㄧㄤˇ ㄧㄥˋ","頭髮":"ㄊㄡˊ ㄈㄚˇ","類似":"ㄌㄟˋ ㄙˋ","餅乾":"ㄅㄧㄥˇ ㄍㄢ","首都":"ㄕㄡˇ ㄉㄨ","馴鹿":"ㄒㄩㄣˋ ㄌㄨˋ","骨頭":"ㄍㄨˇ ˙ㄊㄡ","高麗":"ㄍㄠ ㄌㄧˊ","鬍鵠":"ㄏㄨˊ ㄍㄨˇ"};
 
 /* ==================== 注音開關 ==================== */
 // 國字右邊加直式注音。不加的地方:家長管理區、下拉選單、輸入框、畫布/圖形,以及標了 .nozy 的元素
