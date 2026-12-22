@@ -333,7 +333,10 @@ table.mini th,table.mini td{border-bottom:1px solid var(--border);padding:5px 4p
 @media(max-width:640px){.fs-word{font-size:40px}.fs-emoji{font-size:84px}.fs-opts button{font-size:21px}.fs-opts.pics button{font-size:48px}.fs-card{height:80px;font-size:18px}.fs-card.pic{font-size:40px}.focus-stat{grid-template-columns:repeat(2,1fr)}}
 #toTop{position:fixed;right:16px;bottom:20px;width:50px;height:50px;border-radius:50%;background:var(--chip);color:var(--btn-text);font-size:22px;font-weight:bold;border:0;cursor:pointer;box-shadow:0 4px 14px var(--shadow);display:none;align-items:center;justify-content:center;z-index:50;padding:0}
 #toTop.show{display:flex}
-@media (max-width:640px){#toTop{right:12px;bottom:14px;width:44px;height:44px;font-size:18px}}
+#fullFab{position:fixed;right:16px;bottom:80px;width:50px;height:50px;border-radius:50%;background:var(--chip);color:var(--btn-text);font-size:22px;font-weight:bold;border:0;cursor:pointer;box-shadow:0 4px 14px var(--shadow);display:flex;align-items:center;justify-content:center;z-index:50;padding:0;margin:0;opacity:.8}
+#fullFab.hidden{display:none}
+@media print{#toTop,#fullFab{display:none!important}}
+@media (max-width:640px){#toTop{right:12px;bottom:14px;width:44px;height:44px;font-size:18px}#fullFab{right:12px;bottom:66px;width:44px;height:44px;font-size:18px}}
 /* 數學 */
 .zh-chips{display:flex;flex-wrap:wrap;gap:6px}
 .zh-chip{font-size:30px;padding:6px 10px;background:var(--card);color:var(--text);border:2px solid var(--border);margin:0;font-family:"DFKai-SB","BiauKai","標楷體","Kaiti TC","STKaiti","TW-Kai",serif;font-weight:normal}
@@ -443,6 +446,7 @@ table.mini th,table.mini td{border-bottom:1px solid var(--border);padding:5px 4p
 <button onclick="togglePanels(true)">📕 全部收合</button>
 <button onclick="togglePanels(false)">📖 全部展開</button>
 <button id="zyBtn" class="nozy" onclick="toggleZy()" title="國字上方顯示注音">ㄅ 注音:關</button>
+<button id="fullBtn" class="nozy" onclick="toggleFull()" title="全螢幕顯示">⛶ 全螢幕</button>
 <select id="themeSel" onchange="setTheme(this.value)" title="切換配色">
 <option value="beige">🎨 護眼米色</option>
 <option value="forest">🎨 森林清新</option>
@@ -971,6 +975,7 @@ table.mini th,table.mini td{border-bottom:1px solid var(--border);padding:5px 4p
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <footer>Word Hero © 英文勇者學習冒險 本機版 v3</footer>
 </main>
+<button id="fullFab" class="nozy" title="全螢幕" aria-label="全螢幕" onclick="toggleFull()">⛶</button>
 <button id="toTop" title="回到頂端" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆</button>
 <div id="dropNotice"></div>
 
@@ -5130,6 +5135,29 @@ function setTheme(t){
 }
 document.getElementById("themeSel").value=document.documentElement.dataset.theme;
 setTheme(document.documentElement.dataset.theme);
+
+/* 全螢幕按鈕 */
+const fullEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
+const fullCan=()=>{const d=document.documentElement;return !!(d.requestFullscreen||d.webkitRequestFullscreen)&&(document.fullscreenEnabled??document.webkitFullscreenEnabled??true);};
+function toggleFull(){
+ if(!fullCan()){
+  showModal(`<h2>⛶ 全螢幕</h2><p>這個瀏覽器不能用按鈕切換全螢幕(iPhone 的 Safari 就是這樣)。</p>
+  <p>可以改用這個方法:按瀏覽器的「分享」→「加入主畫面」,以後從主畫面的圖示打開,就會是全螢幕。</p>
+  <button onclick="closeModal()">知道了</button>`);return;
+ }
+ try{
+  if(fullEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}
+  else{const d=document.documentElement;const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(r&&r.catch)r.catch(()=>{});}
+ }catch(e){}
+}
+function updateFullBtn(){
+ const on=!!fullEl(),b=document.getElementById("fullBtn"),f=document.getElementById("fullFab");
+ if(b)b.textContent=on?"🗗 離開全螢幕":"⛶ 全螢幕";
+ if(f){f.textContent=on?"🗗":"⛶";f.title=on?"離開全螢幕":"全螢幕";f.setAttribute("aria-label",f.title);f.classList.toggle("hidden",!fullCan());}
+}
+document.addEventListener("fullscreenchange",updateFullBtn);
+document.addEventListener("webkitfullscreenchange",updateFullBtn);
+updateFullBtn();
 
 /* 回頂端按鈕:滾動超過半個螢幕才顯示 */
 window.addEventListener("scroll",()=>{
