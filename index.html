@@ -724,6 +724,46 @@ html.kid:not(.kv-home):not(.kv-parent) #bkBanner{display:none!important}
 .kh-step.later{opacity:.75}
 .kh-go{display:block;width:100%;margin:0;font-size:clamp(22px,5.4vw,28px);padding:16px;border-radius:18px;border:0}
 .kh-go small{display:block;font-size:15px;font-weight:normal}
+.mt-wrap{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:10px;margin:8px auto;max-width:640px;text-align:center}
+.mt-train{display:flex;justify-content:center;align-items:flex-end;gap:6px;flex-wrap:wrap;margin:6px 0}
+.mt-car{position:relative;background:#d9e8f5;border:3px solid #5b7fa6;border-radius:12px 12px 6px 6px;padding:6px 6px 14px}
+.mt-car.full{background:#dff0d8;border-color:#3f8a4f}
+.mt-car .tenframe{grid-template-columns:repeat(5,40px);gap:4px;background:#fff}
+.mt-car .tenframe span{height:40px;display:flex;align-items:center;justify-content:center;font-size:26px;border:1px dashed #b8c7d6;border-radius:6px;cursor:pointer}
+.mt-car .tenframe span.x{background:#fde2e2;border-color:#e06666}
+.mt-car b{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);background:#3f8a4f;color:#fff;border-radius:8px;padding:0 8px;font-size:14px;white-space:nowrap}
+.mt-eng{font-size:46px;line-height:1}
+.mt-btns button{font-size:17px;margin:3px}
+.mt-tip{font-size:17px;margin:4px 0}
+.mx-box{text-align:left;background:var(--card2);border:2px solid var(--border);border-radius:14px;padding:10px 14px;margin:8px auto 0;max-width:640px;font-size:18px;line-height:1.7;color:var(--text)}
+.mx-box b.h{color:var(--btn-text,#8a6534)}
+.mx-trap{background:#fff3cd;border:2px solid #e0b84a;border-radius:10px;padding:6px 10px;margin-top:6px;color:#5c4400}
+.zh-sentq{font-size:40px;line-height:1.9;font-family:"DFKai-SB","BiauKai","標楷體","Kaiti TC","STKaiti","TW-Kai",serif}
+.zh-sentq .zy .zr{font-size:.38em}
+.zh-punc{font-size:44px;font-weight:bold;min-width:1.2em;display:inline-block}
+.mm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:640px;margin:10px auto}
+.mm-card{height:110px;border-radius:16px;border:3px solid var(--border);background:linear-gradient(135deg,#c9a878,#b08a5a);color:#fff;font-size:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:4px;user-select:none}
+.mm-card.up{background:var(--card);color:var(--text)}
+.mm-card.ok{background:#dff0d8;border-color:#3f8a4f;color:var(--text);cursor:default}
+.mm-card .mm-w{font-size:38px;font-family:"DFKai-SB","BiauKai","標楷體","Kaiti TC","STKaiti","TW-Kai",serif}
+.mm-card .zh-read{font-size:22px;margin:0 5px}
+@media(min-width:600px){.mm-grid{grid-template-columns:repeat(5,1fr);max-width:760px}}
+.rv-box.wb{border-color:#c98a3a;background:linear-gradient(135deg,var(--card),rgba(232,163,58,.12))}
+.pz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:10px 0}
+.pz-card{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:12px;text-align:center}
+.pz-card.can{border-color:var(--ok-text);box-shadow:0 0 0 3px rgba(31,157,85,.15)}
+.pz-em{font-size:46px;line-height:1.2}
+.pz-nm{font-size:19px;font-weight:bold;margin:4px 0}
+.pz-bar{height:14px;border-radius:8px;background:var(--card2);overflow:hidden;margin:6px 0;border:1px solid var(--border)}
+.pz-bar i{display:block;height:100%;background:linear-gradient(90deg,#f5c542,#e8a33a)}
+.pz-tk{display:flex;align-items:center;gap:10px;background:var(--card);border:2px dashed var(--btn);border-radius:14px;padding:10px;margin:6px 0;font-size:17px}
+.pz-tk b{flex:1}
+.pz-edit{display:grid;grid-template-columns:54px 1fr 90px 40px;gap:6px;align-items:center;margin:4px 0}
+.pz-edit input{margin:0}
+.kh-prize{display:block;width:100%;margin:8px 0;background:var(--card2);color:var(--text);border:2px solid var(--border);border-radius:14px;padding:10px;font-size:17px}
+.kh-prize .pz-bar{margin:6px 0 0}
+.brk-box{text-align:center}
+.brk-box .pp-fig{font-size:80px}
 .kh-note{font-size:15px;margin-top:10px;color:var(--muted)}
 .kh-done{font-size:19px;margin:0 0 12px}
 .kh-sub{font-size:16px;color:var(--muted);margin:18px 4px 8px}
@@ -1097,6 +1137,12 @@ html.kid main>footer{order:99}
 </section>
 
 <!-- 商店 -->
+<section class="panel" id="sec-prize">
+<h2>🎁 獎勵兌換</h2>
+<p class="small">存金幣換真的獎勵!獎勵和價錢由爸爸媽媽設定;換好的兌換券拿給爸爸媽媽看就能兌現。</p>
+<div id="prizeBox"></div>
+</section>
+
 <section class="panel" id="sec-shop">
 <h2>🛒 道具商店</h2>
 <p class="small">用 🪙 金幣購買道具,冒險中隨時使用。</p>
@@ -1315,7 +1361,8 @@ html.kid main>footer{order:99}
 </div>
 <div id="mathSrcTag" class="rv-tag hidden"></div>
 <div id="mathQ" class="math-q"></div>
-<div style="text-align:center"><button onclick="mathSpeak()">🔊 讀題給我聽</button></div>
+<div style="text-align:center"><button onclick="mathSpeak()">🔊 讀題給我聽</button> <button id="mtBtn" class="hidden" onclick="mtToggle()">🚂 小火車幫忙算</button></div>
+<div id="mathTool" class="hidden"></div>
 <div id="mathA" class="math-a"></div>
 <div style="text-align:center"><button class="pet-help" onclick="petHelp('ma')">🐾 寵物幫忙</button></div>
 <div id="mathKey" class="hidden">
@@ -1377,7 +1424,7 @@ html.kid main>footer{order:99}
 
 <script>
 /* ==================== 帳號系統 ==================== */
-const PROFILE_KEYS=['wh_mem','wh_bank_v1','wh_zh','wh_autoNext','wh_focusLog','wh_focusCfg','wh_focusSeed','wh_today','wh_todayOnly','wh_zy','wh_words','wh_review','wh_unlocked','wh_score','wh_coins','wh_bestiary','wh_badges','wh_inv','wh_stats','wh_daily','wh_streak','wh_parts','wh_built','wh_puzzleGot','wh_puzzleDone','wh_pet','wh_grade1_seeded_v2','wh_rushRec','wh_mathRec','wh_avatar','wh_storyRead','wh_kidCfg','wh_kidDay','wh_exam','wh_mathSr','wh_pets','wh_cnt','wh_est'];
+const PROFILE_KEYS=['wh_mem','wh_bank_v1','wh_zh','wh_autoNext','wh_focusLog','wh_focusCfg','wh_focusSeed','wh_today','wh_todayOnly','wh_zy','wh_words','wh_review','wh_unlocked','wh_score','wh_coins','wh_bestiary','wh_badges','wh_inv','wh_stats','wh_daily','wh_streak','wh_parts','wh_built','wh_puzzleGot','wh_puzzleDone','wh_pet','wh_grade1_seeded_v2','wh_rushRec','wh_mathRec','wh_avatar','wh_storyRead','wh_kidCfg','wh_kidDay','wh_exam','wh_mathSr','wh_pets','wh_cnt','wh_est','wh_prize','wh_wrong'];
 let profiles=JSON.parse(localStorage.getItem("wh_profiles")||'null');
 if(!profiles){profiles={list:[{id:"default",name:"小勇者",emoji:"🧒"}]};localStorage.setItem("wh_profiles",JSON.stringify(profiles));}
 let currentProfile=localStorage.getItem("wh_current_profile")||"default";
@@ -2414,6 +2461,7 @@ function guessCategory(en){
  return "其他";
 }
 function save(){
+ try{renderPrize();}catch(e){}
  localStorage.setItem("wh_words",JSON.stringify(words));
  localStorage.setItem("wh_unlocked",unlocked);
  localStorage.setItem("wh_score",score);
@@ -2522,7 +2570,7 @@ const KID_GROUPS={
  en:{t:"🔤 英文",ids:["sec-game","sec-focus","sec-learn","sec-ecls","sec-eord","sec-map","sec-rush","sec-estory","sec-story"],open:["sec-game"]},
  zh:{t:"📕 國語",ids:["sec-zh"],open:["sec-zh"]},
  ma:{t:"🔢 數學",ids:["sec-math"],open:["sec-math"]},
- toys:{t:"🎁 我的寶物",ids:["sec-pet","sec-workshop","sec-puzzle","sec-wardrobe","sec-shop","sec-badge","sec-bestiary","sec-daily","sec-dash"],open:["sec-pet"]},
+ toys:{t:"🎁 我的寶物",ids:["sec-pet","sec-prize","sec-workshop","sec-puzzle","sec-wardrobe","sec-shop","sec-badge","sec-bestiary","sec-daily","sec-dash"],open:["sec-pet"]},
  parent:{t:"👨‍👩‍👧 家長專區",ids:["sec-parent","sec-today","sec-report","sec-admin"],open:["sec-parent"]}
 };
 const KID_SUBJ={en:{em:"🔤",nm:"英文",min:10},zh:{em:"📕",nm:"國語",min:5},ma:{em:"🔢",nm:"數學",min:5}};
@@ -2629,7 +2677,8 @@ function kidRenderHome(){
  const sickBar=bars.slice(0,2).map(t=>`<button class="kh-sick" onclick="kidGo('toys')">${t}</button>`).join("");
  const html=card+sickBar+`<div class="kh-sub">${steps.length?"想多玩一點:":"想玩什麼?"}</div>
   <div class="kh-row"><button onclick="kidGo('en')"><span class="e">⚔️</span>英文冒險</button><button onclick="kidGo('zh')"><span class="e">✍️</span>國語練習</button><button onclick="kidGo('ma')"><span class="e">🧮</span>數學冒險</button><button class="kh-adv" onclick="kidGo('en');setTimeout(eclsShow,50)"><span class="e">🚀</span>英文班</button></div>
-  <button class="kh-toys" onclick="kidGo('toys')">🎁 我的寶物<small>寵物・零件工作室・拼圖・衣櫥・商店・成就</small></button>
+  ${prizeHomeHTML()}
+  <button class="kh-toys" onclick="kidGo('toys')">🎁 我的寶物<small>寵物・獎勵兌換・零件工作室・拼圖・衣櫥・商店・成就</small></button>
   <button class="kh-parent nozy" onclick="kidGo('parent')">👨‍👩‍👧 家長專區 ${plock.on?"🔒":""}</button>`;
  if(kidHomeHtml!==html){kidHomeHtml=html;box.innerHTML=html;}
 }
@@ -2648,8 +2697,12 @@ function kidRenderCfg(){
   <label class="chk"><input type="checkbox" ${kidCfg.en?"checked":""} onchange="kidSetCfg('en',this.checked)"> 🔤 英文(專注學習任務,約 10 分鐘)</label>
   <label class="chk"><input type="checkbox" ${kidCfg.zh?"checked":""} onchange="kidSetCfg('zh',this.checked)"> 📕 國語(一課 10 題,約 5 分鐘)</label>
   <label class="chk"><input type="checkbox" ${kidCfg.ma?"checked":""} onchange="kidSetCfg('ma',this.checked)"> 🔢 數學(一個單元 10 題,約 5 分鐘)</label>
+  <b>學習習慣:</b>
+  <label class="chk"><input type="checkbox" ${kidCfg.readQ!==false?"checked":""} onchange="kidSetCfg('readQ',this.checked)"> 🔊 國語、數學的題目自動唸出來(還不太會認字時很有幫助)</label>
+  <label>⏰ 休息提醒:連續玩多久提醒休息</label>
+  <select onchange="kidSetCfg('brk',Number(this.value));brkReset()">${[[0,"不提醒"],[15,"15 分鐘"],[20,"20 分鐘(建議)"],[30,"30 分鐘"]].map(([v,t])=>`<option value="${v}" ${brkMin()===v?"selected":""}>${t}</option>`).join("")}</select>
   <b>進階:</b>
-  <label class="chk"><input type="checkbox" ${kidCfg.enAdv?"checked":""} onchange="kidSetCfg('enAdv',this.checked);advApply();eclsRender()"> 🚀 英文班進階練習(有上英文班、程度超過年級時再打開)</label>
+  <label class="chk"><input type="checkbox" ${kidCfg.enAdv?"checked":""} onchange="kidSetCfg('enAdv',this.checked);advApply();eclsRender();pzRender()"> 🚀 英文班進階練習(有上英文班、程度超過年級時再打開)</label>
   <p class="small">打開後會多一個「🚀 英文班練習」:用你輸入的英文班句子練點選排句、拖拉排句、手寫整句、朗讀評分。每天英文任務裡的「句子排排看」也會先出英文班的句子。</p>
   <label>國語練哪一課</label>
   <select onchange="kidSetCfg('zhLesson',this.value)"><option value="">自動:照課次,拿到星星就換下一課${kidCfg.zhLesson?"":`(現在是「${escapeHtml(kidZhTitle())}」)`}</option>${zhOpts}</select>
@@ -2835,6 +2888,7 @@ function pzWord(c,w,mode){const rd=zyReadings(w);return [...w].map((ch,i)=>ch===
 function pzZhBuild(scope,type){
  let chars,name;
  if(scope==="exam"){chars=examZhChars();name=exam.name+"範圍";}
+ else if(scope==="wrong"){chars=wbZhChars();name="錯題本的字";}
  else{const l=zhLesson(scope);if(!l)return null;chars=l.chars.filter(c=>c.r);name=(l.b?ZH_BOOK_NM[l.b]+" ":"")+l.title;}
  if(!chars.length)return null;
  if(type==="list"){
@@ -2848,6 +2902,14 @@ function pzZhBuild(scope,type){
   return {title:"國語小考卷:"+name,sub:`共 ${a.length*2} 題・由 Word Hero 自動產生`,score:true,
    body:`<h2>一、看注音,寫出國字</h2><div class="qz">${a.map((c,i)=>item(c,i,"wr",0)).join("")}</div>
    <h2>二、寫出注音</h2><div class="qz">${b2.map((c,i)=>item(c,i,"wz",1)).join("")}</div>`};
+ }
+ if(type==="wtrace"){
+  const ws=[];chars.forEach(c=>{const w=(c.w||[]).find(w=>w.length>=2&&w.length<=4&&!ws.includes(w));if(w)ws.push(w);});
+  if(!ws.length)return null;
+  const cells=(w,m)=>{const rd=zyReadings(w);return [...w].map((ch,i)=>pzCell(ch,zhCharReading(ch,w)||rd[i],m)).join("");};
+  const rows=ws.map(w=>{const per=Math.max(1,Math.floor(8/w.length));let h=cells(w,"trace");for(let k=1;k<per;k++)h+=cells(w,"blank");
+   return `<div class="tr-row"><div class="tr-head"><div class="tr-w kai" style="font-size:26px">${[...w].map((ch,i)=>zhRuby(ch,zhCharReading(ch,w)||zyReadings(w)[i])).join("")}</div></div><div>${h}</div></div>`;}).join("");
+  return {title:"語詞練習單:"+name,sub:`共 ${ws.length} 個語詞・第一次照著描,後面自己寫`,body:rows};
  }
  const rows=chars.map(c=>`<div class="tr-row"><div class="tr-head"><div class="tr-ch kai">${zhRuby(c.c,c.r)}</div><div class="tr-w kai">${c.w.slice(0,2).map(escapeHtml).join("、")}</div></div>
   <div>${pzCell(c.c,c.r,"trace")+pzCell(c.c,c.r,"trace")+pzCell(c.c,c.r,"blank").repeat(6)}</div></div>`).join("");
@@ -2904,7 +2966,7 @@ function pzRender(){
  const pa=document.getElementById("pmAns"),pzy=document.getElementById("pmZy");
  const ansOn=pa?pa.checked:true,zyChk=pzy?pzy.checked:true;
  const sel=(v,x)=>v===x?"selected":"";
- const zhOpts=(exZ?`<option value="exam" ${sel(zv,"exam")}>📝 ${escapeHtml(exam.name)}範圍(${examZhChars().length} 個字)</option>`:"")
+ const zhOpts=(Object.keys(wrongBk.zh).length?`<option value="wrong" ${sel(zv,"wrong")}>📒 錯題本的字(${wbZhChars().length} 個)</option>`:"")+(exZ?`<option value="exam" ${sel(zv,"exam")}>📝 ${escapeHtml(exam.name)}範圍(${examZhChars().length} 個字)</option>`:"")
   +books.map(b=>`<optgroup label="${ZH_BOOK_NM[b]||""}">${ls.filter(l=>!l.custom&&l.b===b).map(l=>`<option value="${l.id}" ${sel(zv,l.id)}>${ZH_BOOK_NM[b]||""} ${escapeHtml(l.title)}${l.fixed?" ✏️":""}</option>`).join("")}</optgroup>`).join("")
   +(ls.some(l=>l.custom)?`<optgroup label="自訂課程">${ls.filter(l=>l.custom).map(l=>`<option value="${l.id}" ${sel(zv,l.id)}>${escapeHtml(l.title)}</option>`).join("")}</optgroup>`:"");
  const maOpts=(exM?`<option value="exam" ${sel(mv,"exam")}>📝 ${escapeHtml(exam.name)}範圍(${examMaUnits().length} 個單元)</option>`:"")
@@ -2916,6 +2978,7 @@ function pzRender(){
   <label>哪一課</label><select id="pzScope">${zhOpts}</select>
   <label>練習卷樣式</label><select id="pzType">
    <option value="trace" ${sel(zt,"trace")}>生字練習單(前兩格描寫,後面自己寫)</option>
+   <option value="wtrace" ${sel(zt,"wtrace")}>語詞練習單(整個語詞描一次,再自己寫)</option>
    <option value="quiz" ${sel(zt,"quiz")}>小考卷(看注音寫國字、寫注音)</option>
    <option value="list" ${sel(zt,"list")}>生字表(字、注音、語詞)</option></select>
   <button onclick="printZh()">🖨️ 列印國語練習卷</button>
@@ -2926,7 +2989,24 @@ function pzRender(){
   <label>題數</label><select id="pmN"><option value="10" ${sel(mn,"10")}>10 題</option><option value="20" ${sel(mn,"20")}>20 題</option><option value="30" ${sel(mn,"30")}>30 題</option><option value="40" ${sel(mn,"40")}>40 題</option></select>
   <label class="chk"><input type="checkbox" id="pmZy" ${zyChk?"checked":""}> 題目的國字加上注音</label>
   <label class="chk"><input type="checkbox" id="pmAns" ${ansOn?"checked":""}> 最後附上答案(印在另一頁)</label>
-  <button onclick="printMath()">🖨️ 列印數學練習卷</button>`;
+  <button onclick="printMath()">🖨️ 列印數學練習卷</button>
+  ${advOn()?`<h3>🚀 英文班句子抄寫紙</h3>
+  <label>哪些句子</label><select id="peSrc">${(est.custom.length?`<option value="all">我的句子(全部)</option>`+est.custom.map(c=>`<option value="${c.id}">${escapeHtml(c.t||"句子組")}</option>`).join(""):"")+[1,2,3,4,5,6].map(g=>`<option value="g${g}">${GRADE_NM[g]}年級句子</option>`).join("")}</select>
+  <label>樣式</label><select id="peType"><option value="trace">照著描(淡色句子)+ 自己寫一次</option><option value="copy">看句子抄寫兩次</option><option value="zh">看中文寫英文(考自己)</option></select>
+  <label>幾句</label><select id="peN"><option value="5">5 句</option><option value="8" selected>8 句</option><option value="12">12 句</option></select>
+  <button onclick="printEnCopy()">🖨️ 列印英文抄寫紙</button>`:""}`;
+}
+function printEnCopy(){
+ const v=document.getElementById("peSrc").value,type=document.getElementById("peType").value,n=Number(document.getElementById("peN").value)||8;
+ const pool=/^g\d$/.test(v)?EN_SENT[Number(v[1])-1].map(x=>{const k=x.lastIndexOf("|");return {say:x.slice(0,k),h:x.slice(k+1)};}):eclsMine(v);
+ if(!pool.length)return niceAlert("這裡還沒有句子可以印。",{icon:"🖨️"});
+ const src=type==="zh"?pool.filter(x=>x.h):pool;if(!src.length)return niceAlert("這些句子沒有中文翻譯,請選「照著描」或「看句子抄寫」。",{icon:"🖨️"});
+ const list=shuffle(src.slice()).slice(0,n);
+ const line=t=>`<div class="fl"><span class="${t?"fl-t":""}">${t?escapeHtml(t):"&nbsp;"}</span></div>`;
+ const body=`<style>.fl{position:relative;height:48px;margin:2px 0 12px;border-top:1px solid #8aa;border-bottom:1px solid #8aa}.fl::before,.fl::after{content:"";position:absolute;left:0;right:0}.fl::before{top:15px;border-top:1px dashed #bcc}.fl::after{top:31px;border-top:1.5px solid #e08a8a}.fl span{position:absolute;left:6px;top:6px;font:30px/26px "Comic Sans MS","Arial Rounded MT Bold",Arial,sans-serif;letter-spacing:1px}.fl-t{color:#bbb}.en-it{page-break-inside:avoid;margin-bottom:8px}.en-zh{font-size:16px;color:#555}</style>`
+  +list.map((x,i)=>`<div class="en-it"><div class="en-zh">${i+1}. ${escapeHtml(x.h||"")}${type!=="zh"&&type!=="trace"?`  <b style="color:#222">${escapeHtml(x.say)}</b>`:""}</div>`
+   +(type==="trace"?line(x.say)+line(""):type==="copy"?line("")+line(""):line(""))+`</div>`).join("");
+ pzOpen({title:type==="zh"?"英文句子小考":"英文句子抄寫",sub:`${list.length} 句・${type==="trace"?"淡色的字照著描,下一行自己寫":type==="copy"?"看句子抄寫兩次":"看中文,寫出英文句子"}・第一個字母大寫、句尾記得標點`,score:type==="zh",body});
 }
 /* ===== 家長鎖(防止孩子誤觸,不是資安等級的保護) ===== */
 let plock=Object.assign({on:true,pin:""},(()=>{try{return JSON.parse(localStorage.getItem("wh_plock")||"{}")||{};}catch(e){return {};}})());
@@ -6385,7 +6465,7 @@ function renderMathUnits(){
  const btn=u=>`<button onclick="mathStart('${u.id}')"><span class="ue">${u.em}</span>${u.nm}<span class="us">${stars(mathRec[u.id]||0)}</span></button>`;
  const mt=document.getElementById("mathToday");
  if(mt){const du=mathDueUnits();
-  mt.innerHTML=(examOn()&&examMaUnits().length?`<div class="rv-box ex"><b>📝 ${escapeHtml(exam.name)} ${examLeft()}</b><span class="small">考試範圍的單元混在一起練,比較不熟的會多出幾題。</span><button onclick="mathStart('exam')">📝 考前複習(10 題)</button></div>`:"")
+  mt.innerHTML=wbBox("ma")+(examOn()&&examMaUnits().length?`<div class="rv-box ex"><b>📝 ${escapeHtml(exam.name)} ${examLeft()}</b><span class="small">考試範圍的單元混在一起練,比較不熟的會多出幾題。</span><button onclick="mathStart('exam')">📝 考前複習(10 題)</button></div>`:"")
    +(du.length?`<div class="rv-box"><b>📅 今天要複習 ${du.length} 個單元</b><span class="small">${du.slice(0,5).map(u=>u.em+" "+escapeHtml(u.nm)).join("、")}${du.length>5?" …":""}</span><button onclick="mathStart('due')">📅 開始複習</button></div>`:"");}
  const gb=document.getElementById("mathGrades");
  if(gb)gb.innerHTML=[1,2,3,4,5,6].map(g=>`<button class="${g===G?"on":""}" onclick="setMathGrade(${g})">${g===childGrade()?"⭐":""}${GRADE_NM[g]}年級 <small>${MATH_UNITS.filter(u=>u.g===g&&!u.adv).length}</small></button>`).join("");
@@ -6414,10 +6494,12 @@ function mathStart(id,opt){
  else if(id==="exam"){const us=examMaUnits();if(!us.length){showDrop("還沒有設定考試範圍");return;}
   unit={id:"exam",em:"📝",nm:exam.name+"複習",g:0,dyn:true};
   plan=mathPlan(us,10,u=>{const p=exam.prog.m[u.id]||[0,0],t=p[0]+p[1];return 1+(t?0:2)+(t?p[1]/t*4:0);});} // 沒練過的、錯比較多的多出幾題
- else if(unit&&opt.mix&&!/^mix/.test(id)){const du=mathDueUnits().filter(u=>u.id!==id).slice(0,3); // 每日任務:順便帶幾題到期的舊單元
-  if(du.length)plan=shuffle([...Array(10-du.length).fill(unit),...du]);}
+ else if(id==="wrong"){const w=wbMaUnits(10);if(!w.length){showDrop("🎉 錯題本是空的!");return;}
+  unit={id:"wrong",em:"📒",nm:"錯題本再挑戰",g:0,dyn:true};plan=shuffle(w);}
+ else if(unit&&opt.mix&&!/^mix/.test(id)){const wb=wbMaUnits(2,true),du=mathDueUnits().filter(u=>u.id!==id).slice(0,3-wb.length); // 每日任務:先帶錯題本,再帶到期的舊單元
+  if(du.length||wb.length)plan=shuffle([...Array(10-du.length-wb.length).fill(unit),...du,...wb]);}
  if(!unit)return;
- mathState={unit,plan,per:{},src:unit,i:0,ok:0,total:10,q:null,answered:false,typed:""};
+ mathState={unit,plan,per:{},src:unit,i:0,ok:0,total:plan?Math.min(10,plan.length):10,q:null,answered:false,typed:""};
  document.getElementById("mathSetup").classList.add("hidden");
  document.getElementById("mathResult").classList.add("hidden");
  document.getElementById("mathPlay").classList.remove("hidden");
@@ -6444,6 +6526,8 @@ function mathNextQ(){
  document.getElementById("mathA").classList.toggle("hidden",useKey);
  document.getElementById("mathKeyDisp").textContent="";
  document.getElementById("mathA").classList.toggle("wid",!!q.widget);
+ try{mtShowBtn(q);}catch(e){}
+ if(readOn())setTimeout(()=>{if(mathState&&mathState.q===q)mathSpeak();},350);
  if(q.widget)mathWidNew(q.widget);
  else if(!useKey){
   document.getElementById("mathA").innerHTML=q.opts.map((o,i)=>`<button data-i="${i}" onclick="mathPick(this)">${q.labels?.[o]||escapeHtml(o)}${q.labels?`<div style="font-size:13px;opacity:0">.</div>`:""}</button>`).join("");
@@ -6475,6 +6559,8 @@ function mathAnswer(v,btn){
  if(!stats.mathAcc[uid])stats.mathAcc[uid]={c:0,w:0};
  {const p=mathState.per[uid]||(mathState.per[uid]={c:0,w:0});p[ok?"c":"w"]++;}
  if(mathState.unit.id==="exam"){const p=exam.prog.m[uid]||[0,0];p[ok?0:1]++;exam.prog.m[uid]=p;saveExam();}
+ if(mathState.src&&mathState.src.wq){if(ok&&wbMaOk(mathState.src.wq))setTimeout(()=>showDrop("🎓 這題從錯題本畢業了!"),600);}
+ if(!ok)wbMaAdd(q,uid);
  if(ok){
   stats.daily[d].correct++;stats.totalCorrect++;stats.mathAcc[uid].c++;
   mathState.ok++;score+=10;coins+=5;dailyTask.done++;cnt.maOk++;
@@ -6486,6 +6572,7 @@ function mathAnswer(v,btn){
   if(btn)btn.style.background="var(--ng)";
   document.getElementById("mathFb").innerHTML=`<span class="ngt">💪 再想想!${q.widget?(q.widget.type==="pay"?`你放了 ${escapeHtml(v)} 元。可以這樣付:`:"要撥成這樣:"):"正確答案是:"}<b>${q.labels?.[q.ans]||escapeHtml(q.ans)}</b></span>`;
   document.querySelectorAll("#mathA button").forEach(b=>{if(q.opts[Number(b.dataset.i)]===q.ans)b.style.outline="3px solid var(--ok-text)";});
+  try{const ex=mathExplain(q,v);if(ex){document.getElementById("mathFb").insertAdjacentHTML("beforeend",ex);if(mtFor(q)&&!document.getElementById("mtBtn").classList.contains("hidden")){const t=document.getElementById("mathTool");if(t.classList.contains("hidden"))mtToggle();}}}catch(e){}
  }
  document.getElementById("mathOk").textContent=mathState.ok;
  if(q.widget)mathWidDraw();
@@ -7123,6 +7210,7 @@ function renderZh(){
  if(p==="bpmf")return zhBpmfPage(box);
  if(p==="custom")return zhCustomPage(box);
  if(p==="read")return zhReadPage(box);
+ if(p==="mem")return zhMemPage(box);
 }
 function zhGo(page,extra){autoNextCancel();zhView={page,...(extra||{})};zhQ=null;renderZh();document.getElementById("sec-zh").scrollIntoView({behavior:"smooth"});}
 function zhHome(box){
@@ -7133,6 +7221,7 @@ function zhHome(box){
  const exOn=examOn()&&(examZhChars().length||exam.zh.includes("bpmf"));
  box.innerHTML=`
  ${exOn?`<div class="rv-box ex"><b>📝 ${escapeHtml(exam.name)} ${examLeft()}</b><span class="small">考試範圍的字混在一起複習,不會的先出現。</span><button onclick="zhStart('exam')">📝 考前複習(10 題)</button></div>`:""}
+ ${wbBox("zh")}
  ${due.length?`<div class="rv-box"><b>📅 今天要複習 ${due.length} 個字</b><span class="rv-chars nozy">${due.slice(0,12).map(c=>zhRuby(c.c,c.r)).join(" ")}${due.length>12?" …":""}</span><button onclick="zhStart('due')">📅 開始複習</button></div>`:""}
  <h3>ㄅ 注音符號(首冊)</h3>
  <div class="unit-grid">
@@ -7146,6 +7235,13 @@ function zhHome(box){
  <div class="unit-grid">${ls.filter(l=>!l.custom&&l.b===zhCurBook()).map(btn).join("")}</div>
  <h3>🧩 句子重組 <span class="small">(聽一聽,把詞語排成一句話)</span></h3>
  <div class="unit-grid"><button onclick="ordOpen('zh')"><span class="ue">🧩</span>句子重組<span class="us">${stars(zhData.ordRec||0)}</span><span class="small">一次 6 句</span></button></div>
+ <h3>🎲 更多題型 <span class="small">(讀國語常常考的)</span></h3>
+ <div class="unit-grid">
+  <button onclick="zhStart('shape')"><span class="ue">👀</span>形近字<span class="us">${stars(zhData.rec.shape||0)}</span><span class="small">長得像的字</span></button>
+  <button onclick="zhStart('homo')"><span class="ue">👂</span>同音字<span class="us">${stars(zhData.rec.homo||0)}</span><span class="small">聲音一樣的字</span></button>
+  <button onclick="zhStart('punc')"><span class="ue">❗</span>標點符號<span class="us">${stars(zhData.rec.punc||0)}</span><span class="small">,。?!、</span></button>
+  <button onclick="zhMemStart(null)"><span class="ue">🎴</span>詞語翻牌<span class="small">字和注音配對</span></button>
+ </div>
  <h3>✍️ 我的詞語・自訂課程 <span class="small">(家長自己輸入詞語或句子,孩子就能練筆順、朗讀和闖關)</span></h3>
  <div class="unit-grid">${ls.filter(l=>l.custom).map(btn).join("")}<button onclick="plockRun(()=>zhGo('custom',{edit:null}))"><span class="ue">➕</span>新增詞語 / 課程<span class="small">練筆順和朗讀</span></button></div>
  ${weak.length?`<h3>🔁 弱點複習</h3><p class="small">答錯比較多的字:${weak.slice(0,20).map(c=>zhRuby(c.c,c.r)).join(" ")}</p><button onclick="zhStart('weak')">🔁 練習這些字(10 題)</button>`:""}
@@ -7162,6 +7258,7 @@ function zhLessonPage(box){
   <button onclick="zhStart('${l.id}')"><span class="ue">🎮</span>闖關 10 題<span class="small">聽音選字、看注音選字…</span></button>
   <button onclick="zhGo('write',{id:'${l.id}',i:0})"><span class="ue">✍️</span>寫寫看<span class="small">筆順動畫、田字格描寫</span></button>
   <button onclick="zhGo('wq',{id:'${l.id}',i:0})"><span class="ue">📝</span>寫詞語(批改)<span class="small">寫完幫你打星星</span></button>
+  <button onclick="zhMemStart('${l.id}')"><span class="ue">🎴</span>詞語翻牌<span class="small">字和注音配對</span></button>
   <button onclick="zhGo('read',{id:'${l.id}',i:0})"><span class="ue">🎤</span>朗讀練習<span class="small">${l.ws&&l.ws.length?`${l.ws.length} 個詞語、句子`:"聽一聽、大聲唸"}</span></button>
   ${l.custom?`<button onclick="plockRun(()=>zhGo('custom',{edit:'${l.id}'}))"><span class="ue">⚙️</span>編輯課程</button>`
    :plockIsOpen()?`<button onclick="plockRun(()=>zhGo('custom',{fix:'${l.id}'}))"><span class="ue">✏️</span>修正這一課<span class="small">和課本不一樣時</span></button>`:""}
@@ -7564,6 +7661,255 @@ function ordNext(){
 }
 function ordQuit(){const k=ord?ord.kind:"zh",bx=ord&&ord.box;autoNextCancel();ord=null;if(bx){ecls.page="home";eclsRender();return;}if(k==="en"){eordRender();eordShow();}else zhGo("home");}
 
+/* ==================== 🎁 獎勵兌換(金幣換真實獎勵) ==================== */
+var prize=(()=>{let o={};try{o=JSON.parse(localStorage.getItem("wh_prize")||"{}")||{};}catch(e){}
+ if(!Array.isArray(o.list))o.list=[{id:"p1",em:"⭐",nm:"貼紙一張",cost:30},{id:"p2",em:"🍦",nm:"小點心一份",cost:100},{id:"p3",em:"🎬",nm:"看卡通 30 分鐘",cost:150},{id:"p4",em:"🏞️",nm:"週末去公園玩",cost:300},{id:"p5",em:"🧸",nm:"小玩具一個",cost:800}];
+ if(!Array.isArray(o.log))o.log=[];return o;})();
+function savePrize(){localStorage.setItem("wh_prize",JSON.stringify(prize));}
+function prizeNext(){const l=prize.list.filter(p=>p.cost>0).slice().sort((a,b)=>a.cost-b.cost);return l.find(p=>p.cost>coins)||null;}
+function prizeBar(v,max){return `<div class="pz-bar"><i style="width:${Math.min(100,Math.round(v/Math.max(1,max)*100))}%"></i></div>`;}
+function prizeHomeHTML(){
+ const can=prize.list.filter(p=>p.cost>0&&coins>=p.cost),nx=prizeNext(),tk=prize.log.filter(x=>!x.done).length;
+ if(!prize.list.length)return "";
+ const t=can.length?`🎁 可以換「${escapeHtml(can.sort((a,b)=>b.cost-a.cost)[0].nm)}」了!`:nx?`🎁 再 ${nx.cost-coins} 🪙 就能換 ${nx.em} ${escapeHtml(nx.nm)}`:"";
+ return t?`<button class="kh-prize" onclick="kidGo('toys');setTimeout(()=>{const s=document.getElementById('sec-prize');if(s){s.classList.remove('collapsed');s.scrollIntoView({behavior:'smooth'});}},60)">${t}${tk?` ・🎟️ ${tk} 張兌換券`:""}${!can.length&&nx?prizeBar(coins,nx.cost):""}</button>`:"";
+}
+function renderPrize(){
+ const box=document.getElementById("prizeBox");if(!box)return;
+ const tk=prize.log.filter(x=>!x.done),done=prize.log.filter(x=>x.done).slice(-5).reverse();
+ const html=`<div class="small">我有 <b style="font-size:20px">🪙 ${coins}</b></div>
+ <div class="pz-grid">${prize.list.map(p=>{const ok=coins>=p.cost;return `<div class="pz-card ${ok?"can":""}"><div class="pz-em">${escapeHtml(p.em)}</div><div class="pz-nm">${escapeHtml(p.nm)}</div><div>🪙 ${p.cost}</div>
+  ${prizeBar(coins,p.cost)}<button ${ok?"class='go-next'":"disabled"} onclick="prizeBuy('${p.id}')">${ok?"🎁 兌換":`還差 ${p.cost-coins} 🪙`}</button></div>`;}).join("")||`<p class="small">還沒有設定獎勵。</p>`}</div>
+ ${tk.length?`<h3>🎟️ 我的兌換券 <span class="small">(拿給爸爸媽媽看)</span></h3>${tk.map(x=>`<div class="pz-tk"><span style="font-size:30px">${escapeHtml(x.em)}</span><b>${escapeHtml(x.nm)}<br><span class="small">${x.d} 兌換・等爸爸媽媽兌現</span></b><button onclick="plockRun(()=>prizeDone('${x.k}'))">✅ 已兌現</button></div>`).join("")}`:""}
+ ${done.length?`<p class="small">最近兌現:${done.map(x=>`${escapeHtml(x.em)} ${escapeHtml(x.nm)}(${x.d})`).join("、")}</p>`:""}
+ <button style="background:var(--btn2);color:var(--btn2-text)" onclick="plockRun(prizeEdit)">⚙️ 家長:設定獎勵和價錢</button>
+ <p class="small">小提醒:第一個獎勵設得近一點(玩一兩天就換得到),孩子會更有動力。金幣和道具商店是同一份。</p>`;
+ if(box.dataset.h!==html){box.dataset.h=html;box.innerHTML=html;}
+}
+async function prizeBuy(id){
+ const p=prize.list.find(x=>x.id===id);if(!p)return;
+ if(coins<p.cost)return showDrop(`還差 ${p.cost-coins} 🪙`);
+ if(!await niceConfirm(`用 ${p.cost} 🪙 換「${p.nm}」嗎?\n換好之後,拿兌換券給爸爸媽媽看。`,{icon:p.em,title:"兌換獎勵"}))return;
+ if(coins<p.cost)return;
+ coins-=p.cost;prize.log.push({k:"t"+Date.now(),id:p.id,em:p.em,nm:p.nm,cost:p.cost,d:today(),done:false});
+ savePrize();save();renderPrize();petOnCorrect();
+ niceAlert(`🎟️ 換到「${p.nm}」了!\n快拿給爸爸媽媽看吧!`,{icon:"🎉",title:"兌換成功"});
+}
+function prizeDone(k){const x=prize.log.find(t=>t.k===k);if(!x)return;x.done=true;x.at=today();savePrize();renderPrize();kidRender();showDrop("✅ 已兌現");}
+function prizeEdit(){
+ const row=(p,i)=>`<div class="pz-edit"><input class="nozy" data-f="em" data-i="${i}" value="${escapeHtml(p.em)}" maxlength="4" style="text-align:center;font-size:22px"><input class="nozy" data-f="nm" data-i="${i}" value="${escapeHtml(p.nm)}" placeholder="獎勵名稱"><input class="nozy" type="number" min="1" data-f="cost" data-i="${i}" value="${p.cost}"><button onclick="prizeEditDel(${i})" title="刪除">🗑️</button></div>`;
+ window._pzDraft=window._pzDraft||prize.list.map(p=>({...p}));
+ showModal(`<h2>⚙️ 設定獎勵</h2><p class="small">圖示・名稱・要幾個金幣。可以先看看孩子一天大概拿到多少 🪙,再決定價錢。</p>
+ <div class="pz-edit small"><b>圖示</b><b>名稱</b><b>🪙 價錢</b><span></span></div>
+ <div id="pzRows">${_pzDraft.map(row).join("")}</div>
+ <button onclick="prizeEditAdd()">➕ 新增獎勵</button>
+ <div style="text-align:center;margin-top:10px"><button class="go-next" onclick="prizeEditSave()">✅ 儲存</button> <button onclick="window._pzDraft=null;closeModal()">取消</button></div>`);
+}
+function prizeEditRead(){document.querySelectorAll("#pzRows input").forEach(el=>{const d=_pzDraft[Number(el.dataset.i)];if(!d)return;d[el.dataset.f]=el.dataset.f==="cost"?Math.max(1,Math.round(Number(el.value)||1)):el.value.trim();});}
+function prizeEditAdd(){prizeEditRead();_pzDraft.push({id:"p"+Date.now(),em:"🎁",nm:"",cost:200});prizeEdit();}
+function prizeEditDel(i){prizeEditRead();_pzDraft.splice(i,1);prizeEdit();}
+function prizeEditSave(){prizeEditRead();prize.list=_pzDraft.filter(p=>p.nm).map(p=>({id:p.id,em:p.em||"🎁",nm:p.nm.slice(0,30),cost:p.cost}));window._pzDraft=null;savePrize();closeModal();renderPrize();kidRender();showDrop("✅ 獎勵已儲存");}
+
+/* ==================== 📒 國語・數學錯題本 ==================== */
+// 答錯的題目自動收進來;之後「隔天以後」再答對一次就畢業。每日任務會先帶幾題。
+var wrongBk=(()=>{let o={};try{o=JSON.parse(localStorage.getItem("wh_wrong")||"{}")||{};}catch(e){}
+ if(!o.zh||typeof o.zh!=="object")o.zh={};if(!Array.isArray(o.ma))o.ma=[];return o;})();
+function saveWrong(){localStorage.setItem("wh_wrong",JSON.stringify(wrongBk));}
+function wbZhAdd(ch){if(!ch)return;const e=wrongBk.zh[ch]||{n:0};e.n++;e.d=today();wrongBk.zh[ch]=e;saveWrong();}
+function wbZhOk(ch){const e=wrongBk.zh[ch];if(!e)return false;if(e.d<today()){delete wrongBk.zh[ch];saveWrong();return true;}return false;}
+function wbZhChars(oldOnly){const m=zhCharMap();return Object.keys(wrongBk.zh).filter(k=>m.has(k)&&(!oldOnly||wrongBk.zh[k].d<today())).sort((a,b)=>wrongBk.zh[b].n-wrongBk.zh[a].n).map(k=>m.get(k)).filter(c=>c&&c.r);}
+function wbMaKey(q){return (q.say||q.html||"").replace(/<[^>]+>/g,"").slice(0,80);}
+function wbMaAdd(q,uid){if(!q||!uid||/^(due|exam|wrong)$/.test(uid))return;
+ let c;try{c=JSON.parse(JSON.stringify(q));}catch(e){return;}
+ const k=wbMaKey(q),old=wrongBk.ma.find(x=>x.k===k);
+ if(old){old.n++;old.d=today();}else{wrongBk.ma.push({k,u:uid,q:c,d:today(),n:1});if(wrongBk.ma.length>40)wrongBk.ma.shift();}
+ saveWrong();}
+function wbMaOk(k){const i=wrongBk.ma.findIndex(x=>x.k===k);if(i<0)return false;if(wrongBk.ma[i].d<today()){wrongBk.ma.splice(i,1);saveWrong();return true;}return false;}
+function wbMaUnits(n,oldOnly){
+ return wrongBk.ma.filter(x=>!oldOnly||x.d<today()).slice().sort((a,b)=>b.n-a.n).slice(0,n).map(x=>{
+  const u=MATH_UNITS.find(m=>m.id===x.u)||{em:"🔢",nm:"數學"};
+  return {id:x.u,em:"📒",nm:"錯題再挑戰("+u.nm+")",g:u.g,wq:x.k,gen:()=>JSON.parse(JSON.stringify(x.q))};});
+}
+function wbBox(kind){
+ const n=kind==="zh"?Object.keys(wrongBk.zh).length:wrongBk.ma.length;
+ if(!n)return "";
+ const sm=kind==="zh"?`<span class="rv-chars nozy">${wbZhChars().slice(0,12).map(c=>zhRuby(c.c,c.r)).join(" ")}</span>`:`<span class="small">做錯過的題目再挑戰一次。隔天以後答對,就從錯題本畢業 🎓</span>`;
+ return `<div class="rv-box wb"><b>📒 錯題本:${n} ${kind==="zh"?"個字":"題"}</b>${sm}<button onclick="${kind==="zh"?"zhStart('wrong')":"mathStart('wrong')"}">📒 再挑戰</button></div>`;
+}
+
+/* ==================== 📕 國語新題型:形近字・同音字・標點符號・詞語翻牌 ==================== */
+// [句子(用 _ 表示空格), 答案, 選項…]  題目是自己編寫的練習句
+const ZH_SHAPE=[["_陽","太","大","犬"],["大_","人","入","八"],["走_教室","進","近","返"],["七、_、九","八","人","入"],["_色的雲","白","日","目"],["生_快樂","日","目","白"],["題_","目","日","白"],["_地","土","士","工"],["做_","工","土","士"],["勇_","士","土","工"],["樹_","木","本","禾"],["書_","本","木","禾"],["自_","己","已","巳"],["_經","已","己","巳"],["國_","王","玉","主"],["_米","玉","王","主"],["力_","氣","汽","乞"],["_氣","力","刀","九"],["剪_","刀","力","九"],["自_","由","田","甲"],["中_","午","牛","干"],["_奶","牛","午","干"],["_空","天","夫","大"],["農_","夫","天","大"],["一_元","千","干","于"],["看_","見","貝","具"],["寶_","貝","見","具"],["_天是星期一","今","令","合"],["多_","少","小","水"],["_衣","毛","手","牛"],["拍拍_","手","毛","午"],["朋_","友","反","有"],["下_了","雨","兩","而"],["_個人","兩","雨","而"],["_水","口","日","回"],["休_","息","思","怎"],["_上","晚","免","兔"],["小白_","兔","免","晚"],["_子","石","右","古"],["左_","右","石","古"]];
+const ZH_HOMO=[["我_家","在","再"],["_見","再","在"],["_功課","做","作"],["寫_業","作","做"],["可_","以","已"],["_經","已","以"],["_裡有花？","哪","那"],["_是我的書","那","哪"],["_在椅子上","坐","座"],["一_山","座","坐"],["_午","中","鐘"],["時_","鐘","中"],["_園","公","工"],["一百_","元","園"],["又大又_","圓","元"],["我_一本書","有","又","友"],["又高_大","又","有","友"],["好朋_","友","有","又"],["開_","心","新"],["_年快樂","新","心"],["_飯","吃","池"],["水_","池","吃"],["我_你","和","河"],["小_","河","和"],["看_","見","件"],["一_衣服","件","見"],["很_","近","進"],["_來","進","近"],["_天","晴","青"],["_蛙","青","晴"]];
+const ZH_PUNC=[["你叫什麼名字_","？"],["哇，好漂亮的花_","！"],["我喜歡吃蘋果_","。"],["你要去哪裡_","？"],["小心_","！"],["媽媽_我愛你。","，"],["我有紅色_黃色和藍色的筆。","、"],["你喜歡貓還是狗_","？"],["下雨了_我們回家吧。","，"],["哥哥在看書_","。"],["這是誰的書包_","？"],["太棒了_","！"],["春天來了_花都開了。","，"],["桌上有書_筆和尺。","、"],["你今天好嗎_","？"],["爸爸每天早上去上班_","。"],["救命啊_","！"],["弟弟_妹妹和我都在家。","、"],["請問_現在幾點？","，"],["我吃飽了_","。"]];
+const ZH_PUNC_OPT=[["，","逗號"],["。","句號"],["？","問號"],["！","驚嘆號"],["、","頓號"]];
+function zhSentRuby(s,blankHtml){const full=s.replace("_","〇"),rd=zyReadings(full);
+ return [...full].map((ch,i)=>ch==="〇"?blankHtml:/[\u4e00-\u9fff]/.test(ch)?zhRuby(ch,zhCharReading(ch,full)||rd[i]):`<span class="zh-p">${escapeHtml(ch)}</span>`).join("");}
+function zhExtraItems(kind){const src=kind==="shape"?ZH_SHAPE:kind==="homo"?ZH_HOMO:ZH_PUNC;return shuffle(src.slice()).slice(0,10).map(x=>({t:kind,x}));}
+function zhExtraQ(it){
+ const [sn,ans,...o]=it.x,full=sn.replace("_",ans);
+ if(it.t==="punc"){
+  return {html:`<div class="zh-sentq">${zhSentRuby(sn,`<span class="zh-blank">  </span>`)}</div><div>空格裡要放哪一個標點符號?</div>`,
+   opts:ZH_PUNC_OPT.map(([v,nm])=>({v,label:`<span class="zh-punc">${v}</span><small>${nm}</small>`})),ans,say:null,sayAfter:full,key:null,cols:5};}
+ const rd=zhCharReading(ans,full)||zyReadings(full)[[...full].indexOf(ans)]||"";
+ return {html:`<div class="zh-sentq">${zhSentRuby(sn,`<span class="zh-blank">${it.t==="homo"&&rd?zhRead(rd):""}</span>`)}</div><div>${it.t==="homo"?"聲音一樣的字,空格要填哪一個?":"長得很像的字,空格要填哪一個?"}</div>`,
+  opts:shuffle([ans,...o]).map(v=>({v,label:`<span class="zh-opt">${escapeHtml(v)}</span>`})),ans,say:null,sayAfter:full,key:null,cols:o.length+1};
+}
+// 🎴 詞語翻牌:字詞 ↔ 注音
+let mm=null;
+function zhMemWords(id){
+ const l=id?zhLesson(id):null,src=l?l.chars:zhLessons().filter(x=>x.custom||x.b===zhCurBook()).flatMap(x=>x.chars);
+ const ws=[];shuffle(src.slice()).forEach(c=>{const w=(c.w||[]).find(w=>w.length>=2&&w.length<=3&&!ws.includes(w));if(w)ws.push(w);});
+ return ws.slice(0,5);}
+function zhMemStart(id){
+ const ws=zhMemWords(id);if(ws.length<3)return showDrop("這一課的詞語不夠,換一課試試");
+ const cards=shuffle(ws.flatMap((w,i)=>[{p:i,k:"w",w},{p:i,k:"z",w}]));
+ mm={id,ws,cards,open:[],done:[],tries:0,lock:false};zhView={page:"mem"};zhQ=null;renderZh();
+ document.getElementById("sec-zh").scrollIntoView({behavior:"smooth"});}
+function zhMemZy(w){const rd=zyReadings(w);return [...w].map((ch,i)=>zhRead(zhCharReading(ch,w)||rd[i]||"")).join("");}
+function zhMemPage(box){
+ if(!mm)return zhGo("home");
+ const fin=mm.done.length===mm.ws.length;
+ box.innerHTML=`<button onclick="zhGo('home')">⬅️ 回國語首頁</button>
+ <h3>🎴 詞語翻牌 <span class="small">把「字」和「注音」配成一對!翻了 ${mm.tries} 次</span></h3>
+ <div class="mm-grid nozy">${mm.cards.map((c,i)=>{const up=mm.open.includes(i)||mm.done.includes(c.p);
+  return `<div class="mm-card ${mm.done.includes(c.p)?"ok":up?"up":""}" onclick="zhMemTap(${i})">${up?(c.k==="w"?`<span class="mm-w">${escapeHtml(c.w)}</span>`:zhMemZy(c.w)):"❓"}</div>`;}).join("")}</div>
+ ${fin?`<div class="hero-card" style="text-align:center"><h3>🎉 全部配對成功!</h3><p>翻了 ${mm.tries} 次${mm.tries<=mm.ws.length+3?",記性超好!⭐":""}</p>
+  <button class="go-next" onclick="zhMemStart(mm.id)">🔄 再玩一次</button> <button onclick="zhGo('home')">回國語首頁</button></div>`:""}`;
+}
+function zhMemTap(i){
+ if(!mm||mm.lock)return;const c=mm.cards[i];if(mm.done.includes(c.p)||mm.open.includes(i))return;
+ mm.open.push(i);if(c.k==="w")sayZh(c.w,.8);
+ if(mm.open.length===2){
+  mm.tries++;const [a,b]=mm.open.map(k=>mm.cards[k]);
+  if(a.p===b.p){mm.done.push(a.p);mm.open=[];coins+=2;petOnCorrect();sayZh(a.w,.8);
+   if(mm.done.length===mm.ws.length){coins+=10;cnt.zhOk=(cnt.zhOk||0)+mm.ws.length;tryDrop();setTimeout(()=>sayZh("全部配對成功!"),900);}
+   save();}
+  else{mm.lock=true;setTimeout(()=>{if(mm){mm.open=[];mm.lock=false;renderZh();}},1100);}
+ }
+ renderZh();
+}
+
+/* ==================== 🧮 數學詳解・小心陷阱・湊十小火車 ==================== */
+function mxParse(q){ // 從題目讀出算式
+ const sy=(q.say||"").trim(),tx=(q.html||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();let m;
+ if(m=sy.match(/^(\d+) 加 (\d+) 等於多少/)||tx.match(/^(\d+) \+ (\d+) = \?$/))return {k:"add",a:+m[1],b:+m[2]};
+ if(m=sy.match(/^(\d+) 減 (\d+) 等於多少/)||tx.match(/^(\d+) − (\d+) = \?$/))return {k:"sub",a:+m[1],b:+m[2]};
+ if(m=sy.match(/^(\d+) 加多少等於 (\d+)/))return {k:"addU2",a:+m[1],c:+m[2]};
+ if(m=sy.match(/^多少加 (\d+) 等於 (\d+)/))return {k:"addU1",b:+m[1],c:+m[2]};
+ if(m=sy.match(/^(\d+) 減多少等於 (\d+)/))return {k:"subU2",a:+m[1],c:+m[2]};
+ if(m=sy.match(/^多少減 (\d+) 等於 (\d+)/))return {k:"subU1",b:+m[1],c:+m[2]};
+ if(m=sy.match(/^(\d+) 加 (\d+) 等於 (\d+),對不對/))return {k:"addTF",a:+m[1],b:+m[2],x:+m[3]};
+ if(m=sy.match(/^(\d+) 減 (\d+) 等於 (\d+),對不對/))return {k:"subTF",a:+m[1],b:+m[2],x:+m[3]};
+ if(m=sy.match(/^(\d+) 加 (\d+) 加 (\d+) 等於多少/))return {k:"add3",a:+m[1],b:+m[2],c:+m[3]};
+ if(m=sy.match(/^(\d+) 減 (\d+) 再減 (\d+)/))return {k:"sub3",a:+m[1],b:+m[2],c:+m[3]};
+ if(m=sy.match(/^(\d+) 加 (\d+) 再減 (\d+)/))return {k:"addsub",a:+m[1],b:+m[2],c:+m[3]};
+ if(m=sy.match(/^從 (\d+) 往(右|左)跳 (\d+) 格/))return {k:"jump",a:+m[1],d:m[2]==="右"?1:-1,b:+m[3]};
+ if(m=sy.match(/^(\d+) (?:可以)?分成 (\d+) 和多少/))return {k:"split",t:+m[1],a:+m[2]};
+ if(m=sy.match(/^(\d+) 和多少合起來是 10/))return {k:"split",t:10,a:+m[1]};
+ if(m=sy.match(/^(\d+) 和 (\d+) 合起來是多少/))return {k:"add",a:+m[1],b:+m[2]};
+ if(m=tx.match(/^(\d+) × (\d+) = \?$/))return {k:"mul",a:+m[1],b:+m[2]};
+ if(m=tx.match(/^(\d+) ÷ (\d+) = \?$/))return {k:"div",a:+m[1],b:+m[2]};
+ return null;
+}
+function mxAddSteps(a,b){
+ const c=a+b,L=[];
+ if(a<10&&b<10&&c>10){const big=Math.max(a,b),sm=Math.min(a,b),need=10-big,rest=sm-need;
+  L.push(`<b class="h">湊十法</b>:${big} 還差 <b>${need}</b> 個就是 10`);
+  L.push(`把 ${sm} 分成 <b>${need}</b> 和 <b>${rest}</b>`);
+  L.push(`${big} + ${need} = <b>10</b>,10 + ${rest} = <b>${c}</b>`);}
+ else if(a>=10&&a<20&&b<10&&c<20){L.push(`先算個位:${a%10} + ${b} = ${a%10+b}`);L.push(`再加上十:10 + ${a%10+b} = <b>${c}</b>`);}
+ else if(a>=10&&b>=10&&c<100&&(a%10)+(b%10)<10){L.push(`十位:${Math.floor(a/10)} + ${Math.floor(b/10)} = ${Math.floor(a/10)+Math.floor(b/10)} 個十`);L.push(`個位:${a%10} + ${b%10} = ${a%10+b%10}`);L.push(`合起來是 <b>${c}</b>`);}
+ else if(b<=5&&c<=20)L.push(`從 ${a} 往後數 ${b} 個:${Array.from({length:b},(_,i)=>a+i+1).join("、")},答案是 <b>${c}</b>`);
+ else if(a<=5&&c<=20)L.push(`大的數先放心裡:從 ${b} 往後數 ${a} 個:${Array.from({length:a},(_,i)=>b+i+1).join("、")},答案是 <b>${c}</b>`);
+ else L.push(`${a} + ${b} = <b>${c}</b>`);
+ return L;
+}
+function mxSubSteps(a,b){
+ const c=a-b,L=[];
+ if(a>10&&a<20&&b<10&&b>a%10){const o=a%10;
+  L.push(`<b class="h">破十法</b>:個位 ${o} 不夠減 ${b}`);
+  L.push(`把 ${a} 分成 <b>10</b> 和 <b>${o}</b>`);
+  L.push(`10 − ${b} = ${10-b},${10-b} + ${o} = <b>${c}</b>`);}
+ else if(a>10&&a<20&&b<=a%10){L.push(`個位先減:${a%10} − ${b} = ${a%10-b}`);L.push(`十還在:10 + ${a%10-b} = <b>${c}</b>`);}
+ else if(b<=5&&a<=20)L.push(`從 ${a} 往回數 ${b} 個:${Array.from({length:b},(_,i)=>a-i-1).join("、")},答案是 <b>${c}</b>`);
+ else if(a<=20)L.push(`想加法:${b} + <b>?</b> = ${a},${b} + ${c} = ${a},所以是 <b>${c}</b>`);
+ else L.push(`${a} − ${b} = <b>${c}</b>`);
+ return L;
+}
+function mathExplain(q,v){
+ const P=mxParse(q);let L=[],T=[];const n=Number(v),hasN=v!==""&&v!=null&&!isNaN(n);
+ if(!P)return "";
+ const k=P.k;
+ if(k==="add"){L=mxAddSteps(P.a,P.b);if(hasN&&n===Math.abs(P.a-P.b)&&P.b)T.push("看清楚是 <b>+ 加法</b>,不是減法喔!");if(hasN&&P.a+P.b<=20&&Math.abs(n-(P.a+P.b))===1)T.push("差 1 個!往後數的時候,起點的數不要再算一次。");if(hasN&&Math.abs(n-(P.a+P.b))===10)T.push("差了 10!想想有沒有湊滿一個十。");}
+ else if(k==="sub"){L=mxSubSteps(P.a,P.b);if(hasN&&n===P.a+P.b)T.push("看清楚是 <b>− 減法</b>,要變少喔!");if(hasN&&P.a<=20&&Math.abs(n-(P.a-P.b))===1)T.push("差 1 個!往回數的時候,起點的數不要算進去。");if(hasN&&P.a>10&&P.b>P.a%10&&n===(P.b-P.a%10)+10)T.push("不能「大的減小的」倒過來減!個位不夠,要跟十借。");}
+ else if(k==="addU2"||k==="addU1"){const kn=k==="addU2"?P.a:P.b,ans=P.c-kn;L=[`想一想:${kn} 再加多少會變成 ${P.c}?`,`用減法找:${P.c} − ${kn} = <b>${ans}</b>`,`檢查:${k==="addU2"?`${kn} + ${ans}`:`${ans} + ${kn}`} = ${P.c} ✔`];if(hasN&&n===P.c+kn)T.push("題目問的是「加多少」,不是把兩個數加起來喔!");}
+ else if(k==="subU2"){const ans=P.a-P.c;L=[`${P.a} 拿走多少,會剩下 ${P.c}?`,`${P.a} − ${P.c} = <b>${ans}</b>`,`檢查:${P.a} − ${ans} = ${P.c} ✔`];if(hasN&&n===P.a+P.c)T.push("是「拿走多少」,答案會比 "+P.a+" 小喔!");}
+ else if(k==="subU1"){const ans=P.c+P.b;L=[`哪個數拿走 ${P.b} 個以後剩 ${P.c}?`,`把拿走的放回去:${P.c} + ${P.b} = <b>${ans}</b>`,`檢查:${ans} − ${P.b} = ${P.c} ✔`];if(hasN&&n===P.c-P.b)T.push("拿走以後才剩 "+P.c+",原來的數一定比 "+P.c+" 大!");}
+ else if(k==="addTF"||k==="subTF"){const r=k==="addTF"?P.a+P.b:P.a-P.b;L=[...(k==="addTF"?mxAddSteps(P.a,P.b):mxSubSteps(P.a,P.b)),`真正的答案是 ${r},題目寫 ${P.x},所以是「<b>${r===P.x?"對":"不對"}</b>」`];}
+ else if(k==="add3"){const s1=P.a+P.b;L=[`一次算兩個:${P.a} + ${P.b} = ${s1}`,`再加 ${P.c}:${s1} + ${P.c} = <b>${s1+P.c}</b>`];T.push("三個數要一步一步算,不要漏掉!");}
+ else if(k==="sub3"){const s1=P.a-P.b;L=[`先減第一個:${P.a} − ${P.b} = ${s1}`,`再減第二個:${s1} − ${P.c} = <b>${s1-P.c}</b>`];}
+ else if(k==="addsub"){const s1=P.a+P.b;L=[`從左邊算起:${P.a} + ${P.b} = ${s1}`,`再減:${s1} − ${P.c} = <b>${s1-P.c}</b>`];}
+ else if(k==="jump"){const e=P.a+P.d*P.b;L=[`從 ${P.a} 出發,${P.d>0?"往右(變大)":"往左(變小)"}一格一格跳:`,Array.from({length:P.b},(_,i)=>P.a+P.d*(i+1)).join(" → ")+`,停在 <b>${e}</b>`];if(hasN&&Math.abs(n-e)===1)T.push("出發的那一格不算第 1 跳喔!");}
+ else if(k==="split"){const r=P.t-P.a;L=[`${P.t} 分成兩份,一份是 ${P.a}`,`${P.a} 再加多少是 ${P.t}?${P.a} + <b>${r}</b> = ${P.t}`];if(P.t===10)L.push(`10 的好朋友:1和9、2和8、3和7、4和6、5和5`);}
+ else if(k==="mul"){const r=P.a*P.b;L=[P.b<=6&&P.a<=10?`${P.a} × ${P.b} 就是 ${P.b} 個 ${P.a} 加起來:${Array(P.b).fill(P.a).join(" + ")} = <b>${r}</b>`:`背九九:${P.a} × ${P.b} = <b>${r}</b>`];if(hasN&&n===P.a+P.b)T.push("× 是「幾個幾」,不是加法喔!");}
+ else if(k==="div"){const r=P.a/P.b;L=[`想乘法:${P.b} × <b>?</b> = ${P.a}`,`${P.b} × ${r} = ${P.a},所以答案是 <b>${r}</b>`];}
+ if(!L.length)return "";
+ return `<div class="mx-box"><b>📖 詳解</b><br>${L.join("<br>")}${T.length?`<div class="mx-trap">⚠ 小心陷阱:${T.join("<br>")}</div>`:""}</div>`;
+}
+// 🚂 湊十小火車:兩節車廂(兩個十格框),乘客上車先坐滿第一節
+let mt=null;
+function mtFor(q){const P=mxParse(q);if(!P)return null;
+ const ok=n=>n>=0&&n<=20;
+ if(P.k==="add"&&ok(P.a+P.b))return {r:P.a,b:0,x:0,add:P.b,sub:0,tip:`先坐 ${P.a} 個 🔴,再讓 ${P.b} 個 🔵 上車,數數看一共幾個?`};
+ if(P.k==="sub"&&ok(P.a))return {r:P.a,b:0,x:0,add:0,sub:P.b,tip:`車上有 ${P.a} 個,點乘客讓 ${P.b} 個下車(打 ❌),還剩幾個?`};
+ if(P.k==="addTF"&&ok(P.a+P.b))return {r:P.a,b:0,x:0,add:P.b,sub:0,tip:`先坐 ${P.a} 個 🔴,再讓 ${P.b} 個 🔵 上車`};
+ if(P.k==="subTF"&&ok(P.a))return {r:P.a,b:0,x:0,add:0,sub:P.b,tip:`點乘客讓 ${P.b} 個下車`};
+ if((P.k==="addU2"||P.k==="addU1")&&ok(P.c))return {r:P.k==="addU2"?P.a:P.b,b:0,x:0,add:99,sub:0,tip:`先有 ${P.k==="addU2"?P.a:P.b} 個 🔴,一個一個加 🔵,加到 ${P.c} 個要加幾個?`};
+ if(P.k==="split"&&ok(P.t))return {r:P.a,b:0,x:0,add:99,sub:0,tip:`有 ${P.a} 個 🔴,再加 🔵 加到 ${P.t} 個,要加幾個?`};
+ if(P.k==="jump"&&P.d>0&&ok(P.a+P.b))return {r:P.a,b:0,x:0,add:P.b,sub:0,tip:`先坐 ${P.a} 個,再上車 ${P.b} 個`};
+ return null;}
+function mtShowBtn(q){const b=document.getElementById("mtBtn"),t=document.getElementById("mathTool");if(!b)return;
+ const g=mathState&&(mathState.src||mathState.unit).g;mt=null;t.classList.add("hidden");t.innerHTML="";
+ b.classList.toggle("hidden",!(g!==undefined&&g<=2&&mtFor(q)));}
+function mtToggle(){const t=document.getElementById("mathTool");
+ if(!t.classList.contains("hidden")){t.classList.add("hidden");return;}
+ mt=mtFor(mathState.q);if(!mt)return;t.classList.remove("hidden");mtDraw();}
+function mtDraw(){
+ const t=document.getElementById("mathTool");if(!t||!mt)return;
+ const tot=mt.r+mt.b,seats=[];for(let i=0;i<20;i++)seats.push(i<mt.r?"🔴":i<tot?"🔵":"");
+ const car=(k)=>{const s=seats.slice(k*10,k*10+10),full=s.every(x=>x);return `<div class="mt-car ${full?"full":""}"><div class="tenframe">${s.map((x,i)=>`<span class="${x&&(k*10+i)>=tot-mt.x?"x":""}" onclick="mtSeat(${k*10+i})">${x&&(k*10+i)>=tot-mt.x?"❌":x}</span>`).join("")}</div>${full?"<b>坐滿 10 個!</b>":""}</div>`;};
+ t.innerHTML=`<div class="mt-wrap"><div class="mt-tip">${mt.tip}</div>
+ <div class="mt-train"><span class="mt-eng">🚂</span>${car(0)}${car(1)}</div>
+ <div class="mt-btns">${mt.add?`<button onclick="mtAdd(1)">🔵 上車一個</button><button onclick="mtAdd(-1)">↩️ 少一個</button>`:""}${mt.sub?`<button onclick="mtSub(1)">❌ 下車一個</button><button onclick="mtSub(-1)">↩️ 回來一個</button>`:""}</div></div>`;
+}
+function mtAdd(d){if(!mt)return;mt.b=Math.max(0,Math.min(20-mt.r,mt.b+d));mtDraw();}
+function mtSub(d){if(!mt)return;mt.x=Math.max(0,Math.min(mt.r+mt.b,mt.x+d));mtDraw();}
+function mtSeat(i){if(!mt)return;const tot=mt.r+mt.b;if(mt.sub&&i<tot){mtSub(i>=tot-mt.x?-1:1);}else if(mt.add&&i>=tot){mtAdd(i-tot+1);}}
+
+/* ==================== 🔊 題目自動唸・⏰ 休息提醒 ==================== */
+function readOn(){return kidCfg.readQ!==false;}
+function brkMin(){return kidCfg.brk===undefined?20:Number(kidCfg.brk)||0;}
+let brk={sec:0,act:Date.now(),hid:0,showing:false,pend:false};
+function brkReset(){brk.sec=0;}
+["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,()=>{brk.act=Date.now();},true));
+document.addEventListener("visibilitychange",()=>{if(document.hidden)brk.hid=Date.now();else{if(brk.hid&&Date.now()-brk.hid>180000)brk.sec=0;brk.hid=0;}});
+setInterval(()=>{
+ const m=brkMin();if(!m||document.hidden||brk.showing)return;
+ if(Date.now()-brk.act<120000)brk.sec+=15;
+ if(brk.sec>=m*60){if(document.getElementById("focus")?.classList.contains("show")||msgCur)return;brkShow();}
+},15000);
+function brkShow(){
+ brk.showing=true;let left=60;
+ const fig=pet&&pet.type?petFig(pet):"🧒";
+ showModal(`<div class="brk-box"><div class="pp-fig">${fig}</div><h2>休息一下吧!💧</h2><p style="font-size:20px">已經玩了 ${brkMin()} 分鐘囉!<br>站起來伸伸懶腰、喝口水、看看遠方 🌳</p>
+  <button id="brkBtn" disabled onclick="brkEnd()">休息中… ${left}</button></div>`);
+ try{const u=new SpeechSynthesisUtterance("休息一下吧!站起來伸伸懶腰,喝口水");u.lang="zh-TW";speechSynthesis.speak(u);}catch(e){}
+ const t=setInterval(()=>{left--;const b=document.getElementById("brkBtn");if(!b){clearInterval(t);return;}
+  if(left<=0){clearInterval(t);b.disabled=false;b.className="go-next";b.textContent="我休息好了 ▶";}else b.textContent="休息中… "+left;},1000);
+}
+function brkEnd(){brk.showing=false;brk.sec=0;closeModal();showDrop("💪 休息好了,繼續加油!");}
+
 /* ==================== 英文班練習(進階,家長打開才出現) ==================== */
 function advOn(){return !!kidCfg.enAdv;}
 function advApply(){document.documentElement.classList.toggle("adv-off",!advOn());}
@@ -7964,8 +8310,11 @@ function zhStart(id,opt){
   if(items.length<5){const more=zhAllChars().filter(c=>c.r&&zhData.stats[c.c]&&!items.some(x=>x.c===c.c));items.push(...zhPickItems(more,Math.min(more.length,5-items.length)));} // 到期的字太少:補幾個練過的字
   len=Math.max(5,items.length);}
  else if(id==="exam"){items=examZhItems(10);if(!items.length){showDrop("還沒有設定考試範圍");return;}title="📝 "+exam.name+"複習";}
+ else if(id==="shape"||id==="homo"||id==="punc"){items=zhExtraItems(id);title={shape:"👀 形近字",homo:"👂 同音字",punc:"❗ 標點符號"}[id];}
+ else if(id==="wrong"){const w=wbZhChars();if(!w.length){showDrop("🎉 錯題本是空的!");return;}items=shuffle(w).slice(0,10);title="📒 錯題本再挑戰";len=Math.max(5,items.length);}
  else{const l=zhLesson(id);if(!l)return;items=zhPickItems(l.chars.filter(c=>c.r),10);title=l.em+" "+l.title;
-  if(opt.mix)mixDue=zhDueChars().filter(c=>!l.chars.some(x=>x.c===c.c)).slice(0,3);} // 每日任務:順便複習幾個到期的舊字
+  if(opt.mix){const wb=wbZhChars(true).filter(c=>!l.chars.some(x=>x.c===c.c)).slice(0,2);
+   mixDue=[...wb,...zhDueChars().filter(c=>!l.chars.some(x=>x.c===c.c)&&!wb.some(x=>x.c===c.c))].slice(0,3);}} // 每日任務:順便複習幾個到期的舊字
  {const L=items.length;for(let k=0;L&&items.length<len;k++)items.push(items[k%L]);}
  if(mixDue.length&&items.length>=10){items.splice(10-mixDue.length,mixDue.length,...mixDue);shuffle(items);}
  zhQ={id,kind,title,items,i:0,ok:0,q:null,answered:false,first:true};
@@ -7974,6 +8323,7 @@ function zhStart(id,opt){
  document.getElementById("sec-zh").scrollIntoView({behavior:"smooth"});
 }
 function zhMakeQ(item){
+ if(item&&item.t&&item.x)return zhExtraQ(item);
  const pool=zhPoolFor(item&&item.c?item:null);
  if(Array.isArray(item)){
   const b=item,typ=b[4],word=b[2],rd=zyReadings(word).join("");
@@ -8013,11 +8363,13 @@ function zhNext(){
  <div id="zhFb" class="math-fb"></div>
  <div style="text-align:center"><button id="zhNextBtn" class="hidden go-next" onclick="zhNext()">下一題 ➜</button> <button onclick="zhQuit()">⏹️ 回國語首頁</button></div>`;
  if(q.say)setTimeout(()=>sayZh(q.say),250);
+ else if(readOn()){const d=[...box.querySelectorAll(".math-q > div")].pop();let t="";if(d){const c=d.cloneNode(true);c.querySelectorAll("rt,rp,.zr").forEach(e=>e.remove());t=c.textContent.replace(/🔊/g,"").trim();}if(t)setTimeout(()=>{if(zhQ&&zhQ.q===q)sayZh(t,.9);},300);}
 }
 function zhPick(btn){
  if(!zhQ||zhQ.answered)return;
  const q=zhQ.q,v=q.opts[Number(btn.dataset.i)].v,ok=v===q.ans,fb=document.getElementById("zhFb");
  const d=today();if(!stats.daily[d])stats.daily[d]={correct:0,wrong:0};
+ if(zhQ.first&&q.key&&zhQ.kind!=="tone"){if(ok){if(wbZhOk(q.key))setTimeout(()=>showDrop("🎓 「"+q.key+"」從錯題本畢業了!"),600);}else wbZhAdd(q.key);}
  if(zhQ.first&&q.key){const s=zhSt(q.key);ok?s[0]++:s[1]++;zhData.stats[q.key]=s;
   if(zhQ.kind!=="tone")zhData.sr[q.key]=srStep(zhData.sr[q.key],ok);
   if(zhQ.kind==="exam"){const p=exam.prog.z[q.key]||[0,0];p[ok?0:1]++;exam.prog.z[q.key]=p;saveExam();}}
@@ -8047,7 +8399,7 @@ function zhPick(btn){
 }
 function zhEnd(){
  const {id,ok,items,title}=zhQ,total=items.length;
- const rt=total?ok/total:0,norec=["weak","due","exam"].includes(id);
+ const rt=total?ok/total:0,norec=["weak","due","exam","wrong"].includes(id);
  const st=rt>=.9?3:rt>=.7?2:rt>=.5?1:0,prev=norec?3:(zhData.rec[id]||0);
  if(st>prev)zhData.rec[id]=st;
  const again=id!=="due"||zhDueChars().length>0;
@@ -8105,7 +8457,7 @@ const NAV=[
  {id:"sec-dash",t:"🏆 狀態"},{id:"sec-focus",t:"🌟 專注學習"},{id:"sec-today",t:"📝 今日單字"},{id:"sec-pet",t:"🐾 寵物"},{id:"sec-daily",t:"📅 每日"},{id:"sec-learn",t:"📚 學習"},
  {id:"sec-map",t:"🗺️ 地圖"},{id:"sec-rush",t:"⏱️ 限時"},{id:"sec-workshop",t:"🔧 工作室"},{id:"sec-puzzle",t:"🧩 拼圖"},
  {id:"sec-bestiary",t:"👾 圖鑑"},{id:"sec-badge",t:"🏅 成就"},
- {id:"sec-shop",t:"🛒 商店"},{id:"sec-report",t:"📊 報表"},{id:"sec-admin",t:"👨‍🏫 管理"},{id:"sec-game",t:"⚔️ 冒險"},
+ {id:"sec-prize",t:"🎁 兌換"},{id:"sec-shop",t:"🛒 商店"},{id:"sec-report",t:"📊 報表"},{id:"sec-admin",t:"👨‍🏫 管理"},{id:"sec-game",t:"⚔️ 冒險"},
  {id:"sec-math",t:"🔢 數學"},{id:"sec-zh",t:"📕 國語"},{id:"sec-ecls",t:"🚀 英文班"},{id:"sec-eord",t:"🧩 英文句子"},{id:"sec-estory",t:"📚 英文故事"},{id:"sec-story",t:"📖 故事"},{id:"sec-wardrobe",t:"🧥 衣櫥"},{id:"sec-parent",t:"👨‍👩‍👧 家長"}
 ];
 document.getElementById("mainNav").innerHTML=NAV.map(n=>`<button data-nav="${n.id}" onclick="openAndScroll('${n.id}')">${n.t}</button>`).join("");
@@ -8271,7 +8623,7 @@ renderZh();
 fillAutoCfg();
 checkShareHash();
 setTimeout(checkFirstSetup,400);
-estRender();eordRender();renderDiff();advApply();eclsRender();setZySize(localStorage.getItem("wh_zySize")||"m");setZoom(localStorage.getItem("wh_zoom")||"1");
+estRender();eordRender();renderDiff();advApply();eclsRender();renderPrize();setZySize(localStorage.getItem("wh_zySize")||"m");setZoom(localStorage.getItem("wh_zoom")||"1");
 kidInit();plockApply();bkRender();bkPersistCheck(false);
 document.addEventListener("pointerdown",()=>bkPersistCheck(true),{once:true});
 addEventListener("hashchange",checkShareHash);
