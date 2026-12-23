@@ -785,6 +785,7 @@ html.kid:not(.kv-home):not(.kv-parent) #bkBanner{display:none!important}
 .kh-prize{display:block;width:100%;margin:8px 0;background:var(--card2);color:var(--text);border:2px solid var(--border);border-radius:14px;padding:10px;font-size:17px}
 .kh-prize .pz-bar{margin:6px 0 0}
 .brk-box{text-align:center}
+#modal.over-focus{z-index:3000}
 .brk-box .pp-fig{font-size:80px}
 .kh-note{font-size:15px;margin-top:10px;color:var(--muted)}
 .kh-done{font-size:19px;margin:0 0 12px}
@@ -1425,7 +1426,7 @@ html.kid main>footer{order:99}
 <div class="story-list" id="storyList"></div>
 </section>
 
-<div id="modal" onclick="if(event.target===this)closeModal()"><div id="modalBox"></div></div>
+<div id="modal" onclick="if(event.target===this&&!brk.showing)closeModal()"><div id="modalBox"></div></div>
 <div id="msgBox" role="dialog" aria-modal="true" onclick="if(event.target===this)msgClose(null)"><div id="msgCard"><div id="msgIcon"></div><div id="msgTitle"></div><div id="msgBody"></div><input id="msgInput" type="text" class="nozy" maxlength="60" autocomplete="off"><div id="msgBtns"></div></div></div>
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載<br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
@@ -2770,7 +2771,7 @@ function kidRenderCfg(){
   <b>學習習慣:</b>
   <label class="chk"><input type="checkbox" ${kidCfg.readQ!==false?"checked":""} onchange="kidSetCfg('readQ',this.checked)"> 🔊 國語、數學的題目自動唸出來(還不太會認字時很有幫助)</label>
   <label>⏰ 休息提醒:連續玩多久提醒休息</label>
-  <select onchange="kidSetCfg('brk',Number(this.value));brkReset()">${[[0,"不提醒"],[15,"15 分鐘"],[20,"20 分鐘(建議)"],[30,"30 分鐘"]].map(([v,t])=>`<option value="${v}" ${brkMin()===v?"selected":""}>${t}</option>`).join("")}</select>
+  <select onchange="kidSetCfg('brk',Number(this.value));brkReset()">${[[0,"不提醒"],[15,"15 分鐘"],[20,"20 分鐘(建議)"],[30,"30 分鐘"]].map(([v,t])=>`<option value="${v}" ${brkMin()===v?"selected":""}>${t}</option>`).join("")}</select> <span class="muted" style="font-size:14px">(這次已經玩了約 ${Math.floor(brk.sec/60)} 分鐘)</span>
   <b>進階:</b>
   <label class="chk"><input type="checkbox" ${kidCfg.enAdv?"checked":""} onchange="kidSetCfg('enAdv',this.checked);advApply();eclsRender();pzRender()"> 🚀 英文班進階練習(有上英文班、程度超過年級時再打開)</label>
   <p class="small">打開後會多一個「🚀 英文班練習」:用你輸入的英文班句子練點選排句、拖拉排句、手寫整句、朗讀評分。每天英文任務裡的「句子排排看」也會先出英文班的句子。</p>
@@ -8021,16 +8022,18 @@ function mtSeat(i){if(!mt)return;const tot=mt.r+mt.b;if(mt.sub&&i<tot){mtSub(i>=
 function readOn(){return kidCfg.readQ!==false;}
 function brkMin(){return kidCfg.brk===undefined?20:Number(kidCfg.brk)||0;}
 let brk={sec:0,act:Date.now(),hid:0,showing:false,pend:false};
-function brkReset(){brk.sec=0;}
+(()=>{try{const o=JSON.parse(localStorage.getItem("wh_brk")||"null");if(o&&Date.now()-o.t<180000)brk.sec=o.sec||0;}catch(e){}})();
+function brkSave(){try{localStorage.setItem("wh_brk",JSON.stringify({sec:brk.sec,t:Date.now()}));}catch(e){}}
+function brkReset(){brk.sec=0;brkSave();}
 ["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,()=>{brk.act=Date.now();},true));
 document.addEventListener("visibilitychange",()=>{if(document.hidden)brk.hid=Date.now();else{if(brk.hid&&Date.now()-brk.hid>180000)brk.sec=0;brk.hid=0;}});
 setInterval(()=>{
  const m=brkMin();if(!m||document.hidden||brk.showing)return;
- if(Date.now()-brk.act<120000)brk.sec+=15;
- if(brk.sec>=m*60){if(document.getElementById("focus")?.classList.contains("show")||msgCur)return;brkShow();}
+ if(Date.now()-brk.act<120000){brk.sec+=15;brkSave();}
+ if(brk.sec>=m*60){if(msgCur)return;brkShow();}
 },15000);
 function brkShow(){
- brk.showing=true;let left=60;
+ brk.showing=true;let left=60;document.getElementById("modal").classList.add("over-focus");
  const fig=pet&&pet.type?petFig(pet):"🧒";
  showModal(`<div class="brk-box"><div class="pp-fig">${fig}</div><h2>休息一下吧!💧</h2><p style="font-size:20px">已經玩了 ${brkMin()} 分鐘囉!<br>站起來伸伸懶腰、喝口水、看看遠方 🌳</p>
   <button id="brkBtn" disabled onclick="brkEnd()">休息中… ${left}</button></div>`);
@@ -8038,7 +8041,7 @@ function brkShow(){
  const t=setInterval(()=>{left--;const b=document.getElementById("brkBtn");if(!b){clearInterval(t);return;}
   if(left<=0){clearInterval(t);b.disabled=false;b.className="go-next";b.textContent="我休息好了 ▶";}else b.textContent="休息中… "+left;},1000);
 }
-function brkEnd(){brk.showing=false;brk.sec=0;closeModal();showDrop("💪 休息好了,繼續加油!");}
+function brkEnd(){brk.showing=false;brk.sec=0;brkSave();closeModal();document.getElementById("modal").classList.remove("over-focus");showDrop("💪 休息好了,繼續加油!");}
 
 /* ==================== 英文班練習(進階,家長打開才出現) ==================== */
 function advOn(){return !!kidCfg.enAdv;}
