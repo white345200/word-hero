@@ -464,6 +464,14 @@ table.mini th,table.mini td{border-bottom:1px solid var(--border);padding:5px 4p
 .fs-wtile.hint{box-shadow:0 0 0 4px var(--ok-text);animation:fsPulse 1s infinite}
 .fs-wslots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:62px;margin-top:10px}
 .fs-wslot{min-width:70px;height:56px;border-bottom:4px solid var(--accent);font-size:28px;font-weight:bold;line-height:56px;padding:0 4px}
+.fs-sw-boxes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.fs-sw-boxes .letter-wrap canvas{width:84px;height:106px}
+.fs-sw-boxes .letter-wrap .lg{height:106px;font-size:72px}
+.fs-sw-boxes .letter-wrap .res{font-size:20px}
+.fs-sw-steps{display:flex;gap:10px;justify-content:center;font-size:18px;margin-bottom:4px}
+.fs-sw-steps span{padding:4px 12px;border-radius:12px;background:var(--card);border:2px solid var(--border);opacity:.6}
+.fs-sw-steps span.on{opacity:1;border-color:var(--accent);font-weight:bold}
+.fs-sw-steps span.done{opacity:1;border-color:var(--ok-text)}
 .fs-play{font-size:18px;margin-top:6px;color:var(--muted)}
 .fs-ring{--p:0%;width:180px;height:180px;border-radius:50%;background:conic-gradient(var(--ok) var(--p),var(--card) 0);display:flex;align-items:center;justify-content:center;border:1px solid var(--border)}
 .fs-ring span{width:140px;height:140px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:bold}
@@ -548,6 +556,24 @@ button.ord-t.lock{background:var(--ok);color:var(--ok-text);border-color:var(--o
 button.ord-t.hint{outline:4px solid #1f9d55;animation:goNext 1.3s infinite}
 .ord-slot{width:60px;height:52px;border:2px dashed var(--border);border-radius:14px;opacity:.6}
 .ord-full{font-size:24px;margin-top:6px}
+.ord-drag .ord-t{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.ord-ghost{position:fixed;z-index:4000;pointer-events:none;transform:scale(1.12);box-shadow:0 8px 20px rgba(0,0,0,.3);opacity:.95;margin:0}
+.ord-line.drop-on{background:rgba(217,164,65,.15);border-bottom-color:var(--accent)}
+html.adv-off #sec-ecls,html.adv-off [data-nav="sec-ecls"],html.adv-off .kh-adv{display:none!important}
+.ecls-src{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.ecls-src button{margin:0;padding:8px 14px;border-radius:20px;background:var(--panel);color:var(--text);border:2px solid var(--border);font-size:16px}
+.ecls-src button.on{border-color:var(--accent);background:var(--chip);color:var(--btn-text);font-weight:bold}
+.ecls-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;text-align:center;margin:10px 0}
+.ecls-zh{font-size:24px;margin:6px 0}
+.ecls-en{font-size:30px;font-weight:bold;margin:6px 0;line-height:1.5}
+.ecls-boxes{display:flex;flex-wrap:wrap;gap:10px 8px;justify-content:center;align-items:flex-end;margin:12px 0}
+.ecls-wb{display:flex;flex-direction:column;align-items:center;position:relative}
+.ecls-wb canvas{height:110px;border:2px dashed var(--dash);border-radius:10px;touch-action:none;display:block;background:#fff linear-gradient(to bottom,transparent 26%,#cfd8e3 26%,#cfd8e3 27%,transparent 27%,transparent 49%,#e6b8b8 49%,#e6b8b8 50%,transparent 50%,transparent 74%,#cfd8e3 74%,#cfd8e3 75%,transparent 75%)}
+.ecls-wb canvas.ok{border-color:var(--ok-text);border-style:solid}
+.ecls-wb canvas.ng{border-color:var(--ng-text);border-style:solid}
+.ecls-wb .g{position:absolute;left:0;right:0;top:0;height:110px;display:flex;align-items:center;justify-content:center;font-size:58px;font-family:"Comic Sans MS","Segoe Print",sans-serif;color:rgba(31,120,200,.25);pointer-events:none;padding-bottom:6px}
+.ecls-wb .r{font-size:18px;font-weight:bold;min-height:22px}
+.ecls-p{font-size:46px;font-weight:bold;align-self:flex-end;padding-bottom:26px}
 /* 數學:動手付錢、撥時鐘 */
 #mathA.wid{display:block}
 .wid{text-align:center}
@@ -980,6 +1006,12 @@ html.kid main>footer{order:99}
 <h2>🧩 英文句子排排看</h2>
 <p class="small">看中文意思,把英文單字排成正確的句子。有一到六年級的句子可以選,⭐ 是孩子設定的年級。</p>
 <div id="eordBox"></div>
+</section>
+
+<section class="panel" id="sec-ecls">
+<h2>🚀 英文班練習(進階)</h2>
+<p class="small">給有上英文班、程度超過學校年級的孩子:用家長輸入的英文班句子,練排句子、拖拉、手寫整句、朗讀。</p>
+<div id="eclsBox"></div>
 </section>
 
 <section class="panel" id="sec-map">
@@ -2343,7 +2375,7 @@ let storyRead=JSON.parse(localStorage.getItem("wh_storyRead")||"[]");
 let cnt=Object.assign({maOk:0,zhOk:0,rd:0,rd3:0,kidDays:0,bestStreak:0,ocr:0,heal:0,teach:0,party:0,hw:0,ord:0},JSON.parse(localStorage.getItem("wh_cnt")||"{}")); // 長期累積的次數(徽章用)
 let todayData=JSON.parse(localStorage.getItem("wh_today")||'{"date":"","list":[]}');
 let todayOnly=localStorage.getItem("wh_todayOnly")==="1";
-let focusCfg=Object.assign({newPerDay:3,gentle:true,move:true,mic:true},JSON.parse(localStorage.getItem("wh_focusCfg")||"{}"));
+let focusCfg=Object.assign({newPerDay:3,gentle:true,move:true,mic:true,sw:true,swTrace:true},JSON.parse(localStorage.getItem("wh_focusCfg")||"{}"));
 let mem=JSON.parse(localStorage.getItem("wh_mem")||"{}");
 let focusLog=JSON.parse(localStorage.getItem("wh_focusLog")||"[]");
 let FS=null;
@@ -2487,7 +2519,7 @@ function examDays(){return Math.round((Date.parse(exam.date+"T00:00:00Z")-Date.p
 function examLeft(){const d=examDays();return d<=0?"就是今天":`還有 ${d} 天`;}
 let kidView="home",kidReady=false,kidHomeHtml="";
 const KID_GROUPS={
- en:{t:"🔤 英文",ids:["sec-game","sec-focus","sec-learn","sec-eord","sec-map","sec-rush","sec-estory","sec-story"],open:["sec-game"]},
+ en:{t:"🔤 英文",ids:["sec-game","sec-focus","sec-learn","sec-ecls","sec-eord","sec-map","sec-rush","sec-estory","sec-story"],open:["sec-game"]},
  zh:{t:"📕 國語",ids:["sec-zh"],open:["sec-zh"]},
  ma:{t:"🔢 數學",ids:["sec-math"],open:["sec-math"]},
  toys:{t:"🎁 我的寶物",ids:["sec-pet","sec-workshop","sec-puzzle","sec-wardrobe","sec-shop","sec-badge","sec-bestiary","sec-daily","sec-dash"],open:["sec-pet"]},
@@ -2596,7 +2628,7 @@ function kidRenderHome(){
  if(pet&&pet.type&&pets.teach&&((pets.teach.d!==today()&&pets.teach.seen)||(pets.teach.d===today()&&pets.teach.q&&!pets.teach.q.done)))bars.push(`🦉 ${escapeHtml(pet.name)} 老師要考你昨天的單字`);
  const sickBar=bars.slice(0,2).map(t=>`<button class="kh-sick" onclick="kidGo('toys')">${t}</button>`).join("");
  const html=card+sickBar+`<div class="kh-sub">${steps.length?"想多玩一點:":"想玩什麼?"}</div>
-  <div class="kh-row"><button onclick="kidGo('en')"><span class="e">⚔️</span>英文冒險</button><button onclick="kidGo('zh')"><span class="e">✍️</span>國語練習</button><button onclick="kidGo('ma')"><span class="e">🧮</span>數學冒險</button></div>
+  <div class="kh-row"><button onclick="kidGo('en')"><span class="e">⚔️</span>英文冒險</button><button onclick="kidGo('zh')"><span class="e">✍️</span>國語練習</button><button onclick="kidGo('ma')"><span class="e">🧮</span>數學冒險</button><button class="kh-adv" onclick="kidGo('en');setTimeout(eclsShow,50)"><span class="e">🚀</span>英文班</button></div>
   <button class="kh-toys" onclick="kidGo('toys')">🎁 我的寶物<small>寵物・零件工作室・拼圖・衣櫥・商店・成就</small></button>
   <button class="kh-parent nozy" onclick="kidGo('parent')">👨‍👩‍👧 家長專區 ${plock.on?"🔒":""}</button>`;
  if(kidHomeHtml!==html){kidHomeHtml=html;box.innerHTML=html;}
@@ -2616,6 +2648,9 @@ function kidRenderCfg(){
   <label class="chk"><input type="checkbox" ${kidCfg.en?"checked":""} onchange="kidSetCfg('en',this.checked)"> 🔤 英文(專注學習任務,約 10 分鐘)</label>
   <label class="chk"><input type="checkbox" ${kidCfg.zh?"checked":""} onchange="kidSetCfg('zh',this.checked)"> 📕 國語(一課 10 題,約 5 分鐘)</label>
   <label class="chk"><input type="checkbox" ${kidCfg.ma?"checked":""} onchange="kidSetCfg('ma',this.checked)"> 🔢 數學(一個單元 10 題,約 5 分鐘)</label>
+  <b>進階:</b>
+  <label class="chk"><input type="checkbox" ${kidCfg.enAdv?"checked":""} onchange="kidSetCfg('enAdv',this.checked);advApply();eclsRender()"> 🚀 英文班進階練習(有上英文班、程度超過年級時再打開)</label>
+  <p class="small">打開後會多一個「🚀 英文班練習」:用你輸入的英文班句子練點選排句、拖拉排句、手寫整句、朗讀評分。每天英文任務裡的「句子排排看」也會先出英文班的句子。</p>
   <label>國語練哪一課</label>
   <select onchange="kidSetCfg('zhLesson',this.value)"><option value="">自動:照課次,拿到星星就換下一課${kidCfg.zhLesson?"":`(現在是「${escapeHtml(kidZhTitle())}」)`}</option>${zhOpts}</select>
   <label>數學練哪個單元</label>
@@ -4926,7 +4961,8 @@ function renderFocus(){
   <label class="chk"><input type="checkbox" ${gentleOn()?"checked":""} onchange="focusCfg.gentle=this.checked;saveFocus();applyGentle()"> 🌱 溫和模式:冒險答錯不扣血、可以再試;寵物不會餓到難過;隱藏「限時挑戰」</label>
   <div class="auto-cfg">${autoCfgHTML()}</div>
   <label class="chk"><input type="checkbox" ${focusCfg.move?"checked":""} onchange="focusCfg.move=this.checked;saveFocus()"> 🤸 加入動作關卡與休息時間</label>
-  <label class="chk"><input type="checkbox" ${focusCfg.mic?"checked":""} ${SRec?"":"disabled"} onchange="focusCfg.mic=this.checked;saveFocus()"> 🎤 跟讀時用麥克風聽孩子唸${SRec?"":"(這個瀏覽器不支援)"}</label>${plockCfgHTML()}`;
+  <label class="chk"><input type="checkbox" ${focusCfg.mic?"checked":""} ${SRec?"":"disabled"} onchange="focusCfg.mic=this.checked;saveFocus()"> 🎤 跟讀時用麥克風聽孩子唸${SRec?"":"(這個瀏覽器不支援)"}</label>
+  <label class="chk"><input type="checkbox" ${focusCfg.sw!==false?"checked":""} onchange="focusCfg.sw=this.checked;saveFocus()"> 🗣️✍️ 加入「說說寫寫」:每個字先唸、再接著手寫</label>${plockCfgHTML()}`;
 }
 function applyGentle(){document.documentElement.classList.toggle("gentle",gentleOn());}
 /* ---------- 任務流程 ---------- */
@@ -4952,14 +4988,26 @@ function fsMood(mood){
  const rot=FS.rot=(Number(focusCfg.rot)||0)+1;focusCfg.rot=rot;
  FS.kinds=FS_KSETS[rot%FS_KSETS.length];
  const nNew=mood==="tired"?0:Math.max(0,Math.min(mood==="ok"?3:focusCfg.newPerDay,focusCfg.newPerDay-learnedToday()));
+ const tw=todayWords();FS.today=tw;
  FS.newW=pickNewWords(nNew);
- const due=pickDueWords(mood==="tired"?5:8).filter(w=>!FS.newW.includes(w));
- FS.pool=[...FS.newW,...due];
+ if(mood!=="tired")tw.filter(w=>!mem[w.en.toLowerCase()]&&!FS.newW.includes(w)).slice(0,Math.max(0,6-FS.newW.length)).forEach(w=>FS.newW.push(w)); // 學校今日單字:不受每天新字數限制
+ const twOld=tw.filter(w=>!FS.newW.includes(w)).slice(0,8); // 今日單字裡已經學過的:每次都複習
+ const due=pickDueWords(mood==="tired"?5:8).filter(w=>!FS.newW.includes(w)&&!twOld.includes(w));
+ FS.pool=[...FS.newW,...twOld,...due];
  const minN=mood==="tired"?3:5,last=new Set(focusCfg.lastW||[]);
  if(FS.pool.length<minN){ // 沒有到期的字:拿學過的字輕鬆複習,先選上一次沒玩到的
   const learned=words.filter(w=>mem[w.en.toLowerCase()]&&!FS.pool.includes(w));
   const fresh=shuffle(learned.filter(w=>!last.has(w.en.toLowerCase()))),old=shuffle(learned.filter(w=>last.has(w.en.toLowerCase())));
   FS.pool.push(...[...fresh,...old].slice(0,minN-FS.pool.length));
+ }
+ if(mood!=="tired"&&!tw.length){ // 學過的字太少、或複習的字都是上一次玩過的(有今日單字時就專心練今日單字):加學新字(每天最多到設定的 3 倍)
+  const freshN=FS.pool.filter(w=>!FS.newW.includes(w)&&!last.has(w.en.toLowerCase())).length;
+  const want=Math.max(minN-FS.pool.length,last.size&&freshN<2?2:0);
+  const room=Math.max(0,focusCfg.newPerDay*3-learnedToday()-FS.newW.length);
+  const extra=pickNewWords(FS.newW.length+room).filter(w=>!FS.pool.includes(w)).slice(0,Math.min(room,want));
+  FS.newW.push(...extra);
+  if(extra.length){const keep=FS.pool.filter(w=>!FS.newW.includes(w));keep.sort((a,b)=>(tw.includes(b)-tw.includes(a))||(last.has(a.en.toLowerCase())-last.has(b.en.toLowerCase())));
+   FS.pool=[...FS.newW,...keep].slice(0,Math.max(minN,FS.newW.length+2,FS.newW.length+twOld.length));}
  }
  if(FS.pool.length<3)FS.pool.push(...pickNewWords(3).filter(w=>!FS.pool.includes(w)).slice(0,3-FS.pool.length));
  if(!FS.newW.length&&!words.some(w=>mem[w.en.toLowerCase()])){FS.newW=FS.pool.slice(0,3);} // 第一次使用
@@ -4972,11 +5020,12 @@ function fsMood(mood){
  if(focusCfg.move&&mood!=="tired")R.push({t:"break",ic:"💧",nm:"休息一下",ds:"站起來伸展、喝口水",items:[1]});
  if(mood!=="tired"){ // 挑戰關輪換:拼字 ↔ 句子排排看
   const n=mood==="good"?3:2;
-  const sp=[...FS.newW,...FS.pool].filter((w,i,a)=>a.indexOf(w)===i&&/^[a-z ]+$/i.test(w.en)&&w.en.replace(/ /g,"").length<=8).slice(0,n);
+  const sp=[...FS.today,...FS.newW,...FS.pool].filter(w=>FS.pool.includes(w)).filter((w,i,a)=>a.indexOf(w)===i&&/^[a-z ]+$/i.test(w.en)&&w.en.replace(/ /g,"").length<=8).slice(0,n);
   const se=fsSentItems(n),spR={t:"spell",ic:"🔤",nm:"拼字挑戰",ds:"點字母排出單字,不用寫字",items:sp},seR={t:"sent",ic:"🧩",nm:"句子排排看",ds:"看中文,依順序點出英文單字",items:se};
   const first=rot%2?seR:spR,second=rot%2?spR:seR;
   if(first.items.length)R.push(first);else if(second.items.length)R.push(second);
  }
+ if(focusCfg.sw!==false&&mood!=="tired"){const ws=fsSwWords(mood==="good"?3:2);if(ws.length)R.push({t:"sw",ic:"🗣️✍️",nm:"說說寫寫",ds:"先大聲唸,再用手寫出來",items:ws});}
  if(FS.newW.length||mood!=="tired")R.push({t:"recall",ic:"💡",nm:"記憶挑戰",ds:"不看答案,想一想英文怎麼說",items:null});
  R.push({t:"reward",ic:"🎁",nm:"領獎勵",ds:"",items:[1]});
  FS.rounds=R;FS.r=0;fsIntro();
@@ -4986,8 +5035,11 @@ function fsGameItems(n){
  let list=FS.pool.flatMap(w=>ks.map(k=>({w,k})));
  list=shuffle(list);
  for(let i=1;i<list.length;i++)if(list[i].w===list[i-1].w){const j=list.findIndex((x,ix)=>ix>i&&x.w!==list[i].w);if(j>0)[list[i],list[j]]=[list[j],list[i]];}
- list=list.slice(0,n);
- if(FS.pool.length>=3)list.push({k:"match",ws:shuffle(FS.pool.slice()).slice(0,4)});
+ const tw=(FS.today||[]).filter(w=>FS.pool.includes(w));
+ if(tw.length){const must=tw.map(w=>list.find(x=>x.w===w)).filter(Boolean);list=[...must,...list.filter(x=>!must.includes(x))].slice(0,Math.max(n,must.length));list=shuffle(list);
+  for(let i=1;i<list.length;i++)if(list[i].w===list[i-1].w){const j=list.findIndex((x,ix)=>ix>i&&x.w!==list[i].w);if(j>0)[list[i],list[j]]=[list[j],list[i]];}}
+ list=list.slice(0,Math.max(n,tw.length));
+ if(FS.pool.length>=3){const tw2=(FS.today||[]).filter(w=>FS.pool.includes(w));list.push({k:"match",ws:shuffle([...tw2,...shuffle(FS.pool.filter(w=>!tw2.includes(w)))].slice(0,4))});}
  return list;
 }
 function fsTop(){
@@ -5004,7 +5056,7 @@ function fsIntro(){
  if(R.t==="reward")return fsReward();
  fsEl().innerHTML=`<div class="fs-title">第 ${FS.r+1} 關 / 共 ${FS.rounds.length-1} 關</div>
   <div class="fs-emoji">${R.ic}</div><div class="fs-word" style="font-size:40px;letter-spacing:0">${R.nm}</div>
-  <div class="fs-zh">${R.ds}${R.items&&R.t!=="break"&&R.t!=="game"?`(${R.items.length} ${R.t==="sent"?"句":"個"})`:""}</div>
+  <div class="fs-zh">${R.ds}${R.items&&R.t!=="break"&&R.t!=="game"?`(${R.items.length} ${R.t==="sent"?"句":"個"})`:""}${R.t==="sw"&&!(SRec&&focusCfg.mic)?"<br><span style='font-size:18px'>唸完自己按「我唸好了」</span>":""}</div>
   <div class="fs-btns"><button onclick="fsBegin()">開始 ▶</button></div>`;
 }
 function fsBegin(){FS.rStart=Date.now();FS.i=0;fsItem();}
@@ -5012,11 +5064,12 @@ function fsNext(){FS.i++;const R=FS.rounds[FS.r];if(FS.i>=R.items.length)fsEndRo
 function fsEndRound(){
  const R=FS.rounds[FS.r];
  FS.log.push({t:R.t,sec:Math.round((Date.now()-(FS.rStart||Date.now()))/1000),done:true});
+ if(["game","spell","sent","sw"].includes(R.t)){tryDrop();save();} // 過關小驚喜:可能掉零件或拼圖
  FS.r++;saveFocus();fsIntro();
 }
 function fsItem(){
  const R=FS.rounds[FS.r];FS.sub={tries:0};
- ({learn:fsLearn,move:fsMove,game:fsGame,break:fsBreak,spell:fsSpell,recall:fsRecall,sent:fsSent})[R.t](R.items[FS.i]);
+ ({learn:fsLearn,move:fsMove,game:fsGame,break:fsBreak,spell:fsSpell,recall:fsRecall,sent:fsSent,sw:fsSw})[R.t](R.items[FS.i]);
 }
 function fsFb(html){const e=document.getElementById("fsFb");if(e)e.innerHTML=html;}
 /* 1. 認識新單字:看 → 聽 → 跟著唸 → 蓋起來想一想 */
@@ -5143,7 +5196,7 @@ function fsFlip(btn){
  S.open=[];
  if(ca.k===cb.k){
   a.classList.add("ok");b.classList.add("ok");S.got++;sayEn(ca.k);
-  if(S.got>=S.need){fsStar(2);fsFb('<span class="okt">🎉 全部配對成功!</span>');setTimeout(()=>FS&&fsNext(),1400);}
+  if(S.got>=S.need){fsStar(2);petOnCorrect();fsFb('<span class="okt">🎉 全部配對成功!</span>');setTimeout(()=>FS&&fsNext(),1400);}
  }else{
   S.lock=true;
   setTimeout(()=>{[a,b].forEach(x=>{x.classList.remove("open","pic");x.innerHTML="❓";});S.lock=false;},1000);
@@ -5169,16 +5222,116 @@ function fsTile(btn){
   document.getElementById("fsS"+S.pos).textContent=t.ch;btn.disabled=true;btn.classList.remove("hint");btn.style.visibility="hidden";
   S.pos++;fsSkipSpace();S.wrongHere=0;
   if(S.pos>=S.letters.length){
-   const ok=S.miss===0;memSkill(FS.cur.en,"spell",ok);fsStar(ok?2:1);sayEn(FS.cur.en);
+   const ok=S.miss===0;memSkill(FS.cur.en,"spell",ok);fsStar(ok?2:1);sayEn(FS.cur.en);petOnCorrect();
    fsFb(`<span class="okt">${ok?"🌟 一次就拼對了!":"🎉 拼好了!"}</span>`);
    if(ok){const w=FS.cur;setTimeout(()=>{if(FS&&FS.cur===w)fsNext();},1400);}
    else document.getElementById("fsFb").insertAdjacentHTML("afterend",`<div class="fs-btns"><button class="go-next" onclick="fsNext()">下一個 ▶</button></div>`); // 拼錯過:停下來看一看完整的字
   }
  }else{
-  S.miss++;S.wrongHere=(S.wrongHere||0)+1;btn.classList.add("no");setTimeout(()=>btn.classList.remove("no"),400);
+  S.miss++;S.wrongHere=(S.wrongHere||0)+1;if(S.wrongHere===1)petOnWrong();btn.classList.add("no");setTimeout(()=>btn.classList.remove("no"),400);
   if(S.wrongHere>=2){const need=S.letters[S.pos];const hb=[...document.querySelectorAll(".fs-tile")].find(b=>!b.disabled&&S.tiles[b.dataset.j].ch===need);if(hb)hb.classList.add("hint");fsFb("看看會發光的字母 ✨");}
   else fsFb("再找找看~");
  }
+}
+/* 說說寫寫:先唸 → 接著手寫(一個字一氣呵成) */
+function fsSwWords(n){
+ const ok=w=>/^[a-z]{1,9}$/i.test(w.en);
+ const wrong=[...FS.wrong].map(wordByKey).filter(Boolean);
+ return [...(FS.today||[]),...FS.newW,...wrong,...shuffle(FS.pool.slice())].filter((w,i,a)=>a.indexOf(w)===i&&FS.pool.includes(w)&&ok(w)).slice(0,Math.max(n,(FS.today||[]).filter(w=>FS.pool.includes(w)&&ok(w)).length>n?Math.min(4,(FS.today||[]).length):n));
+}
+function fsSwSteps(st){return `<div class="fs-sw-steps"><span class="${st===1?"on":"done"}">🗣️ 1. 唸唸看</span><span class="${st===2?"on":""}">✍️ 2. 寫寫看</span></div>`;}
+function fsSw(w){
+ FS.cur=w;FS.sub={tries:0,kind:"sw",say:0};
+ const mic=SRec&&focusCfg.mic;
+ fsEl().innerHTML=`<div class="fs-title">說說寫寫 ${FS.i+1} / ${FS.rounds[FS.r].items.length}</div>${fsSwSteps(1)}
+  <div class="fs-emoji" style="font-size:90px">${emojiFor(w.en)}</div><div class="fs-word">${escapeHtml(w.en)}</div><div class="fs-zh">${escapeHtml(w.zh)}</div>
+  <div class="fs-btns"><button onclick="sayEn(FS.cur.en,.7)">🔊 聽一次</button>${mic?`<button onclick="fsSwMic()">🎤 唸給我聽</button>`:""}
+  <button ${mic?"":"class='go-next'"} onclick="fsSwSaid()">🗣️ 我唸好了 ✅</button></div>
+  <div class="fs-fb" id="fsFb">${mic?"聽完按 🎤,大聲唸一次":"聽一聽,跟著大聲唸 2 次"}</div>`;
+ sayEn(w.en,.8);
+}
+function fsSwMic(){
+ const w=FS.cur,S=FS.sub;if(!S||S.kind!=="sw")return;
+ fsFb("🎤 請說:<b>"+escapeHtml(w.en)+"</b>");
+ spListen("en",r=>{
+  if(!FS||FS.sub!==S)return;
+  if(r.err){fsFb((r.err==="no-speech"?"我沒聽到聲音,靠近一點再按 🎤 唸一次":(SP_ERR[r.err]||"沒聽清楚,可以再試一次"))+",或按「我唸好了」");return;}
+  const t=w.en.toLowerCase(),alts=r.alts.map(a=>a.toLowerCase().trim());
+  const ok=alts.some(a=>a.split(/\s+/).some(x=>x===t||editDist(x,t)<=(t.length>4?1:0))||a.replace(/\s+/g,"")===t);
+  S.tries++;
+  if(ok){memSkill(w.en,"say",true);fsStar(S.tries===1?2:1);petOnCorrect();sayEn(w.en);
+   fsFb(`<span class="okt">👍 唸得很好!接著寫寫看~</span>`);setTimeout(()=>{if(FS&&FS.sub===S)fsSwWrite();},1500);}
+  else{memSkill(w.en,"say",false);if(S.tries===1)petOnWrong();sayEn(w.en,.7);
+   fsFb(`我聽到「${escapeHtml(r.alts[0]||"")}」,很接近了!再聽一次,按 🎤 再唸`+(S.tries>=2?`<div class="fs-btns"><button class="go-next" onclick="fsSwWrite()">✍️ 先寫寫看 ▶</button></div>`:""));}
+ });
+}
+function fsSwSaid(){const S=FS.sub;if(!S||S.kind!=="sw")return;spStop();if(!S.tries){fsStar(1);memSkill(FS.cur.en,"say",true);}fsSwWrite();}
+function fsSwWrite(){
+ const w=FS.cur,S=FS.sub;if(!S||S.kind!=="sw")return;spStop();
+ S.kind="swW";S.wtries=0;
+ const t=w.en.toLowerCase(),tr=focusCfg.swTrace!==false;
+ fsEl().innerHTML=`<div class="fs-title">說說寫寫 ${FS.i+1} / ${FS.rounds[FS.r].items.length}</div>${fsSwSteps(2)}
+  <div class="fs-zh">${emojiFor(w.en)} ${escapeHtml(w.zh)} <button onclick="sayEn(FS.cur.en,.7)">🔊</button></div>
+  ${tr?`<div class="fs-word" style="font-size:40px">${escapeHtml(w.en)}</div>`:`<div class="fs-zh" style="font-size:20px">不看答案,一格寫一個字母(共 ${t.length} 個)</div>`}
+  <div class="fs-sw-boxes" id="fsSwBox"></div>
+  <div class="fs-btns"><button onclick="fsSwClear()">🧹 全部擦掉</button><button class="go-next" id="fsSwOk" onclick="fsSwCheck()">✅ 寫好了</button>
+  <button onclick="focusCfg.swTrace=!(focusCfg.swTrace!==false);saveFocus();fsSwWrite()">${tr?"🙈 不看寫(挑戰)":"👀 看著描"}</button></div>
+  <div class="fs-fb" id="fsFb">${tr?"照著淡淡的字母描,一格寫一個":"想一想怎麼拼,寫錯可以點兩下那一格擦掉"}</div>`;
+ const box=document.getElementById("fsSwBox");S.cv=[];
+ [...t].forEach((ch,i)=>{
+  const wrap=document.createElement("div");wrap.className="letter-wrap";
+  if(tr){const g=document.createElement("div");g.className="lg";g.textContent=ch;wrap.appendChild(g);}
+  const c=document.createElement("canvas");c.width=80;c.height=100;
+  const cx=c.getContext("2d");cx.strokeStyle="#000";cx.lineWidth=5;cx.lineCap="round";cx.lineJoin="round";
+  let dr=false;const P=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};};
+  c.addEventListener("pointerdown",e=>{dr=true;try{c.setPointerCapture(e.pointerId);}catch(_){}const p=P(e);cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x+.1,p.y);cx.stroke();});
+  c.addEventListener("pointermove",e=>{if(!dr)return;const p=P(e);cx.lineTo(p.x,p.y);cx.stroke();});
+  c.addEventListener("pointerup",()=>dr=false);c.addEventListener("pointercancel",()=>dr=false);
+  c.addEventListener("dblclick",()=>{cx.clearRect(0,0,c.width,c.height);c.className="";res.textContent="";});
+  const res=document.createElement("div");res.className="res";
+  wrap.appendChild(c);wrap.appendChild(res);box.appendChild(wrap);S.cv.push({c,cx,res});
+ });
+}
+function fsSwOkHi(on){const b=document.getElementById("fsSwOk");if(b)b.classList.toggle("go-next",on);}
+function fsSwClear(){const S=FS.sub;if(!S||!S.cv)return;fsSwOkHi(true);S.cv.forEach(l=>{l.cx.clearRect(0,0,l.c.width,l.c.height);l.c.className="";l.res.textContent="";});fsFb("擦乾淨了,再寫一次~");}
+async function fsSwCheck(){
+ const S=FS.sub,w=FS.cur;if(!S||S.kind!=="swW"||S.busy)return;
+ const t=w.en.toLowerCase();
+ const empty=S.cv.map(l=>isCanvasEmpty(l.c));
+ if(empty.every(Boolean)){fsFb("還沒寫喔,一格寫一個字母 ✏️");return;}
+ if(empty.some(Boolean)){fsFb(`還有 ${empty.filter(Boolean).length} 格沒寫喔`);return;}
+ S.busy=true;fsFb("🔍 看看寫得怎麼樣…");
+ let got=null;
+ if(window.Tesseract){
+  const cellW=120,cellH=160,gap=50,cb=document.createElement("canvas");cb.width=gap+S.cv.length*(cellW+gap);cb.height=cellH+gap*2;
+  const g=cb.getContext("2d");g.fillStyle="white";g.fillRect(0,0,cb.width,cb.height);
+  S.cv.forEach((l,i)=>g.drawImage(l.c,gap+i*(cellW+gap),gap,cellW,cellH));
+  try{const tw=await Promise.race([getTessWorker(),new Promise(r=>setTimeout(()=>r(null),12000))]);
+   if(tw){const r=await tw.recognize(preprocessCanvas(cb));got=(r.data.text||"").replace(/[^a-zA-Z]/g,"").toLowerCase();}}catch(e){got=null;}
+ }
+ S.busy=false;if(!FS||FS.sub!==S)return;
+ S.wtries++;
+ if(got===null){ // 沒有網路、辨識引擎載不到:自己對照
+  S.cv.forEach((l,i)=>{l.res.textContent=t[i];});fsSwOkHi(false);
+  fsFb(`對照看看,正確是 <b>${escapeHtml(t)}</b>,你寫對了嗎?<div class="fs-btns"><button class="go-next" onclick="fsSwDone(true)">😀 我寫對了</button><button onclick="fsSwClear()">↻ 再寫一次</button></div>`);
+  return;
+ }
+ let miss=0;
+ S.cv.forEach((l,i)=>{const ch=got[i]||"?",ok=ch===t[i];if(!ok)miss++;l.res.textContent=ok?"✓":t[i];l.res.style.color=ok?"var(--ok-text)":"var(--ng-text)";l.c.className=ok?"ok":"ng";});
+ const tol=t.length<=3?0:t.length<=6?1:2;
+ if(miss<=tol){
+  fsSwDone(S.wtries===1,true);
+ }else{
+  if(S.wtries===1)petOnWrong();fsSwOkHi(false);
+  fsFb(`紅色的格子再寫清楚一點(下面是正確的字母)<div class="fs-btns"><button onclick="fsSwRedo()">↻ 擦掉紅色的再寫</button><button onclick="fsSwDone(true)">✓ 我寫對了</button><button class="go-next" onclick="fsSwDone(false)">下一個 ▶</button></div>`);
+ }
+}
+function fsSwRedo(){const S=FS.sub;fsSwOkHi(true);S.cv.forEach(l=>{if(l.c.className==="ng"){l.cx.clearRect(0,0,l.c.width,l.c.height);l.c.className="";l.res.textContent="";}});fsFb("把紅色的格子再寫一次 ✏️");}
+function fsSwDone(ok,auto){
+ const S=FS.sub,w=FS.cur;if(!S||S.done)return;S.done=true;
+ fsGrade(w,ok,"write");fsStar(ok?2:1);cnt.hw=(cnt.hw||0)+(ok?1:0);if(ok)petOnCorrect();sayEn(w.en);
+ if(auto){fsFb(`<span class="okt">🌟 寫得好棒!</span>`);setTimeout(()=>{if(FS&&FS.sub===S)fsNext();},1500);}
+ else fsNext();
 }
 /* 缺了哪個字母 */
 function fsMiss(w){
@@ -5228,6 +5381,7 @@ function fsTFPick(btn){
 /* 句子排排看(專注任務版:依順序點單字) */
 function fsSentItems(n){
  if(typeof EN_SENT==="undefined")return [];
+ if(advOn()){const mine=eclsMine().filter(x=>x.t.length<=10);if(mine.length)return shuffle(mine).slice(0,n);}
  const g=Math.max(1,Math.min(6,childGrade())),keys=FS.pool.map(w=>w.en.toLowerCase().replace(/[^a-z ]/g,"")).filter(Boolean);
  const all=EN_SENT[g-1].map(v=>{const k=v.lastIndexOf("|"),en=v.slice(0,k);return {t:en.split(" "),h:v.slice(k+1),say:en};});
  const has=x=>keys.some(k=>new RegExp("\\b"+k+"(s|es)?\\b","i").test(x.say));
@@ -6661,6 +6815,7 @@ const OCR_T={
  today:{lang:"eng+chi_tra",mode:"pair",nm:"英文單字和中文意思",box:"todayInput"},
  bulk:{lang:"eng+chi_tra",mode:"pair",nm:"英文單字和中文意思",box:"bulk"},
  est:{lang:"eng",mode:"line",nm:"英文句子",box:"estcText"},
+ ecls:{lang:"eng",mode:"line",nm:"英文句子",box:"eclsText"},
  zh:{lang:"chi_tra",mode:"zh",nm:"國語詞語和句子",box:"zhcWs"}
 };
 const OCR_STOP=new Set("a an the of to in on at is are am be it and or for with by as".split(" "));
@@ -7316,23 +7471,58 @@ function ordOpen(kind,src){
 }
 function ordSay(){if(!ord||ord.end)return;const s=ord.list[ord.i];ord.kind==="en"?sayEn(s.say,est.slow?.6:.8):sayZh(s.say);}
 function ordDraw(){
- if(!ord)return;const en=ord.kind==="en",box=document.getElementById(en?"eordBox":"zhBox");if(!box)return;
- const back=`<button onclick="ordQuit()">⬅️ ${en?"回選年級":"回國語首頁"}</button>`;
+ if(!ord)return;const en=ord.kind==="en",box=document.getElementById(ord.box||(en?"eordBox":"zhBox"));if(!box)return;
+ const back=`<button onclick="ordQuit()">⬅️ ${ord.box?"回英文班":en?"回選年級":"回國語首頁"}</button>`;
  if(ord.end){
   box.innerHTML=`${back}<div class="ord-card"><div style="font-size:54px">🏁</div><h3>排好 ${ord.ok} 句了!</h3><div class="hw-st nozy">${stars(ord.stars)}</div><p>一次就排對 ${ord.first} 句 +10 🪙</p>
-   <button onclick="ordOpen('${ord.kind}',${en&&Number(ord.src)?Number(ord.src):"'story'"})">🔄 再玩一次</button> <button onclick="ordQuit()">回去</button></div>`;return;
+   <button onclick="${ord.box?`eclsStart('${ord.drag?"drag":"tap"}')`:`ordOpen('${ord.kind}',${en&&Number(ord.src)?Number(ord.src):"'story'"})`}">🔄 再玩一次</button> <button onclick="ordQuit()">回去</button></div>`;return;
  }
  const s=ord.list[ord.i],c=ord.cur;
- const tile=(k,where,j)=>`<button class="ord-t${en?" en":""}${where==="p"&&j<c.lock?" lock":""}${where==="q"&&k===c.hint?" hint":""}" ${c.done||(where==="p"&&j<c.lock)?"disabled":""} onclick="ordTap('${where}',${j})">${escapeHtml(s.t[k])}</button>`;
+ const tile=(k,where,j)=>`<button class="ord-t${en?" en":""}${where==="p"&&j<c.lock?" lock":""}${where==="q"&&k===c.hint?" hint":""}" data-w="${where}" data-j="${j}" ${c.done||(where==="p"&&j<c.lock)?"disabled":""} ${ord.drag?"":`onclick="ordTap('${where}',${j})"`}>${escapeHtml(s.t[k])}</button>`;
  box.innerHTML=`${back}
- <div class="ord-card">
-  <div class="small">${en&&Number(ord.src)?GRADE_NM[Number(ord.src)]+"年級・":""}第 ${ord.i+1} / ${ord.list.length} 句 ⭐ ${ord.ok}</div>
-  <div class="ord-hint">${en?`<b>${escapeHtml(s.h)}</b>`:"聽一聽,把詞語排成一句話"} <button onclick="ordSay()">🔊 聽句子</button></div>
+ <div class="ord-card${ord.drag?" ord-drag":""}">
+  ${ord.head||`<div class="small">${en&&Number(ord.src)?GRADE_NM[Number(ord.src)]+"年級・":""}第 ${ord.i+1} / ${ord.list.length} 句 ⭐ ${ord.ok}</div>`}
+  <div class="ord-hint">${en?(ord.box&&!s.h?"聽一聽,把單字排成句子":`<b>${escapeHtml(ord.box&&est.clsHide?"🎧 只聽聲音,排出句子":s.h)}</b>`):"聽一聽,把詞語排成一句話"} <button onclick="ordSay()">🔊 聽句子</button></div>
+  ${ord.drag&&!c.done?`<div class="small">✋ 按住單字拖到上面的線上,可以插在任何位置;拖回下面就拿掉</div>`:""}
   <div class="ord-line${en?" nozy":""}" id="ordLine">${c.placed.map((k,j)=>tile(k,"p",j)).join("")}${c.pool.map(()=>`<span class="ord-slot"></span>`).join("")}</div>
   <div class="ord-pool${en?" nozy":""}" id="ordPool">${c.pool.map((k,j)=>tile(k,"q",j)).join("")}</div>
   <div id="ordFb" class="math-fb">${c.fb||""}</div>
-  <button id="ordNext" class="go-next${c.done?"":" hidden"}" onclick="ordNext()">${ord.i>=ord.list.length-1?"看結果 🏁":"下一句 ➜"}</button>
+  <button id="ordNext" class="go-next${c.done?"":" hidden"}" onclick="ordNext()">${ord.onDone?"下一步 ➜":ord.i>=ord.list.length-1?"看結果 🏁":"下一句 ➜"}</button>
  </div>`;
+ if(ord.drag)ordDragBind(box);
+}
+let ordDg=null;
+function ordDragBind(box){box.querySelectorAll(".ord-card .ord-t").forEach(b=>{if(!b.disabled)b.addEventListener("pointerdown",ordDragStart);});}
+function ordInLine(e){const ln=document.getElementById("ordLine");if(!ln)return false;const r=ln.getBoundingClientRect();return e.clientX>=r.left-10&&e.clientX<=r.right+10&&e.clientY>=r.top-30&&e.clientY<=r.bottom+20;}
+function ordDragStart(e){
+ const b=e.currentTarget;if(b.disabled||!ord||ord.cur.done)return;e.preventDefault();
+ ordDg={b,where:b.dataset.w,j:Number(b.dataset.j),x0:e.clientX,y0:e.clientY,ghost:null};
+ try{b.setPointerCapture(e.pointerId);}catch(_){}
+ b.addEventListener("pointermove",ordDragMove);b.addEventListener("pointerup",ordDragEnd);b.addEventListener("pointercancel",()=>{if(ordDg&&ordDg.ghost)ordDg.ghost.remove();ordDg=null;ordDraw();});
+}
+function ordDragMove(e){
+ const d=ordDg;if(!d)return;
+ if(!d.ghost){if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<8)return;d.ghost=d.b.cloneNode(true);d.ghost.classList.add("ord-ghost");d.ghost.style.width=d.b.offsetWidth+"px";document.body.appendChild(d.ghost);d.b.style.opacity=".3";}
+ d.ghost.style.left=(e.clientX-d.ghost.offsetWidth/2)+"px";d.ghost.style.top=(e.clientY-d.ghost.offsetHeight/2)+"px";
+ const ln=document.getElementById("ordLine");if(ln)ln.classList.toggle("drop-on",ordInLine(e));
+}
+function ordDragEnd(e){
+ const d=ordDg;ordDg=null;if(!d||!ord)return;
+ if(d.ghost)d.ghost.remove();
+ if(!d.ghost)return ordTap(d.where,d.j); // 沒拖動:當成點一下
+ const c=ord.cur;
+ if(ordInLine(e)){
+  const ps=[...document.querySelectorAll("#ordLine .ord-t")];let idx=ps.length;
+  for(let i=0;i<ps.length;i++){if(ps[i]===d.b)continue;const q=ps[i].getBoundingClientRect();if(e.clientY<q.bottom&&(e.clientY<q.top||e.clientX<q.left+q.width/2)){idx=i;break;}}
+  let k;
+  if(d.where==="q")k=c.pool.splice(d.j,1)[0];
+  else{if(d.j<c.lock)return ordDraw();k=c.placed.splice(d.j,1)[0];if(d.j<idx)idx--;}
+  c.placed.splice(Math.max(idx,c.lock),0,k);c.hint=-1;c.fb="";
+  if(!c.pool.length)return ordCheck();
+  return ordDraw();
+ }
+ if(d.where==="p"&&d.j>=c.lock)c.pool.push(c.placed.splice(d.j,1)[0]);
+ ordDraw();
 }
 function ordTap(where,j){
  if(!ord||ord.end)return;const c=ord.cur;if(c.done)return;
@@ -7360,16 +7550,205 @@ function ordCheck(){
  }
 }
 function ordNext(){
- autoNextCancel();if(!ord)return;ord.i++;
+ autoNextCancel();if(!ord)return;
+ if(ord.onDone){const f=ord.onDone,ok=!ord.cur.miss;ord=null;return f(ok);}
+ ord.i++;
  if(ord.i>=ord.list.length){
   const n=ord.list.length,st=ord.first>=n-1?3:ord.first>=Math.ceil(n/2)?2:1;
   ord.end=true;ord.stars=st;coins+=10;
-  if(ord.kind==="en"){const g=Number(ord.src);if(g>=1){est.ordG=est.ordG||{};est.ordG[g]=Math.max(est.ordG[g]||0,st);}else est.ordRec=Math.max(est.ordRec||0,st);saveEst();}else{zhData.ordRec=Math.max(zhData.ordRec||0,st);saveZh();}
+  if(ord.box){est.clsRec=Math.max(est.clsRec||0,st);saveEst();tryDrop();}
+  else if(ord.kind==="en"){const g=Number(ord.src);if(g>=1){est.ordG=est.ordG||{};est.ordG[g]=Math.max(est.ordG[g]||0,st);}else est.ordRec=Math.max(est.ordRec||0,st);saveEst();}else{zhData.ordRec=Math.max(zhData.ordRec||0,st);saveZh();}
   save();checkBadges();ordDraw();return;
  }
  ordSet();ordDraw();if(ord.kind==="zh")setTimeout(ordSay,350);
 }
-function ordQuit(){const k=ord?ord.kind:"zh";autoNextCancel();ord=null;if(k==="en"){eordRender();eordShow();}else zhGo("home");}
+function ordQuit(){const k=ord?ord.kind:"zh",bx=ord&&ord.box;autoNextCancel();ord=null;if(bx){ecls.page="home";eclsRender();return;}if(k==="en"){eordRender();eordShow();}else zhGo("home");}
+
+/* ==================== 英文班練習(進階,家長打開才出現) ==================== */
+function advOn(){return !!kidCfg.enAdv;}
+function advApply(){document.documentElement.classList.toggle("adv-off",!advOn());}
+let ecls={page:"home"};
+function eclsTok(en){return String(en).replace(/[’]/g,"'").match(/[A-Za-z0-9]+(?:'[A-Za-z]+)*|[.,!?]/g)||[];}
+function eclsMine(id){const out=[];est.custom.forEach(c=>{if(id&&id!=="all"&&id!==c.id)return;c.lines.forEach(([en,zh])=>{const t=eclsTok(en);if(t.length>=2&&t.length<=16)out.push({t,h:zh||"",say:String(en).trim()});});});return out;}
+function eclsSrc(){const v=est.clsSrc||"";if(/^g[1-6]$/.test(v))return v;if(v&&(v==="all"||est.custom.some(c=>c.id===v)))return v;return est.custom.length?"all":"g"+Math.min(6,childGrade()+1);}
+function eclsPool(){
+ const v=eclsSrc();
+ if(v[0]==="g"&&/^g\d$/.test(v)){const g=Number(v[1]);return EN_SENT[g-1].map(x=>{const k=x.lastIndexOf("|"),en=x.slice(0,k);return {t:eclsTok(en),h:x.slice(k+1),say:en};});}
+ return eclsMine(v);
+}
+function eclsShow(){const sec=document.getElementById("sec-ecls");if(sec){sec.classList.remove("collapsed");sec.scrollIntoView({behavior:"smooth"});}}
+function eclsSet(k,v){est[k]=v;saveEst();eclsRender();}
+const ECLS_MODES=[
+ {k:"tap",em:"👆",nm:"點選排句",ds:"點單字,依順序排成句子",n:6},
+ {k:"drag",em:"✋",nm:"拖拉排句",ds:"把單字拖到線上,可以插隊、換位置",n:6},
+ {k:"write",em:"✍️",nm:"手寫整句",ds:"一格寫一個單字,寫完自動批改",n:4},
+ {k:"read",em:"🗣️",nm:"朗讀評分",ds:"大聲唸整句,看看唸到幾個字",n:5},
+ {k:"chain",em:"🔁",nm:"一條龍",ds:"同一句:排一排 → 唸一唸 → 寫一寫",n:3}];
+function eclsRender(){
+ const box=document.getElementById("eclsBox");if(!box)return;
+ if(ord&&ord.box==="eclsBox")return ordDraw();
+ if(ecls.page==="edit")return eclsEditPage(box);
+ if(ecls.page==="run")return eclsRun();
+ if(ecls.page==="end")return eclsEndPage(box);
+ if(!advOn()){box.innerHTML=`<p class="small">這是進階功能,請到「家長專區 → 孩子首頁與今天的任務」打開「🚀 英文班進階練習」。</p>`;return;}
+ const v=eclsSrc(),pool=eclsPool();
+ box.innerHTML=`<b>練哪些句子?</b>
+ <div class="ecls-src nozy">${est.custom.length?`<button class="${v==="all"?"on":""}" onclick="eclsSet('clsSrc','all')">✍️ 全部英文班句子</button>`:""}${est.custom.map(c=>`<button class="${v===c.id?"on":""}" onclick="eclsSet('clsSrc','${c.id}')">${escapeHtml(c.t)} <small>${c.lines.length} 句</small></button>`).join("")}
+ ${[1,2,3,4,5,6].map(g=>`<button class="${v==="g"+g?"on":""}" onclick="eclsSet('clsSrc','g${g}')">📘 ${GRADE_NM[g]}年級</button>`).join("")}</div>
+ ${est.custom.length?"":`<p class="small">還沒有英文班句子,先用課本年級的句子練習;家長可以按下面「➕ 新增英文班句子」。</p>`}
+ <div class="ecls-src"><button class="${est.clsHide?"":"on"}" onclick="eclsSet('clsHide',false)">👀 看中文提示</button><button class="${est.clsHide?"on":""}" onclick="eclsSet('clsHide',true)">🎧 只聽聲音(聽寫)</button>
+ <button class="${est.clsDrag?"":"on"}" onclick="eclsSet('clsDrag',false)">一條龍用 👆 點選</button><button class="${est.clsDrag?"on":""}" onclick="eclsSet('clsDrag',true)">一條龍用 ✋ 拖拉</button></div>
+ <div class="unit-grid est-grid">${ECLS_MODES.map(m=>`<button onclick="eclsStart('${m.k}')" ${pool.length?"":"disabled"}><span class="ue">${m.em}</span>${m.nm}<span class="small">${m.ds}</span></button>`).join("")}</div>
+ <p class="small">${pool.length} 句可以練。${est.clsRec?"排句最好成績 "+stars(est.clsRec):""}</p>
+ <h3>👨‍👩‍👧 家長:英文班句子</h3>
+ <div class="unit-grid est-grid">${est.custom.map(c=>`<button onclick="plockRun(()=>{ecls={page:'edit',edit:'${c.id}'};eclsRender();})"><span class="ue">⚙️</span>${escapeHtml(c.t)}<span class="small">${c.lines.length} 句・編輯</span></button>`).join("")}
+ <button onclick="plockRun(()=>{ecls={page:'edit',edit:null};eclsRender();})"><span class="ue">➕</span>新增英文班句子</button></div>
+ <p class="small">這裡的句子和「英文故事冒險 → 我的句子」是同一份,兩邊都可以聽、唸、練。</p>`;
+}
+function eclsEditPage(box){
+ const ed=ecls.edit?est.custom.find(x=>x.id===ecls.edit):null;
+ box.innerHTML=`<button onclick="ecls={page:'home'};eclsRender()">⬅️ 回英文班</button>
+ <h3>${ed?"⚙️ 編輯英文班句子":"➕ 新增英文班句子"}</h3>
+ <label>名稱</label><input id="eclsName" class="nozy" value="${ed?escapeHtml(ed.t):""}" placeholder="例如:英文班 Unit 5、這週的句型">
+ <label>英文句子(每行一句;後面可以加中文,用 | 隔開)</label>
+ <textarea id="eclsText" class="nozy" rows="8" placeholder="My name is Bill. | 我的名字是 Bill。&#10;What color is it? | 它是什麼顏色?&#10;I can swim.">${ed?escapeHtml(ed.lines.map(l=>l[1]?l[0]+" | "+l[1]:l[0]).join("\n")):""}</textarea>
+ <div><button type="button" style="background:var(--btn2);color:var(--btn2-text)" onclick="ocrOpen('ecls')">📷 拍照匯入</button><span class="small"> 拍英文班課本或講義上的句子(要網路,認完可以自己改)</span></div>
+ <p class="small">標點符號(. , ? !)會變成一塊,排句時也要排進去,例如 My / name / is / Bill / . </p>
+ <div id="eclsMsg" class="small" style="color:#c0392b"></div>
+ <button onclick="eclsEditSave()">✅ 儲存</button> ${ed?`<button style="background:var(--btn2);color:var(--btn2-text)" onclick="eclsEditDel('${ed.id}')">🗑️ 刪除</button>`:""}`;
+}
+function eclsEditSave(){
+ const lines=estParseLines(document.getElementById("eclsText").value),msg=document.getElementById("eclsMsg");
+ let t=document.getElementById("eclsName").value.trim();
+ if(!lines.length){msg.textContent="請輸入至少一句英文。";return;}
+ if(!t){const d=new Date();t=`英文班 ${d.getMonth()+1}/${d.getDate()}`;}
+ let id=ecls.edit;
+ if(id){const ed=est.custom.find(x=>x.id===id);ed.t=t;ed.lines=lines;}else{id="c"+Date.now();est.custom.push({id,t,lines});}
+ est.clsSrc=id;saveEst();ecls={page:"home"};eclsRender();if(typeof estRender==="function")estRender();showDrop("✅ 已儲存 "+lines.length+" 句");
+}
+async function eclsEditDel(id){
+ if(!await niceConfirm("確定要刪除這一組句子嗎?"))return;
+ est.custom=est.custom.filter(x=>x.id!==id);if(est.clsSrc===id)est.clsSrc="";saveEst();ecls={page:"home"};eclsRender();if(typeof estRender==="function")estRender();
+}
+function eclsStart(mode){
+ autoNextCancel();spStop();ord=null;
+ const M=ECLS_MODES.find(m=>m.k===mode),pool=eclsPool();if(!pool.length)return showDrop("還沒有句子可以練習");
+ const list=shuffle(pool).slice(0,M.n);
+ if(mode==="tap"||mode==="drag"){
+  ord={kind:"en",src:"cls",box:"eclsBox",drag:mode==="drag",list,i:0,ok:0,first:0,cur:null,end:false};ordSet();ordDraw();eclsShow();setTimeout(ordSay,300);return;
+ }
+ ecls={page:"run",mode,list,i:0,step:0,ok:0,pts:0,max:0};eclsRun();eclsShow();
+}
+function eclsSteps(){if(ecls.mode!=="chain")return "";const n=["🧩 排一排","🗣️ 唸一唸","✍️ 寫一寫"];return `<div class="fs-sw-steps">${n.map((t,i)=>`<span class="${i===ecls.step?"on":i<ecls.step?"done":""}">${t}</span>`).join("")}</div>`;}
+function eclsHead(){const M=ECLS_MODES.find(m=>m.k===ecls.mode);return `<div class="small">${M.em} ${M.nm}・第 ${ecls.i+1} / ${ecls.list.length} 句</div>${eclsSteps()}`;}
+function eclsRun(){
+ const box=document.getElementById("eclsBox");if(!box)return;
+ if(ecls.i>=ecls.list.length){ecls.page="end";return eclsRender();}
+ const s=ecls.list[ecls.i],step=ecls.mode==="chain"?["ord","read","write"][ecls.step]:ecls.mode;
+ if(step==="ord"){ord={kind:"en",src:"cls",box:"eclsBox",drag:!!est.clsDrag,list:[s],i:0,ok:0,first:0,cur:null,end:false,head:eclsHead(),onDone:ok=>{ecls.max+=2;ecls.pts+=ok?2:1;eclsNext();}};ordSet();ordDraw();setTimeout(ordSay,300);return;}
+ if(step==="read")return eclsReadPage(box,s);
+ if(step==="write")return eclsWritePage(box,s);
+}
+function eclsNext(){
+ autoNextCancel();spStop();
+ if(ecls.mode==="chain"){ecls.step++;if(ecls.step>2){ecls.step=0;ecls.i++;}}else ecls.i++;
+ eclsRun();
+}
+function eclsQuit(){autoNextCancel();spStop();ord=null;ecls={page:"home"};eclsRender();}
+function eclsEndPage(box){
+ const st=ecls.max?(ecls.pts/ecls.max>=.85?3:ecls.pts/ecls.max>=.5?2:1):1,M=ECLS_MODES.find(m=>m.k===ecls.mode);
+ if(!ecls.paid){ecls.paid=1;coins+=10;tryDrop();save();checkBadges();}
+ box.innerHTML=`<div class="ecls-card"><div style="font-size:54px">🏁</div><h3>${M.em} ${M.nm} 完成 ${ecls.list.length} 句!</h3><div class="hw-st nozy">${stars(st)}</div><p>+10 🪙</p>
+ <button onclick="eclsStart('${ecls.mode}')">🔄 再玩一次</button> <button onclick="eclsQuit()">回英文班</button></div>`;
+}
+/* 朗讀整句 */
+function eclsReadPage(box,s,res){
+ const mic=!!SRec;
+ box.innerHTML=`<button onclick="eclsQuit()">⬅️ 回英文班</button><div class="ecls-card">${eclsHead()}
+  <div class="ecls-en nozy">${res?spMarkHtml(s.say,res.marks,"en"):escapeHtml(s.say)}</div>${s.h?`<div class="ecls-zh">${escapeHtml(s.h)}</div>`:""}
+  <div class="fs-btns"><button onclick="sayEn(ecls.list[ecls.i].say,.75)">🔊 聽一次</button>
+  ${mic?`<button ${res&&res.stars>=2?"":"class='go-next'"} onclick="eclsMic()">🎤 ${res?"再唸一次":"開始唸"}</button>`:""}
+  ${!mic||res?`<button class="${res&&res.stars>=2||!mic?"go-next":""}" onclick="eclsReadDone()">${mic?"下一步 ▶":"🗣️ 我唸好了 ▶"}</button>`:""}</div>
+  <div class="fs-fb" id="eclsFb">${res?(res.stars>=0?SP_MSG[res.stars]:""):mic?"先聽一次,再按 🎤 大聲唸整句":"聽一聽,跟著大聲唸 2 次"}</div></div>`;
+ if(!res)sayEn(s.say,.8);
+}
+function eclsMic(){
+ const s=ecls.list[ecls.i],me=ecls;document.getElementById("eclsFb").innerHTML="🎤 請唸:<b>"+escapeHtml(s.say)+"</b>";
+ spListen("en",r=>{
+  if(ecls!==me||ecls.list[ecls.i]!==s)return;
+  if(r.err){document.getElementById("eclsFb").innerHTML=(r.err==="no-speech"?"我沒聽到聲音,靠近一點再試一次":(SP_ERR[r.err]||"沒聽清楚,再試一次"))+`<div class="fs-btns"><button class="go-next" onclick="eclsReadDone()">下一步 ▶</button></div>`;return;}
+  const sc=spScore(s.say,r.alts,"en");ecls.rd=Math.max(ecls.rd||0,sc.stars);
+  if(sc.stars>=2)petOnCorrect();else petOnWrong();
+  const c=spReward("cls:"+s.say,sc.stars);if(c)showDrop(`🗣️ 朗讀 +${c} 🪙`);
+  eclsReadPage(document.getElementById("eclsBox"),s,sc);
+  if(sc.stars>=3){const b=[...document.querySelectorAll("#eclsBox .go-next")].pop();if(b)autoNext(b,true);}
+ });
+}
+function eclsReadDone(){spStop();const r=ecls.rd||(SRec?0:2);ecls.max+=3;ecls.pts+=Math.max(1,r);ecls.rd=0;eclsNext();}
+/* 手寫整句:一格寫一個單字 */
+function eclsWritePage(box,s){
+ const words=s.t.map((w,i)=>({w,i,p:/^[.,!?]$/.test(w)})),copy=!est.clsHide&&!est.clsNoCopy;
+ ecls.wr={cv:[],tries:0,busy:false,done:false};
+ box.innerHTML=`<button onclick="eclsQuit()">⬅️ 回英文班</button><div class="ecls-card">${eclsHead()}
+  <div class="ecls-zh">${est.clsHide?"🎧 聽寫:":""}${!est.clsHide&&s.h?escapeHtml(s.h):""} <button onclick="sayEn(ecls.list[ecls.i].say,.7)">🔊</button></div>
+  ${copy?`<div class="ecls-en nozy">${escapeHtml(s.say)}</div>`:`<div class="small">一格寫一個單字(共 ${words.filter(x=>!x.p).length} 個字)${est.clsHide?"":",不看答案"}</div>`}
+  <div class="ecls-boxes nozy" id="eclsWB"></div>
+  <div class="fs-btns"><button onclick="eclsWClear(false)">🧹 全部擦掉</button><button class="go-next" id="eclsWOk" onclick="eclsWCheck()">✅ 寫好了</button>
+  ${est.clsHide?"":`<button onclick="est.clsNoCopy=!est.clsNoCopy;saveEst();eclsWritePage(document.getElementById('eclsBox'),ecls.list[ecls.i])">${copy?"🙈 不看寫(挑戰)":"👀 看著寫"}</button>`}</div>
+  <div class="fs-fb" id="eclsFb">${copy?"照著淡淡的字寫,一格一個單字;第一個字開頭要大寫喔":"想一想怎麼寫,寫錯可以點兩下那一格擦掉"}</div></div>`;
+ const wb=document.getElementById("eclsWB");
+ words.forEach(x=>{
+  if(x.p){const sp=document.createElement("span");sp.className="ecls-p";sp.textContent=x.w;wb.appendChild(sp);return;}
+  const wrap=document.createElement("div");wrap.className="ecls-wb";
+  const W=Math.max(110,x.w.length*44+36);
+  if(copy){const g=document.createElement("div");g.className="g";g.textContent=x.w;wrap.appendChild(g);}
+  const c=document.createElement("canvas");c.width=W;c.height=110;c.style.width=W+"px";
+  const cx=c.getContext("2d");cx.strokeStyle="#000";cx.lineWidth=5;cx.lineCap="round";cx.lineJoin="round";
+  let dr=false;const P=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};};
+  c.addEventListener("pointerdown",e=>{dr=true;try{c.setPointerCapture(e.pointerId);}catch(_){}const p=P(e);cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x+.1,p.y);cx.stroke();});
+  c.addEventListener("pointermove",e=>{if(!dr)return;const p=P(e);cx.lineTo(p.x,p.y);cx.stroke();});
+  c.addEventListener("pointerup",()=>dr=false);c.addEventListener("pointercancel",()=>dr=false);
+  const r=document.createElement("div");r.className="r";
+  c.addEventListener("dblclick",()=>{cx.clearRect(0,0,c.width,c.height);c.className="";r.textContent="";});
+  wrap.appendChild(c);wrap.appendChild(r);wb.appendChild(wrap);ecls.wr.cv.push({c,cx,r,w:x.w});
+ });
+ if(est.clsHide)sayEn(s.say,.75);
+}
+function eclsWOkHi(on){const b=document.getElementById("eclsWOk");if(b)b.classList.toggle("go-next",on);}
+function eclsWClear(onlyNg){const W=ecls.wr;if(!W)return;W.cv.forEach(l=>{if(onlyNg&&l.c.className!=="ng")return;l.cx.clearRect(0,0,l.c.width,l.c.height);l.c.className="";l.r.textContent="";});eclsWOkHi(true);document.getElementById("eclsFb").textContent=onlyNg?"把紅色的格子再寫一次 ✏️":"擦乾淨了,再寫一次~";}
+function eclsNorm(w){return String(w).toLowerCase().replace(/[^a-z0-9]/g,"");}
+async function eclsWCheck(){
+ const W=ecls.wr,fb=document.getElementById("eclsFb");if(!W||W.busy||W.done)return;
+ const empty=W.cv.filter(l=>isCanvasEmpty(l.c)).length;
+ if(empty===W.cv.length){fb.textContent="還沒寫喔,一格寫一個單字 ✏️";return;}
+ if(empty){fb.textContent=`還有 ${empty} 格沒寫喔`;return;}
+ W.busy=true;
+ let tw=null;
+ if(window.Tesseract){fb.textContent="🔍 看看寫得怎麼樣…";try{tw=await Promise.race([getTessWorker(),new Promise(r=>setTimeout(()=>r(null),12000))]);}catch(e){tw=null;}}
+ const got=[];
+ if(tw){for(let i=0;i<W.cv.length;i++){if(ecls.wr!==W)return;fb.textContent=`🔍 看第 ${i+1} / ${W.cv.length} 個字…`;
+  const l=W.cv[i],cb=document.createElement("canvas");cb.width=l.c.width+80;cb.height=l.c.height+60;const g=cb.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cb.width,cb.height);g.drawImage(l.c,40,30);
+  try{const r=await tw.recognize(preprocessCanvas(cb));got.push(eclsNorm(r.data.text||""));}catch(e){got.push(null);}}}
+ W.busy=false;if(ecls.wr!==W)return;W.tries++;
+ if(!tw||got.some(x=>x===null)){ // 沒網路:自己對照
+  W.cv.forEach(l=>{l.r.textContent=l.w;l.r.style.color="";});eclsWOkHi(false);
+  fb.innerHTML=`對照看看,每一格下面是正確的字,你寫對了嗎?<div class="fs-btns"><button class="go-next" onclick="eclsWDone(true)">😀 我寫對了</button><button onclick="eclsWClear(false)">↻ 再寫一次</button></div>`;return;
+ }
+ let bad=0;
+ W.cv.forEach((l,i)=>{const t=eclsNorm(l.w),tol=t.length<=3?0:t.length<=6?1:2,ok=got[i]===t||editDist(got[i],t)<=tol;if(!ok)bad++;
+  l.c.className=ok?"ok":"ng";l.r.textContent=ok?"✓":l.w;l.r.style.color=ok?"var(--ok-text)":"var(--ng-text)";});
+ if(!bad)return eclsWDone(W.tries===1,true);
+ if(W.tries===1)petOnWrong();eclsWOkHi(false);
+ fb.innerHTML=`有 ${bad} 個字要再寫清楚一點(紅色格子下面是正確的字)<div class="fs-btns"><button onclick="eclsWClear(true)">↻ 擦掉紅色的再寫</button><button onclick="eclsWDone(true)">✓ 我寫對了</button><button class="go-next" onclick="eclsWDone(false)">${ecls.mode==="chain"&&ecls.step<2||ecls.i<ecls.list.length-1?"下一句 ▶":"看結果 🏁"}</button></div>`;
+}
+function eclsWDone(ok,auto){
+ const W=ecls.wr;if(!W||W.done)return;W.done=true;
+ ecls.max+=3;ecls.pts+=ok?3:1;
+ if(ok){cnt.hw=(cnt.hw||0)+1;coins+=W.tries<=1?5:3;petOnCorrect();}save();
+ sayEn(ecls.list[ecls.i].say,.8);
+ if(auto){document.getElementById("eclsFb").innerHTML=`<span class="okt">🌟 整句都寫對了!+5 🪙</span>`;setTimeout(()=>{if(ecls.wr===W)eclsNext();},1700);}
+ else eclsNext();
+}
 
 /* ==================== 朗讀評分(英文・國語共用) ==================== */
 const SP_CJK=/[\u3400-\u9fff]/;
@@ -7727,7 +8106,7 @@ const NAV=[
  {id:"sec-map",t:"🗺️ 地圖"},{id:"sec-rush",t:"⏱️ 限時"},{id:"sec-workshop",t:"🔧 工作室"},{id:"sec-puzzle",t:"🧩 拼圖"},
  {id:"sec-bestiary",t:"👾 圖鑑"},{id:"sec-badge",t:"🏅 成就"},
  {id:"sec-shop",t:"🛒 商店"},{id:"sec-report",t:"📊 報表"},{id:"sec-admin",t:"👨‍🏫 管理"},{id:"sec-game",t:"⚔️ 冒險"},
- {id:"sec-math",t:"🔢 數學"},{id:"sec-zh",t:"📕 國語"},{id:"sec-eord",t:"🧩 英文句子"},{id:"sec-estory",t:"📚 英文故事"},{id:"sec-story",t:"📖 故事"},{id:"sec-wardrobe",t:"🧥 衣櫥"},{id:"sec-parent",t:"👨‍👩‍👧 家長"}
+ {id:"sec-math",t:"🔢 數學"},{id:"sec-zh",t:"📕 國語"},{id:"sec-ecls",t:"🚀 英文班"},{id:"sec-eord",t:"🧩 英文句子"},{id:"sec-estory",t:"📚 英文故事"},{id:"sec-story",t:"📖 故事"},{id:"sec-wardrobe",t:"🧥 衣櫥"},{id:"sec-parent",t:"👨‍👩‍👧 家長"}
 ];
 document.getElementById("mainNav").innerHTML=NAV.map(n=>`<button data-nav="${n.id}" onclick="openAndScroll('${n.id}')">${n.t}</button>`).join("");
 
@@ -7892,7 +8271,7 @@ renderZh();
 fillAutoCfg();
 checkShareHash();
 setTimeout(checkFirstSetup,400);
-estRender();eordRender();renderDiff();setZySize(localStorage.getItem("wh_zySize")||"m");setZoom(localStorage.getItem("wh_zoom")||"1");
+estRender();eordRender();renderDiff();advApply();eclsRender();setZySize(localStorage.getItem("wh_zySize")||"m");setZoom(localStorage.getItem("wh_zoom")||"1");
 kidInit();plockApply();bkRender();bkPersistCheck(false);
 document.addEventListener("pointerdown",()=>bkPersistCheck(true),{once:true});
 addEventListener("hashchange",checkShareHash);
