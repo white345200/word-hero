@@ -565,6 +565,11 @@ button.ord-t.hint{outline:4px solid #1f9d55;animation:goNext 1.3s infinite}
 .ord-drag .ord-t{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .ord-ghost{position:fixed;z-index:4000;pointer-events:none;transform:scale(1.12);box-shadow:0 8px 20px rgba(0,0,0,.3);opacity:.95;margin:0}
 .ord-line.drop-on{background:rgba(217,164,65,.15);border-bottom-color:var(--accent)}
+html.prize-off #sec-prize,html.prize-off [data-nav="sec-prize"],html.prize-off .kh-prize{display:none!important}
+.pz-embtn{font-size:28px;padding:4px;margin:0;min-height:48px;background:var(--card);border:2px solid var(--border)}
+.pz-embtn.on{border-color:var(--ok-text);box-shadow:0 0 0 3px rgba(31,157,85,.2)}
+.pz-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:4px;background:var(--card2);border:2px solid var(--border);border-radius:12px;padding:6px;margin:2px 0 8px}
+.pz-pick button{font-size:28px;padding:4px;margin:0;background:var(--card);border:1px solid var(--border);min-height:48px}
 html.adv-off #sec-ecls,html.adv-off [data-nav="sec-ecls"],html.adv-off .kh-adv{display:none!important}
 .ecls-src{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
 .ecls-src button{margin:0;padding:8px 14px;border-radius:20px;background:var(--panel);color:var(--text);border:2px solid var(--border);font-size:16px}
@@ -2684,7 +2689,7 @@ function kidRenderHome(){
  const html=card+sickBar+`<div class="kh-sub">${steps.length?"想多玩一點:":"想玩什麼?"}</div>
   <div class="kh-row"><button onclick="kidGo('en')"><span class="e">⚔️</span>英文冒險</button><button onclick="kidGo('zh')"><span class="e">✍️</span>國語練習</button><button onclick="kidGo('ma')"><span class="e">🧮</span>數學冒險</button><button class="kh-adv" onclick="kidGo('en');setTimeout(eclsShow,50)"><span class="e">🚀</span>英文班</button></div>
   ${prizeHomeHTML()}
-  <button class="kh-toys" onclick="kidGo('toys')">🎁 我的寶物<small>寵物・獎勵兌換・零件工作室・拼圖・衣櫥・商店・成就</small></button>
+  <button class="kh-toys" onclick="kidGo('toys')">🎁 我的寶物<small>寵物・${prizeOn()?"獎勵兌換・":""}零件工作室・拼圖・衣櫥・商店・成就</small></button>
   <button class="kh-parent nozy" onclick="kidGo('parent')">👨‍👩‍👧 家長專區 ${plock.on?"🔒":""}</button>`;
  if(kidHomeHtml!==html){kidHomeHtml=html;box.innerHTML=html;}
 }
@@ -2703,6 +2708,8 @@ function kidRenderCfg(){
   <label class="chk"><input type="checkbox" ${kidCfg.en?"checked":""} onchange="kidSetCfg('en',this.checked)"> 🔤 英文(專注學習任務,約 10 分鐘)</label>
   <label class="chk"><input type="checkbox" ${kidCfg.zh?"checked":""} onchange="kidSetCfg('zh',this.checked)"> 📕 國語(一課 10 題,約 5 分鐘)</label>
   <label class="chk"><input type="checkbox" ${kidCfg.ma?"checked":""} onchange="kidSetCfg('ma',this.checked)"> 🔢 數學(一個單元 10 題,約 5 分鐘)</label>
+  <b>獎勵:</b>
+  <label class="chk"><input type="checkbox" ${prizeOn()?"checked":""} onchange="kidSetCfg('prizeOn',this.checked);prizeApply();kidRender()"> 🎁 實體獎勵兌換(金幣換爸媽設定的真實獎勵;關掉時孩子看不到)</label>
   <b>學習習慣:</b>
   <label class="chk"><input type="checkbox" ${kidCfg.readQ!==false?"checked":""} onchange="kidSetCfg('readQ',this.checked)"> 🔊 國語、數學的題目自動唸出來(還不太會認字時很有幫助)</label>
   <label>⏰ 休息提醒:連續玩多久提醒休息</label>
@@ -7673,10 +7680,14 @@ function ordQuit(){const k=ord?ord.kind:"zh",bx=ord&&ord.box;autoNextCancel();or
 var prize=(()=>{let o={};try{o=JSON.parse(localStorage.getItem("wh_prize")||"{}")||{};}catch(e){}
  if(!Array.isArray(o.list))o.list=[{id:"p1",em:"⭐",nm:"貼紙一張",cost:30},{id:"p2",em:"🍦",nm:"小點心一份",cost:100},{id:"p3",em:"🎬",nm:"看卡通 30 分鐘",cost:150},{id:"p4",em:"🏞️",nm:"週末去公園玩",cost:300},{id:"p5",em:"🧸",nm:"小玩具一個",cost:800}];
  if(!Array.isArray(o.log))o.log=[];return o;})();
+function prizeOn(){return kidCfg.prizeOn===true;} // 預設關閉,家長打開才出現
+function prizeApply(){document.documentElement.classList.toggle("prize-off",!prizeOn());}
+const PZ_EMOJI=["⭐","🍦","🍭","🍫","🍩","🍪","🧃","🍕","🍟","🍿","🎬","📺","🎮","📱","🧸","🎈","🎨","🖍️","📚","✏️","⚽","🏀","🚲","🛴","🏞️","🎡","🏊","🎁","🎟️","🪙","🛍️","🦖","🚗","🚂","✈️","🧩","🎤","🎵","🌙","🛁","⏰","🍔","🐶","🦄","💎","👑"];
 function savePrize(){localStorage.setItem("wh_prize",JSON.stringify(prize));}
 function prizeNext(){const l=prize.list.filter(p=>p.cost>0).slice().sort((a,b)=>a.cost-b.cost);return l.find(p=>p.cost>coins)||null;}
 function prizeBar(v,max){return `<div class="pz-bar"><i style="width:${Math.min(100,Math.round(v/Math.max(1,max)*100))}%"></i></div>`;}
 function prizeHomeHTML(){
+ if(!prizeOn())return "";
  const can=prize.list.filter(p=>p.cost>0&&coins>=p.cost),nx=prizeNext(),tk=prize.log.filter(x=>!x.done).length;
  if(!prize.list.length)return "";
  const t=can.length?`🎁 可以換「${escapeHtml(can.sort((a,b)=>b.cost-a.cost)[0].nm)}」了!`:nx?`🎁 再 ${nx.cost-coins} 🪙 就能換 ${nx.em} ${escapeHtml(nx.nm)}`:"";
@@ -7705,18 +7716,21 @@ async function prizeBuy(id){
 }
 function prizeDone(k){const x=prize.log.find(t=>t.k===k);if(!x)return;x.done=true;x.at=today();savePrize();renderPrize();kidRender();showDrop("✅ 已兌現");}
 function prizeEdit(){
- const row=(p,i)=>`<div class="pz-edit"><input class="nozy" data-f="em" data-i="${i}" value="${escapeHtml(p.em)}" maxlength="4" style="text-align:center;font-size:22px"><input class="nozy" data-f="nm" data-i="${i}" value="${escapeHtml(p.nm)}" placeholder="獎勵名稱"><input class="nozy" type="number" min="1" data-f="cost" data-i="${i}" value="${p.cost}"><button onclick="prizeEditDel(${i})" title="刪除">🗑️</button></div>`;
+ const row=(p,i)=>`<div class="pz-edit"><button class="pz-embtn ${window._pzPick===i?"on":""}" title="選圖案" onclick="prizePickOpen(${i})">${escapeHtml(p.em||"🎁")}</button><input class="nozy" data-f="nm" data-i="${i}" value="${escapeHtml(p.nm)}" placeholder="獎勵名稱"><input class="nozy" type="number" min="1" data-f="cost" data-i="${i}" value="${p.cost}"><button onclick="prizeEditDel(${i})" title="刪除">🗑️</button></div>`;
  window._pzDraft=window._pzDraft||prize.list.map(p=>({...p}));
  showModal(`<h2>⚙️ 設定獎勵</h2><p class="small">圖示・名稱・要幾個金幣。可以先看看孩子一天大概拿到多少 🪙,再決定價錢。</p>
  <div class="pz-edit small"><b>圖示</b><b>名稱</b><b>🪙 價錢</b><span></span></div>
- <div id="pzRows">${_pzDraft.map(row).join("")}</div>
+ <div id="pzRows">${_pzDraft.map((p,i)=>row(p,i)+(window._pzPick===i?`<div class="pz-pick">${PZ_EMOJI.map(e=>`<button onclick="prizePickSet(${i},'${e}')">${e}</button>`).join("")}</div>`:"")).join("")}</div>
+ <p class="small">點左邊的圖案可以換圖案。</p>
  <button onclick="prizeEditAdd()">➕ 新增獎勵</button>
- <div style="text-align:center;margin-top:10px"><button class="go-next" onclick="prizeEditSave()">✅ 儲存</button> <button onclick="window._pzDraft=null;closeModal()">取消</button></div>`);
+ <div style="text-align:center;margin-top:10px"><button class="go-next" onclick="prizeEditSave()">✅ 儲存</button> <button onclick="window._pzDraft=null;window._pzPick=null;closeModal()">取消</button></div>`);
 }
 function prizeEditRead(){document.querySelectorAll("#pzRows input").forEach(el=>{const d=_pzDraft[Number(el.dataset.i)];if(!d)return;d[el.dataset.f]=el.dataset.f==="cost"?Math.max(1,Math.round(Number(el.value)||1)):el.value.trim();});}
-function prizeEditAdd(){prizeEditRead();_pzDraft.push({id:"p"+Date.now(),em:"🎁",nm:"",cost:200});prizeEdit();}
-function prizeEditDel(i){prizeEditRead();_pzDraft.splice(i,1);prizeEdit();}
-function prizeEditSave(){prizeEditRead();prize.list=_pzDraft.filter(p=>p.nm).map(p=>({id:p.id,em:p.em||"🎁",nm:p.nm.slice(0,30),cost:p.cost}));window._pzDraft=null;savePrize();closeModal();renderPrize();kidRender();showDrop("✅ 獎勵已儲存");}
+function prizePickOpen(i){prizeEditRead();window._pzPick=window._pzPick===i?null:i;prizeEdit();}
+function prizePickSet(i,e){prizeEditRead();if(_pzDraft[i])_pzDraft[i].em=e;window._pzPick=null;prizeEdit();}
+function prizeEditAdd(){prizeEditRead();_pzDraft.push({id:"p"+Date.now(),em:"🎁",nm:"",cost:200});window._pzPick=_pzDraft.length-1;prizeEdit();}
+function prizeEditDel(i){prizeEditRead();window._pzPick=null;_pzDraft.splice(i,1);prizeEdit();}
+function prizeEditSave(){prizeEditRead();prize.list=_pzDraft.filter(p=>p.nm).map(p=>({id:p.id,em:p.em||"🎁",nm:p.nm.slice(0,30),cost:p.cost}));window._pzDraft=null;window._pzPick=null;savePrize();closeModal();renderPrize();kidRender();showDrop("✅ 獎勵已儲存");}
 
 /* ==================== ℹ️ 關於・版權聲明 ==================== */
 function aboutShow(){
@@ -8657,7 +8671,7 @@ renderZh();
 fillAutoCfg();
 checkShareHash();
 setTimeout(checkFirstSetup,400);
-estRender();eordRender();renderDiff();advApply();eclsRender();renderPrize();setZySize(localStorage.getItem("wh_zySize")||"m");setZoom(localStorage.getItem("wh_zoom")||"1");
+estRender();eordRender();renderDiff();advApply();prizeApply();eclsRender();renderPrize();setZySize(localStorage.getItem("wh_zySize")||"m");setZoom(localStorage.getItem("wh_zoom")||"1");
 kidInit();plockApply();bkRender();bkPersistCheck(false);
 document.addEventListener("pointerdown",()=>bkPersistCheck(true),{once:true});
 addEventListener("hashchange",checkShareHash);
