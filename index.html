@@ -762,6 +762,18 @@ html.kid:not(.kv-home):not(.kv-parent) #bkBanner{display:none!important}
 .mx-trap{background:#fff3cd;border:2px solid #e0b84a;border-radius:10px;padding:6px 10px;margin-top:6px;color:#5c4400}
 .zh-sentq{font-size:40px;line-height:1.9;font-family:"DFKai-SB","BiauKai","標楷體","Kaiti TC","STKaiti","TW-Kai",serif}
 .zh-sentq .zy .zr{font-size:.38em}
+.tx-body{font-size:34px;line-height:2.3;font-family:"DFKai-SB","BiauKai","標楷體","Kaiti TC","STKaiti","TW-Kai",serif;background:var(--card);border:2px solid var(--line,#e2d6bd);border-radius:16px;padding:12px 16px;margin:10px 0;user-select:none;-webkit-user-select:none}
+.tx-body .zy .zr{font-size:.42em}
+.tx-line{margin:0 0 .2em;min-height:.6em}
+.tx-c{display:inline-block;border-radius:6px;padding:0 1px;cursor:pointer;border:3px solid transparent}
+.tx-c.on{background:rgba(217,164,65,.25);border-top-color:#d9a441;border-bottom-color:#d9a441;border-radius:0}
+.tx-c.on.s{border-left-color:#d9a441;border-radius:12px 0 0 12px}.tx-c.on.e{border-right-color:#d9a441;border-radius:0 12px 12px 0}.tx-c.on.s.e{border-radius:12px}
+.tx-c.anc{background:#ffe08a;border-color:#e07b39;border-radius:8px}
+.tx-c.hl{background:rgba(124,199,255,.35)}
+.zh-blank.tx-bl .zh-read{font-size:.5em}
+.tx-hint{font-size:18px;background:#fff3cf;border-radius:12px;padding:8px 12px}
+.tx-words{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.tx-words button{font-size:22px;padding:6px 12px;border-radius:999px;background:var(--card);color:var(--text);border:2px solid #d9a441}
 .zh-punc{font-size:44px;font-weight:bold;min-width:1.2em;display:inline-block}
 .mm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:640px;margin:10px auto}
 .mm-card{height:110px;border-radius:16px;border:3px solid var(--border);background:linear-gradient(135deg,#c9a878,#b08a5a);color:#fff;font-size:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:4px;user-select:none}
@@ -7001,7 +7013,8 @@ const OCR_T={
  bulk:{lang:"eng+chi_tra",mode:"pair",nm:"英文單字和中文意思",box:"bulk"},
  est:{lang:"eng",mode:"line",nm:"英文句子",box:"estcText"},
  ecls:{lang:"eng",mode:"line",nm:"英文句子",box:"eclsText"},
- zh:{lang:"chi_tra",mode:"zh",nm:"國語詞語和句子",box:"zhcWs"}
+ zh:{lang:"chi_tra",mode:"zh",nm:"國語詞語和句子",box:"zhcWs"},
+ tx:{lang:"chi_tra",mode:"tx",nm:"課文",box:"txText"}
 };
 const OCR_STOP=new Set("a an the of to in on at is are am be it and or for with by as".split(" "));
 let ocrSt=null;
@@ -7032,6 +7045,7 @@ function ocrPrep(img){ // 縮到合適大小、轉灰階、拉高對比
 }
 function ocrParse(text,mode){
  const out=[],add=v=>{if(v&&!out.includes(v)&&out.length<80)out.push(v);};
+ if(mode==="tx"){String(text).split(/\n/).forEach(line=>{line=zhTxClean(line.replace(/[^\u3400-\u9fff，。！？、：；「」『』（）,.!?:;]/g,""));if((line.match(/[\u3400-\u9fff]/g)||[]).length>=2&&out.length<80)out.push(line);});return out;}
  if(mode==="zh"){String(text).split(/\n/).forEach(line=>{line.replace(/\s+/g,"").split(/[^\u3400-\u9fff]+/).forEach(seg=>{if([...seg].length>=1&&[...seg].length<=30)add(seg);});});return out;}
  if(mode==="line"){String(text).split(/\n/).forEach(l=>{l=l.replace(/[^A-Za-z0-9'’,.!?\- ]+/g," ").replace(/\s+/g," ").trim();if((l.match(/[A-Za-z]{2,}/g)||[]).length>=2)add(l);});return out;}
  (String(text).match(/[A-Za-z][A-Za-z'’\-]*/g)||[]).forEach(w=>{w=w.replace(/’/g,"'").replace(/^['\-]+|['\-]+$/g,"").toLowerCase();
@@ -7295,6 +7309,172 @@ function zhLevel(c){const [ok,ng]=zhSt(c);return ok+ng===0?0:ok>=3&&ok>=ng*2?3:n
 const ZH_LV=["⚪","🔴","🟡","🟢"];
 
 /* ---------- 畫面 ---------- */
+/* ==================== 📖 課文:家長貼上/拍照,圈詞變考題 ==================== */
+function zhTx(id){const t=(zhData.tx||{})[id];return t&&t.t?t:null;}
+function zhTxWords(id){const t=zhTx(id);return t&&Array.isArray(t.w)?t.w.slice():[];}
+function zhTxClean(s){return String(s).replace(/\r/g,"").replace(/([\u3400-\u9fff」』])[ \t]*\.+/g,"$1。").replace(/,/g,"，").replace(/\?/g,"？").replace(/!/g,"！").replace(/:/g,"：").replace(/;/g,"；")
+ .split("\n").map(l=>l.replace(/[ \t\u3000]+/g,"")).join("\n").replace(/\n{3,}/g,"\n\n").trim().slice(0,3000);}
+const TX_END="。！？",TX_CJK=/[\u3400-\u9fff]/;
+function zhTxRanges(chars){ // 一句一句的範圍 [起,迄)
+ const out=[];let a=0;
+ for(let i=0;i<=chars.length;i++){const ch=chars[i];
+  if(i===chars.length||ch==="\n"||TX_END.includes(ch)){let b=i;if(ch&&ch!=="\n"){b=i+1;while(b<chars.length&&"」』）".includes(chars[b]))b++;i=b-1;}
+   if(chars.slice(a,b).some(c=>TX_CJK.test(c)))out.push([a,b]);a=b;if(ch==="\n")a=i+1;}}
+ return out;
+}
+function zhTxSents(text){
+ const chars=[...text],out=[];
+ zhTxRanges(chars).forEach(([a,b])=>{const s=chars.slice(a,b).join("").trim();
+  if([...s].length<=26){out.push(s);return;}
+  let cur="";s.split("，").forEach((p,i,arr)=>{const piece=p+(i<arr.length-1?"，":"");if(cur&&[...cur+piece].length>22){out.push(cur);cur=piece;}else cur+=piece;});if(cur)out.push(cur);});
+ return out.filter(x=>TX_CJK.test(x));
+}
+function zhBack(l){return zhView.src?`zhGo('text',{id:'${l.id}'})`:`zhGo('lesson',{id:'${l.id}'})`;}
+function zhTxZy(){return zhData.txZy!==false;}
+function zhTextPage(box){
+ const l=zhLesson(zhView.id);if(!l)return zhGo("home");
+ const t=zhTx(l.id);
+ if(zhView.edit)return zhTextEdit(box,l,t);
+ if(!t){box.innerHTML=`<button onclick="zhGo('lesson',{id:'${l.id}'})">⬅️ ${escapeHtml(l.title)}</button>
+  <div class="zh-card"><div style="font-size:60px">📖</div><h3>這一課還沒有課文</h3>
+  <p>請爸爸媽媽把課本上的課文打進來,或用手機、平板拍照匯入。<br>放好之後,就可以聽課文、一句一句唸,還能把課文裡的詞語圈起來,變成考題、寫字練習。</p>
+  <button class="go-next" onclick="plockRun(()=>zhGo('text',{id:'${l.id}',edit:1}))">✏️ 放入課文(家長)</button></div>`;return;}
+ const ws=t.w||[],circle=zhView.mode==="circle";
+ box.innerHTML=`<button onclick="speechSynthesis.cancel();zhGo('lesson',{id:'${l.id}'})">⬅️ ${escapeHtml(l.title)}</button>
+ <h3>📖 課文:${escapeHtml(l.title)}</h3>
+ <div class="wl-grades"><button class="${circle?"":"on"}" onclick="zhTxMode('')">👀 看課文</button><button class="${circle?"on":""}" onclick="zhTxMode('circle')">⭕ 圈詞語</button>
+  <button class="${zhTxZy()?"on":""}" onclick="zhData.txZy=!zhTxZy();saveZh();renderZh()">ㄅ 注音:${zhTxZy()?"開":"關"}</button></div>
+ ${circle?`<div class="tx-hint">⭕ 點詞語的<b>第一個字</b>,再點<b>最後一個字</b>,就圈起來了。點圈好的詞,可以取消。</div>`
+  :`<div class="rd-acts"><button onclick="zhTxPlay(.8)">🔊 聽全文</button><button onclick="zhTxPlay(.55)">🐢 慢慢聽</button><button onclick="zhTxStop()">⏹️ 停</button></div>
+  <div class="small">點課文裡的任何一個字,會唸那一句給你聽。</div>`}
+ <div id="txBody" class="tx-body nozy" onclick="zhTxTap(event)">${zhTxBody(t.t)}</div>
+ <div id="txWords">${zhTxWordsHtml(l.id)}</div>
+ <div class="unit-grid" style="margin-top:10px">
+  <button onclick="zhGo('read',{id:'${l.id}',i:0,src:'txs'})"><span class="ue">🎤</span>一句一句唸<span class="small">唸給我聽,幫你打星星</span></button>
+  <button onclick="zhStart('tx:${l.id}')"><span class="ue">🎮</span>圈詞考題<span class="small">看注音填詞、選注音</span></button>
+  <button onclick="zhTxGo('wq')"><span class="ue">📝</span>寫圈的詞<span class="small">寫完幫你批改</span></button>
+  <button onclick="zhTxGo('read')"><span class="ue">🗣️</span>唸圈的詞<span class="small">大聲唸、打星星</span></button>
+  <button onclick="plockRun(()=>zhGo('text',{id:'${l.id}',edit:1}))"><span class="ue">⚙️</span>編輯課文<span class="small">家長</span></button>
+ </div>`;
+ zhTxPaint();
+}
+function zhTxBody(text){
+ const chars=[...text],on=zhTxZy();let k=0,html="";
+ text.split("\n").forEach(line=>{
+  const lc=[...line],rd=on?zyReadings(line):[];
+  html+=`<div class="tx-line">`+lc.map((ch,i)=>{const idx=k+i;
+   return TX_CJK.test(ch)?`<span class="tx-c" data-k="${idx}">${on?zhRuby(ch,zhCharReading(ch,line)||rd[i]):escapeHtml(ch)}</span>`:`<span class="tx-c tx-p" data-k="${idx}">${escapeHtml(ch)}</span>`;}).join("")+`</div>`;
+  k+=lc.length+1;});
+ return html;
+}
+function zhTxMarks(text,ws){ // 每個字:屬於哪個圈起來的詞
+ const chars=[...text],m=new Array(chars.length).fill(null);
+ ws.slice().sort((a,b)=>[...b].length-[...a].length).forEach(w=>{const wc=[...w],n=wc.length;
+  for(let i=0;i+n<=chars.length;i++){let ok=true;for(let j=0;j<n;j++)if(chars[i+j]!==wc[j]||m[i+j]){ok=false;break;}
+   if(ok){for(let j=0;j<n;j++)m[i+j]={w,s:j===0,e:j===n-1};i+=n-1;}}});
+ return m;
+}
+function zhTxPaint(){
+ const l=zhLesson(zhView.id),t=l&&zhTx(l.id),body=document.getElementById("txBody");if(!t||!body)return;
+ const m=zhTxMarks(t.t,t.w||[]);
+ body.querySelectorAll(".tx-c").forEach(el=>{const k=Number(el.dataset.k),x=m[k];
+  el.classList.toggle("on",!!x);el.classList.toggle("s",!!(x&&x.s));el.classList.toggle("e",!!(x&&x.e));
+  el.classList.toggle("anc",zhView.anc===k);});
+ const wb=document.getElementById("txWords");if(wb)wb.innerHTML=zhTxWordsHtml(l.id);
+}
+function zhTxWordsHtml(id){
+ const ws=zhTxWords(id);
+ if(!ws.length)return `<p class="small">還沒有圈詞語。按上面的「⭕ 圈詞語」,把想練習的詞圈起來,就可以考試、寫字、唸唸看。</p>`;
+ return `<div class="small">已經圈了 ${ws.length} 個詞(點一下聽發音):</div><div class="tx-words nozy">${ws.map(w=>`<button onclick="sayZh('${w}')">${escapeHtml(w)}</button>`).join("")}</div>`;
+}
+function zhTxMode(m){zhTxStop();zhView.mode=m;zhView.anc=null;renderZh();}
+function zhTxSentAt(chars,k){const r=zhTxRanges(chars).find(([a,b])=>k>=a&&k<b);return r?chars.slice(r[0],r[1]).join(""):"";}
+function zhTxTap(ev){
+ const el=ev.target.closest(".tx-c");if(!el)return;
+ const l=zhLesson(zhView.id),t=l&&zhTx(l.id);if(!t)return;
+ const k=Number(el.dataset.k),chars=[...t.t];
+ if(zhView.mode!=="circle"){zhTxStop();const s=zhTxSentAt(chars,k);if(s)sayZh(s,.8);return;}
+ if(!TX_CJK.test(chars[k])){zhView.anc=null;zhTxPaint();return showDrop("要點國字喔,標點符號不能圈");}
+ const m=zhTxMarks(t.t,t.w||[]);
+ if(zhView.anc==null){
+  if(m[k]){t.w=t.w.filter(x=>x!==m[k].w);saveZh();showDrop(`已取消「${m[k].w}」`);zhTxPaint();return;}
+  zhView.anc=k;zhTxPaint();return;
+ }
+ const a=Math.min(zhView.anc,k),b=Math.max(zhView.anc,k),seg=chars.slice(a,b+1);zhView.anc=null;
+ if(!seg.every(c=>TX_CJK.test(c))){zhTxPaint();return showDrop("一個詞要在同一句裡,中間不能有標點喔");}
+ if(seg.length>8){zhTxPaint();return showDrop("太長了!一次圈一個詞就好(最多 8 個字)");}
+ const w=seg.join("");t.w=t.w||[];
+ if(!t.w.includes(w)){if(t.w.length>=60){zhTxPaint();return showDrop("最多圈 60 個詞");}t.w.push(w);saveZh();sayZh(w);showDrop(`⭕ 圈好了:「${w}」`);}
+ zhTxPaint();
+}
+function zhTxGo(page){
+ const l=zhLesson(zhView.id);if(!l)return;
+ const ws=zhTxWords(l.id);
+ if(!ws.length)return showDrop("先按「⭕ 圈詞語」,把詞語圈起來");
+ if(page==="wq"&&!ws.some(w=>/^[\u3400-\u9fff]{1,4}$/.test(w)))return showDrop("寫字練習只用 4 個字以內的詞,請圈短一點的詞");
+ zhTxStop();zhGo(page,{id:l.id,i:0,src:"tx"});
+}
+let txPlay=0;
+function zhTxStop(){txPlay++;try{speechSynthesis.cancel();}catch(e){}document.querySelectorAll("#txBody .tx-c.hl").forEach(e=>e.classList.remove("hl"));}
+function zhTxPlay(rate){
+ const l=zhLesson(zhView.id),t=l&&zhTx(l.id);if(!t)return;
+ zhTxStop();const tok=txPlay,chars=[...t.t],rs=zhTxRanges(chars);let n=0;
+ const next=()=>{
+  if(tok!==txPlay||zhView.page!=="text")return;
+  document.querySelectorAll("#txBody .tx-c.hl").forEach(e=>e.classList.remove("hl"));
+  if(n>=rs.length)return;
+  const [a,b]=rs[n++];
+  for(let k=a;k<b;k++){const e=document.querySelector(`#txBody .tx-c[data-k="${k}"]`);if(e)e.classList.add("hl");}
+  const first=document.querySelector(`#txBody .tx-c[data-k="${a}"]`);if(first)first.scrollIntoView({block:"nearest",behavior:"smooth"});
+  try{const u=new SpeechSynthesisUtterance(chars.slice(a,b).join(""));u.lang="zh-TW";u.rate=rate||.8;u.onend=()=>setTimeout(next,250);u.onerror=()=>{if(tok===txPlay)setTimeout(next,250);};speechSynthesis.speak(u);}catch(e){}
+ };
+ next();
+}
+function zhTextEdit(box,l,t){
+ box.innerHTML=`<button onclick="zhGo('text',{id:'${l.id}'})">⬅️ 回課文</button>
+ <h3>✏️ 放入課文:${escapeHtml(l.title)}</h3>
+ <p class="small">把課本上的課文打進來或貼上來,一句一行、分段空一行都可以。標點符號請照課本打,孩子聽課文、一句一句唸都會用到。</p>
+ <textarea id="txText" rows="10" style="font-size:20px" placeholder="例如:&#10;春天來了，&#10;小草探出頭來。">${escapeHtml(t?t.t:"")}</textarea>
+ <div><button type="button" style="background:var(--btn2);color:var(--btn2-text)" onclick="ocrOpen('tx')">📷 拍照匯入</button><span class="small"> 拍課本的課文,自動認字(要網路,認完請對照課本改一下)</span></div>
+ <p class="small">🔒 課文的版權屬於出版社,所以網站裡不會內建課文。你放進來的課文<b>只存在這台裝置</b>,不會上傳,也不會放到網站上。破音字的注音如果不對,孩子看課本為準。</p>
+ <div id="txMsg" class="small" style="color:var(--ng)"></div>
+ <button onclick="zhTxSave()">✅ 儲存</button>
+ ${t?`<button style="background:var(--btn2);color:var(--btn2-text)" onclick="zhTxDel()">🗑️ 刪除課文</button>`:""}`;
+}
+function zhTxSave(){
+ const l=zhLesson(zhView.id);if(!l)return;
+ const txt=zhTxClean(document.getElementById("txText").value);
+ if((txt.match(/[\u3400-\u9fff]/g)||[]).length<2){document.getElementById("txMsg").textContent="請先輸入課文。";return;}
+ zhData.tx=zhData.tx||{};const old=zhData.tx[l.id];
+ zhData.tx[l.id]={t:txt,w:(old&&old.w||[]).filter(w=>txt.includes(w))};
+ saveZh();showDrop("✅ 課文已儲存");zhGo("text",{id:l.id});
+}
+async function zhTxDel(){
+ const l=zhLesson(zhView.id);if(!l)return;
+ if(!await niceConfirm("要刪除這一課的課文和圈好的詞嗎?",{icon:"🗑️",ok:"刪除"}))return;
+ delete zhData.tx[l.id];saveZh();zhGo("text",{id:l.id});
+}
+function zhTxQ(w,lid){
+ const t=zhTx(lid),text=t?t.t:"",ws=zhTxWords(lid),wc=[...w];
+ const sent=text?(zhTxSents(text).find(x=>x.includes(w))||""):"";
+ let pool=ws.filter(x=>x!==w);const same=pool.filter(x=>[...x].length===wc.length);
+ if(same.length>=3)pool=same;
+ if(pool.length<3){const l=zhLesson(lid);if(l)l.chars.forEach(c=>(c.w||[]).forEach(x=>{if(x!==w&&!pool.includes(x)&&!x.includes(w))pool.push(x);}));}
+ const dW=shuffle(pool.filter(x=>!(sent&&sent.includes(x)&&sent.indexOf(x)===sent.indexOf(w)))).slice(0,3);
+ const rd=zyReadings(w),zyOf=x=>{const r=zyReadings(x);return [...x].map((ch,i)=>zhCharReading(ch,x)||r[i]||"");},myZy=zyOf(w);
+ const zyHtml=arr=>arr.map(r=>zhRead(r)).join("");
+ const types=[];if(dW.length&&sent)types.push("fill","fill");if(dW.length)types.push("zy2w");if(myZy.every(Boolean))types.push("w2zy");
+ const typ=types.length?pick(types):"w2zy";
+ const wOpts=()=>shuffle([w,...dW]).map(v=>({v,label:`<span class="zh-opt" style="font-size:${wc.length>3?30:40}px">${escapeHtml(v)}</span>`}));
+ if(typ==="fill"){const blank=`<span class="zh-blank tx-bl" style="min-width:${wc.length*1.1}em">${zyHtml(myZy)}</span>`;
+  return {html:`<div class="zh-sentq">${zhSentRuby(sent.replace(w,"_"),blank)}</div><div>看注音,空格裡要填哪一個詞?</div>`,opts:wOpts(),ans:w,say:null,sayAfter:sent,key:null,cols:dW.length+1>3?2:dW.length+1};}
+ if(typ==="zy2w")return {html:`<div class="zh-read-big">${zyHtml(myZy)}</div><div>看注音,選出正確的詞</div>`,opts:wOpts(),ans:w,say:null,sayAfter:w,key:null,cols:2};
+ const key=myZy.join(" "),vars=new Set();
+ for(let tries=0;vars.size<3&&tries<40;tries++){const j=Math.floor(Math.random()*wc.length),r=myZy[j];if(!r)continue;
+  const base=zhBase(r),tn=zhTone(r),alt=["","ˊ","ˇ","ˋ"].filter(x=>x!==tn);const a=myZy.slice();a[j]=base+pick(alt);const v=a.join(" ");if(v!==key)vars.add(v);}
+ return {html:`<div class="zh-big" style="font-size:${wc.length>3?60:80}px">${escapeHtml(w)}</div><div>這個詞的注音是哪一個?</div>`,
+  opts:shuffle([key,...vars]).map(v=>({v,label:`<span style="display:inline-flex">${zyHtml(v.split(" "))}</span>`})),ans:key,say:null,sayAfter:w,key:null,cols:2};
+}
 function renderZh(){
  const box=document.getElementById("zhBox");if(!box)return;
  if(zhView.page==="ord"&&!(ord&&ord.kind==="zh"))zhView={page:"home"};
@@ -7309,6 +7489,7 @@ function renderZh(){
  if(p==="custom")return zhCustomPage(box);
  if(p==="read")return zhReadPage(box);
  if(p==="mem")return zhMemPage(box);
+ if(p==="text")return zhTextPage(box);
 }
 function zhGo(page,extra){autoNextCancel();zhView={page,...(extra||{})};zhQ=null;renderZh();document.getElementById("sec-zh").scrollIntoView({behavior:"smooth"});}
 function zhHome(box){
@@ -7352,6 +7533,7 @@ function zhLessonPage(box){
  <h3>${l.em} ${l.b?ZH_BOOK_NM[l.b]+" ":""}${escapeHtml(l.title)} <span class="small">${l.chars.length} 個生字 ${stars(zhData.rec[l.id]||0)}${l.fixed?" ✏️ 家長已修正":""}</span></h3>
  <div class="zh-chips nozy">${l.chars.map((c,i)=>`<button class="zh-chip lv${zhLevel(c.c)}" onclick="zhGo('card',{id:'${l.id}',i:${i}})">${zhRuby(c.c,c.r)}<small>${ZH_LV[zhLevel(c.c)]}</small></button>`).join("")}</div>
  <div class="unit-grid" style="margin-top:10px">
+  <button onclick="zhGo('text',{id:'${l.id}'})"><span class="ue">📖</span>課文<span class="small">${zhTx(l.id)?`已圈 ${zhTxWords(l.id).length} 個詞`:"貼上課文、圈詞出題"}</span></button>
   <button onclick="zhGo('card',{id:'${l.id}',i:0})"><span class="ue">🃏</span>生字卡<span class="small">看字、聽音、讀語詞</span></button>
   <button onclick="zhStart('${l.id}')"><span class="ue">🎮</span>闖關 10 題<span class="small">聽音選字、看注音選字…</span></button>
   <button onclick="zhGo('write',{id:'${l.id}',i:0})"><span class="ue">✍️</span>寫寫看<span class="small">筆順動畫、田字格描寫</span></button>
@@ -7547,7 +7729,7 @@ function zhWqPage(box){
  const top=mode==="hear"?`<span class="hw-word hear">${chs.map((ch,k)=>zhRead(zhCharReading(ch,w)||rd[k]||"")).join("")}</span>`:`<span class="hw-word">${zhWordRuby(w)}</span>`;
  const mb=(m,t)=>`<button class="${mode===m?"on":""}" onclick="zhWqMode('${m}')">${t}</button>`;
  const lb=(v,t)=>`<button class="${hwLv()===v?"on":""}" onclick="plockRun(()=>zhHwLv(${v}))">${t}</button>`;
- box.innerHTML=`<button onclick="zhGo('lesson',{id:'${l.id}'})">⬅️ ${escapeHtml(l.title)}</button>
+ box.innerHTML=`<button onclick="${zhBack(l)}">⬅️ ${escapeHtml(l.title)}</button>
  <div class="zh-card">
   <div class="small">第 ${i+1} / ${items.length} 個</div>
   <div class="wl-grades" style="justify-content:center">${mb("see","👀 看著寫")}${mb("trace","✏️ 描著寫")}${mb("hear","👂 聽寫")}</div>
@@ -7594,7 +7776,7 @@ function zhWqCheck(){
 function zhWqNext(){
  const l=zhLesson(zhView.id);if(!l)return zhGo("home");
  if(zhView.i<zhWqItems(l).length-1){zhView.i++;renderZh();document.getElementById("sec-zh").scrollIntoView({behavior:"smooth"});}
- else{showDrop("🏁 這一課的詞語都寫完了!");zhGo("lesson",{id:l.id});}
+ else{showDrop("🏁 這一課的詞語都寫完了!");zhView.src?zhGo("text",{id:l.id}):zhGo("lesson",{id:l.id});}
 }
 
 /* ==================== 句子排排看(英文)/句子重組(國語):共用一套 ==================== */
@@ -7878,6 +8060,7 @@ function zhSentRuby(s,blankHtml){const full=s.replace("_","〇"),rd=zyReadings(f
  return [...full].map((ch,i)=>ch==="〇"?blankHtml:/[\u4e00-\u9fff]/.test(ch)?zhRuby(ch,zhCharReading(ch,full)||rd[i]):`<span class="zh-p">${escapeHtml(ch)}</span>`).join("");}
 function zhExtraItems(kind){const src=kind==="shape"?ZH_SHAPE:kind==="homo"?ZH_HOMO:ZH_PUNC;return shuffle(src.slice()).slice(0,10).map(x=>({t:kind,x}));}
 function zhExtraQ(it){
+ if(it.t==="tx")return zhTxQ(it.x[0],it.x[1]);
  const [sn,ans,...o]=it.x,full=sn.replace("_",ans);
  if(it.t==="punc"){
   return {html:`<div class="zh-sentq">${zhSentRuby(sn,`<span class="zh-blank">  </span>`)}</div><div>空格裡要放哪一個標點符號?</div>`,
@@ -8296,6 +8479,8 @@ function zhCharsFromWords(ws){
  return out;
 }
 function zhReadItems(l){
+ if(zhView.src==="tx"){const w=zhTxWords(l.id);if(w.length)return w;}
+ if(zhView.src==="txs"){const t=zhTx(l.id);if(t){const ss=zhTxSents(t.t);if(ss.length)return ss;}}
  if(l.ws&&l.ws.length)return l.ws;
  const out=[];l.chars.forEach(c=>(c.w||[]).forEach(w=>{if(!out.includes(w))out.push(w);}));
  return out.length?out:l.chars.map(c=>c.c);
@@ -8307,13 +8492,13 @@ function zhReadPage(box){
   const got=items.map(t=>zhData.read[t]||0),sum=got.reduce((a,b)=>a+b,0);
   box.innerHTML=`<div class="hero-card"><h3>🎤 朗讀完成!</h3><div style="font-size:44px">🎉</div>
   <p>唸了 <b>${got.filter(x=>x>0).length}</b> / ${items.length} 個,一共拿到 <b>${sum}</b> 顆 ⭐</p>
-  <button onclick="zhGo('read',{id:'${l.id}',i:0})">🔄 再唸一次</button>
-  <button onclick="zhGo('lesson',{id:'${l.id}'})">📗 回這一課</button></div>`;
+  <button onclick="zhGo('read',{id:'${l.id}',i:0,src:zhView.src})">🔄 再唸一次</button>
+  <button onclick="${zhBack(l)}">📗 回這一課</button></div>`;
   return;
  }
  const i=Math.max(0,Math.min(items.length-1,zhView.i||0)),t=items[i];zhView.i=i;
  const n=[...t].length,best=zhData.read[t]||0,res=zhView.res&&zhView.res.t===t?zhView.res:null;
- box.innerHTML=`<button onclick="spStop();zhGo('lesson',{id:'${l.id}'})">⬅️ ${escapeHtml(l.title)}</button>
+ box.innerHTML=`<button onclick="spStop();${zhBack(l)}">⬅️ ${escapeHtml(l.title)}</button>
  <div class="zh-card nozy">
   <div class="small">🎤 朗讀練習　${i+1} / ${items.length}　最好成績 ${stars(best)}</div>
   <div class="rd-text" style="font-size:${n<=4?64:n<=8?48:n<=14?38:30}px">${spMarkHtml(t,res?res.marks:null,"zh")}</div>
@@ -8444,6 +8629,8 @@ function zhStart(id,opt){
   len=Math.max(5,items.length);}
  else if(id==="exam"){items=examZhItems(10);if(!items.length){showDrop("還沒有設定考試範圍");return;}title="📝 "+exam.name+"複習";}
  else if(id==="shape"||id==="homo"||id==="punc"){items=zhExtraItems(id);title={shape:"👀 形近字",homo:"👂 同音字",punc:"❗ 標點符號"}[id];}
+ else if(String(id).startsWith("tx:")){const lid=id.slice(3),l=zhLesson(lid),ws=zhTxWords(lid);if(!l||ws.length<2){showDrop("先在課文裡圈 2 個以上的詞");return;}
+  items=shuffle(ws).slice(0,10).map(w=>({t:"tx",x:[w,lid]}));title="⭕ "+l.title+" 圈詞考題";len=Math.min(10,Math.max(6,items.length));}
  else if(id==="wrong"){const w=wbZhChars();if(!w.length){showDrop("🎉 錯題本是空的!");return;}items=shuffle(w).slice(0,10);title="📒 錯題本再挑戰";len=Math.max(5,items.length);}
  else{const l=zhLesson(id);if(!l)return;items=zhPickItems(l.chars.filter(c=>c.r),10);title=l.em+" "+l.title;
   if(opt.mix){const wb=wbZhChars(true).filter(c=>!l.chars.some(x=>x.c===c.c)).slice(0,2);
@@ -8544,6 +8731,7 @@ function zhEnd(){
  ${id==="due"?`<p class="small">答對的字會隔久一點再出現,答錯的明天再來一次。</p>`:""}
  ${again?`<button onclick="zhStart('${id}')">🔄 ${id==="due"?"繼續複習":"再玩一次"}</button>`:""}
  ${zhLesson(id)?`<button onclick="zhGo('lesson',{id:'${id}'})">📗 回這一課</button>`:""}
+ ${String(id).startsWith("tx:")?`<button onclick="zhGo('text',{id:'${id.slice(3)}'})">📖 回課文</button>`:""}
  <button onclick="zhGo('home')">📖 回國語首頁</button></div>`;
  zhQ=null;kidAfter("zh");if(id==="exam")examRenderCfg();
 }
