@@ -568,6 +568,15 @@ button.ord-t.hint{outline:4px solid #1f9d55;animation:goNext 1.3s infinite}
 html.prize-off #sec-prize,html.prize-off [data-nav="sec-prize"],html.prize-off .kh-prize{display:none!important}
 .lc-lvnote{margin:8px 0;font-size:17px}
 .lc-lvnote button{margin-top:6px}
+.kh-chg{font-size:15px;padding:4px 10px;margin:0 0 0 6px;vertical-align:middle}
+.kc-box h2{text-align:center;margin:0 0 8px}
+.kc-auto{display:block;width:100%;font-size:19px;padding:12px;margin:6px 0 10px}
+.kc-list{max-height:60vh;overflow:auto;padding:2px}
+.kc-list h3{margin:10px 0 6px;font-size:18px}
+.kc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.kc-it{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;margin:0;background:var(--card);color:var(--text);border:2px solid var(--border);border-radius:14px;min-height:96px}
+.kc-it .e{font-size:28px}.kc-it b{font-size:17px;line-height:1.3}.kc-it small{font-size:13px;opacity:.85}
+.kc-it.new{border-color:var(--btn)}
 .pz-embtn{font-size:28px;padding:4px;margin:0;min-height:48px;background:var(--card);border:2px solid var(--border)}
 .pz-embtn.on{border-color:var(--ok-text);box-shadow:0 0 0 3px rgba(31,157,85,.2)}
 .pz-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:4px;background:var(--card2);border:2px solid var(--border);border-radius:12px;padding:6px;margin:2px 0 8px}
@@ -2606,16 +2615,19 @@ function kidMark(k){
  kidSaveDay();kidRender();
 }
 function kidSem(){const m=new Date().getMonth()+1;return m>=2&&m<=7?2:1;}
+function kidPickToday(k){const p=kidCfg.pick;return p&&p.d===today()&&p[k]?p[k]:"";} // 孩子今天自己選的(隔天恢復自動)
 function kidZhPick(){
  const ls=zhLessons();
+ {const p=kidPickToday("zh");if(p&&(["due","wrong","bpmf","weak"].includes(p)||ls.some(l=>l.id===p)))return p;}
  if(examOn()&&(examZhChars().length||exam.zh.includes("bpmf")))return "exam";
  if(kidCfg.zhLesson&&ls.some(l=>l.id===kidCfg.zhLesson))return kidCfg.zhLesson;
  const cur=ls.filter(l=>!l.custom&&l.b===zhDefaultBook());
  const nx=cur.find(l=>!((zhData.rec[l.id]||0)>=1));
  return nx?nx.id:(zhDueChars().length?"due":cur.length?"weak":"bpmf");
 }
-function kidZhTitle(){const id=kidZhPick();if(id==="exam")return `${exam.name}複習(${examLeft()})`;if(id==="due")return "複習學過的字";if(id==="weak")return "弱點複習";if(id==="bpmf")return "聽音找注音";const l=zhLesson(id);return l?((l.b?ZH_BOOK_NM[l.b]+" ":"")+l.title):"";}
+function kidZhTitle(){const id=kidZhPick();if(id==="exam")return `${exam.name}複習(${examLeft()})`;if(id==="due")return "複習學過的字";if(id==="weak")return "弱點複習";if(id==="bpmf")return "聽音找注音";if(id==="wrong")return "📒 錯題本";const l=zhLesson(id);return l?((l.b?ZH_BOOK_NM[l.b]+" ":"")+l.title):"";}
 function kidMaPick(){
+ {const p=kidPickToday("ma");if(p&&(["due","wrong"].includes(p)||MATH_UNITS.some(u=>u.id===p)))return p;}
  if(examOn()&&examMaUnits().length)return "exam";
  if(kidCfg.maUnit&&MATH_UNITS.some(u=>u.id===kidCfg.maUnit))return kidCfg.maUnit;
  const g=childGrade(),us=MATH_UNITS.filter(u=>u.g===g&&!/^mix/.test(u.id));
@@ -2624,7 +2636,7 @@ function kidMaPick(){
  const mix=g===1?"mix":"mix"+g;
  return MATH_UNITS.some(u=>u.id===mix)?mix:(us[0]||MATH_UNITS[0]).id;
 }
-function kidMaTitle(){const id=kidMaPick();if(id==="exam")return `${exam.name}複習(${examLeft()})`;const u=MATH_UNITS.find(x=>x.id===id);return u?u.nm:"";}
+function kidMaTitle(){const id=kidMaPick();if(id==="exam")return `${exam.name}複習(${examLeft()})`;if(id==="due")return "複習學過的單元";if(id==="wrong")return "📒 錯題本";const u=MATH_UNITS.find(x=>x.id===id);return u?u.nm:"";}
 function kidMixNote(k){ // 每天的任務會順便帶幾題到期的舊內容
  if(k==="zh"){const l=zhLesson(kidZhPick());if(!l)return "";const n=zhDueChars().filter(c=>!l.chars.some(x=>x.c===c.c)).length;return n?` + 複習 ${Math.min(3,n)} 個舊的字`:"";}
  if(k==="ma"){const id=kidMaPick();if(id==="exam"||/^mix/.test(id))return "";const n=mathDueUnits().filter(u=>u.id!==id).length;return n?` + 複習 ${Math.min(3,n)} 題舊的`:"";}
@@ -2634,6 +2646,43 @@ function kidStart(k){
  if(k==="en"){focusStart();return;}
  if(k==="zh"){kidGo("zh");zhStart(kidZhPick(),{mix:true});return;}
  if(k==="ma"){kidGo("ma");mathStart(kidMaPick(),{mix:true});}
+}
+function kidChoose(k){
+ const s=KID_SUBJ[k],g=childGrade(),opt=[];
+ const it=(v,em,nm,sub,cls)=>`<button class="kc-it ${cls||""}" onclick="kidChosen('${k}','${v}')"><span class="e">${em}</span><b>${escapeHtml(nm)}</b>${sub?`<small>${sub}</small>`:""}</button>`;
+ let auto="",body="";
+ if(k==="zh"){
+  auto=kidZhTitle();const ls=zhLessons(),bk=[(g-1)*2+1,(g-1)*2+2];
+  const sp=[];if(zhDueChars().length)sp.push(it("due","📅","複習學過的字",`${zhDueChars().length} 個字到期`));
+  if(Object.keys(wrongBk.zh).length)sp.push(it("wrong","📒","錯題本",`${Object.keys(wrongBk.zh).length} 個字`));
+  if(g===1)sp.push(it("bpmf","👂","聽音找注音",stars(zhData.rec.bpmf||0)));
+  body=(sp.length?`<div class="kc-grid">${sp.join("")}</div>`:"")
+   +bk.map(b=>{const L=ls.filter(l=>!l.custom&&l.b===b);return L.length?`<h3>${ZH_BOOK_NM[b]}${b===zhDefaultBook()?" ⭐":""}</h3><div class="kc-grid">${L.map(l=>it(l.id,l.em,l.title,`${stars(zhData.rec[l.id]||0)} 學會 ${l.chars.filter(c=>zhLevel(c.c)===3).length}/${l.chars.length}`,(zhData.rec[l.id]||0)>=1?"":"new")).join("")}</div>`:"";}).join("")
+   +(ls.some(l=>l.custom)?`<h3>✍️ 我的詞語</h3><div class="kc-grid">${ls.filter(l=>l.custom).map(l=>it(l.id,l.em,l.title,stars(zhData.rec[l.id]||0))).join("")}</div>`:"");
+ }else if(k==="ma"){
+  auto=kidMaTitle();const us=MATH_UNITS.filter(u=>u.g===g&&!u.adv);
+  const sp=[];if(mathDueUnits().length)sp.push(it("due","📅","複習學過的單元",`${mathDueUnits().length} 個單元`));
+  if(wrongBk.ma.length)sp.push(it("wrong","📒","錯題本",`${wrongBk.ma.length} 題`));
+  body=(sp.length?`<div class="kc-grid">${sp.join("")}</div>`:"")
+   +[1,2].map(se=>{const U=us.filter(u=>(u.sem||1)===se);return U.length?`<h3>${GRADE_NM[g]}年級${se===1?"上":"下"}學期${se===kidSem()?" ⭐":""}</h3><div class="kc-grid">${U.map(u=>it(u.id,u.em,u.nm,stars(mathRec[u.id]||0),(mathRec[u.id]||0)>=1?"":"new")).join("")}</div>`:"";}).join("");
+ }else{
+  const tw=todayOnly?todayWords().length:0;
+  auto=tw?`學校今天教的 ${tw} 個單字`:"新單字和複習";
+  const m={};playWords().forEach(w=>{const c=w.category||"其他";if(c!=="其他")m[c]=(m[c]||0)+1;});
+  const em={"生活用語":"👋","人物與家庭":"👨‍👩‍👧","教室用品":"✏️","顏色與數字":"🎨","動物":"🐾","食物":"🍎","身體部位":"🖐️","動作":"🏃","自然與天氣":"🌈","衣物與用品":"👕","地方與交通":"🚌","形容詞與感覺":"😊","時間與日期":"📅","職業":"👩‍🚒","休閒與運動":"⚽"};
+  body=(tw?`<p class="small">📝 今天有設定學校單字,會先練這 ${tw} 個字。</p>`:"")+`<h3>想多學哪一類單字?<span class="small">(${GRADE_NM[g]}年級以內)</span></h3><div class="kc-grid">${Object.keys(m).filter(c=>m[c]>=3).map(c=>{const nw=playWords().filter(w=>(w.category||"其他")===c&&!mem[w.en.toLowerCase()]).length;return it(c,em[c]||"📘",c,nw?`還有 ${nw} 個新字`:"都學過了,會複習");}).join("")}</div>`;
+ }
+ showModal(`<div class="kc-box"><h2>${s.em} ${s.nm}:今天想練什麼?</h2>
+  <button class="kc-auto go-next" onclick="kidChosen('${k}','auto')">▶ 照今天的安排:${escapeHtml(auto)}</button>
+  <div class="kc-list">${body}</div>
+  <div style="text-align:center;margin-top:8px"><button onclick="closeModal()">關閉</button></div>
+  <p class="small">自己選的只算今天,明天會回到自動安排。⭐ 是現在的學期。</p></div>`);
+}
+function kidChosen(k,v){
+ const p=kidCfg.pick&&kidCfg.pick.d===today()?{...kidCfg.pick}:{d:today()};
+ if(v==="auto")delete p[k];else p[k]=v;
+ kidCfg.pick=p;localStorage.setItem("wh_kidCfg",JSON.stringify(kidCfg));
+ closeModal();kidRender();kidStart(k);
 }
 function kidStartNext(){const k=kidNext();if(k)kidStart(k);else kidGo("toys");}
 function kidAfter(k){
@@ -2677,13 +2726,13 @@ function kidRenderHome(){
  const box=document.getElementById("kidHome");if(!box)return;
  const day=kidToday(),steps=kidSteps(),nx=kidNext();
  const tiles=steps.map(k=>{const s=KID_SUBJ[k],dn=!!day.done[k],now=k===nx;
-  return `<button class="kh-step ${dn?"done":now?"now":"later"}" onclick="kidStart('${k}')"><span class="e">${s.em}</span><b>${s.nm}</b><span class="s">${dn?"✅ 完成":now?"👉 現在":"等一下"}</span></button>`;}).join("");
+  return `<button class="kh-step ${dn?"done":now?"now":"later"}" onclick="kidChoose('${k}')"><span class="e">${s.em}</span><b>${s.nm}</b><span class="s">${dn?"✅ 完成":now?"👉 現在":"等一下"}</span></button>`;}).join("");
  let card="";
  if(steps.length){
   const tw=todayOnly?todayWords().length:0;
-  const what=nx==="zh"?kidZhTitle()+kidMixNote("zh"):nx==="ma"?kidMaTitle()+kidMixNote("ma"):nx==="en"?(tw?`學校今天教的 ${tw} 個單字`:"新單字和複習"):"";
+  const what=nx==="zh"?kidZhTitle()+kidMixNote("zh"):nx==="ma"?kidMaTitle()+kidMixNote("ma"):nx==="en"?(tw?`學校今天教的 ${tw} 個單字`:kidPickToday("en")&&kidPickToday("en")!=="auto"?`${kidPickToday("en")}的新單字和複習`:"新單字和複習"):"";
   card=`<div class="kh-card"><div class="kh-title">${nx?"🌟 今天的任務":"🎉 今天的任務完成了!"}</div>${examOn()?`<div class="kh-exam">📝 ${escapeHtml(exam.name)} ${examLeft()}${examDays()>0?"・每天複習一點點":"・加油!"}</div>`:""}<div class="kh-steps">${tiles}</div>`
-   +(nx?`<button class="kh-go" onclick="kidStartNext()">▶ 開始${KID_SUBJ[nx].nm} <small>(約 ${KID_SUBJ[nx].min} 分鐘)</small></button><div class="kh-note">這次練習:${escapeHtml(what)}</div>`
+   +(nx?`<button class="kh-go" onclick="kidStartNext()">▶ 開始${KID_SUBJ[nx].nm} <small>(約 ${KID_SUBJ[nx].min} 分鐘)</small></button><div class="kh-note">這次練習:${escapeHtml(what)} <button class="kh-chg" onclick="kidChoose('${nx}')">🔄 換一個</button></div><div class="kh-note small">點上面的英文、國語、數學,可以自己選要練哪一課</div>`
        :`<div class="kh-done">你今天好棒!明天再來挑戰。</div><button class="kh-go" onclick="kidGo('toys')">🎁 去看我的寶物</button>`)
    +`</div>`;
  }
@@ -5043,6 +5092,7 @@ function pickNewWords(n){
  const out=[],seen=new Set();
  const add=w=>{if(!w||out.length>=n)return;const k=w.en.toLowerCase();if(mem[k]||seen.has(k))return;seen.add(k);out.push(w);};
  todayWords().forEach(add);                                  // 1. 學校今日單字優先
+ {const c=kidPickToday("en");if(c&&c!=="auto")playWords().filter(w=>(w.category||"其他")===c).sort((a,b)=>(a.grade||1)-(b.grade||1)).forEach(add);} // 孩子今天選的分類
  FOCUS_UNITS.forEach(u=>u.words.forEach(k=>add(wordByKey(k)))); // 2. 核心 30 字
  playWords().sort((a,b)=>(a.grade||1)-(b.grade||1)||(a.level||1)-(b.level||1)).forEach(add); // 3. 其他單字
  return out;
