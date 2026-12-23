@@ -1,0 +1,16 @@
+Word Hero 英文勇者學習冒險
+Copyright (c) 2026 Word Hero 製作者. All rights reserved.
+
+本儲存庫中的程式、遊戲設計、版面、角色與道具設定、自編題目與例句,著作權屬製作者所有。
+歡迎個人與家庭透過網址免費使用;未經書面同意,不得轉載、複製、修改後重新發布,
+或用於任何商業用途(包含販售、收費課程、補習班教材、放到其他網站或 App)。
+
+This repository is publicly visible only so that it can be served with GitHub Pages.
+No license is granted to copy, modify, redistribute, or use this code or content,
+in whole or in part, without prior written permission.
+
+第三方內容(不屬於上述版權,依各自授權):
+- 國語生字、數學單元的課次順序參考翰林版國小課本,課本內容著作權屬原出版社。
+- 筆順動畫連結至教育部《國字標準字體筆順學習網》,著作權屬教育部。
+- 注音資料以 pypinyin(MIT)與 OpenCC(Apache-2.0)產生。
+- Tesseract.js(Apache-2.0)、qrcode-generator(MIT)由 jsDelivr CDN 載入。
