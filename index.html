@@ -455,6 +455,16 @@ table.mini th,table.mini td{border-bottom:1px solid var(--border);padding:5px 4p
 .fs-tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .fs-tile{width:62px;height:62px;font-size:34px;font-weight:bold;border-radius:12px;margin:0;padding:0}
 .fs-tile.hint{box-shadow:0 0 0 4px var(--ok-text);animation:fsPulse 1s infinite}
+.fs-gap{display:inline-block;min-width:.8em;border-bottom:5px solid var(--accent);color:var(--accent)}
+.fs-gap.ok{color:var(--ok-text);border-color:var(--ok-text)}
+.fs-opts.two{grid-template-columns:1fr 1fr}
+.fs-wtiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.fs-wtile{font-size:28px;font-weight:bold;padding:10px 16px;min-height:60px;border-radius:14px;margin:0;background:var(--choice);color:var(--choice-text);border:2px solid var(--border)}
+.fs-wtile.no{animation:fsShake .4s;opacity:.35}
+.fs-wtile.hint{box-shadow:0 0 0 4px var(--ok-text);animation:fsPulse 1s infinite}
+.fs-wslots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:62px;margin-top:10px}
+.fs-wslot{min-width:70px;height:56px;border-bottom:4px solid var(--accent);font-size:28px;font-weight:bold;line-height:56px;padding:0 4px}
+.fs-play{font-size:18px;margin-top:6px;color:var(--muted)}
 .fs-ring{--p:0%;width:180px;height:180px;border-radius:50%;background:conic-gradient(var(--ok) var(--p),var(--card) 0);display:flex;align-items:center;justify-content:center;border:1px solid var(--border)}
 .fs-ring span{width:140px;height:140px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:bold}
 @keyframes fsShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
@@ -4934,30 +4944,46 @@ function focusStart(){
    <button onclick="fsMood('tired')">😴 有點累</button></div>
   <p class="small">累的時候我們只玩一點點就好!</p>`;
 }
+/* 每次任務都輪換玩法 */
+const FS_KSETS=[["listen","pic"],["listen","miss"],["tf","zh"],["listen","tf"],["miss","pic"],["zh","listen"]];
+const FS_KNM={listen:"🎧 聽音選圖",pic:"🖼️ 看圖選英文",zh:"🀄 看中文選英文",miss:"🔤 缺了哪個字母",tf:"✅ 對不對",match:"🃏 翻牌配對"};
 function fsMood(mood){
  FS.mood=mood;
+ const rot=FS.rot=(Number(focusCfg.rot)||0)+1;focusCfg.rot=rot;
+ FS.kinds=FS_KSETS[rot%FS_KSETS.length];
  const nNew=mood==="tired"?0:Math.max(0,Math.min(mood==="ok"?3:focusCfg.newPerDay,focusCfg.newPerDay-learnedToday()));
  FS.newW=pickNewWords(nNew);
  const due=pickDueWords(mood==="tired"?5:8).filter(w=>!FS.newW.includes(w));
  FS.pool=[...FS.newW,...due];
- if(FS.pool.length<3){ // 沒有到期的字:拿學過的字輕鬆複習
-  const extra=shuffle(words.filter(w=>mem[w.en.toLowerCase()]&&!FS.pool.includes(w))).slice(0,3-FS.pool.length);
-  FS.pool.push(...extra);
+ const minN=mood==="tired"?3:5,last=new Set(focusCfg.lastW||[]);
+ if(FS.pool.length<minN){ // 沒有到期的字:拿學過的字輕鬆複習,先選上一次沒玩到的
+  const learned=words.filter(w=>mem[w.en.toLowerCase()]&&!FS.pool.includes(w));
+  const fresh=shuffle(learned.filter(w=>!last.has(w.en.toLowerCase()))),old=shuffle(learned.filter(w=>last.has(w.en.toLowerCase())));
+  FS.pool.push(...[...fresh,...old].slice(0,minN-FS.pool.length));
  }
  if(FS.pool.length<3)FS.pool.push(...pickNewWords(3).filter(w=>!FS.pool.includes(w)).slice(0,3-FS.pool.length));
  if(!FS.newW.length&&!words.some(w=>mem[w.en.toLowerCase()])){FS.newW=FS.pool.slice(0,3);} // 第一次使用
  const R=[];
  if(FS.newW.length)R.push({t:"learn",ic:"👀",nm:"認識新單字",ds:"看圖、聽發音、跟著唸",items:FS.newW});
- if(focusCfg.move&&mood!=="tired")R.push({t:"move",ic:"🤸",nm:"動一動",ds:"聽到單字就做動作",items:shuffle(FS.pool.slice()).slice(0,3)});
- R.push({t:"game",ic:"🎮",nm:"記憶遊戲",ds:"聽聲音選圖、看圖選英文、翻牌配對",items:fsGameItems(mood==="tired"?5:8)});
+ focusCfg.lastW=FS.pool.map(w=>w.en.toLowerCase());saveFocus();
+ FS.clap=rot%2===1;
+ if(focusCfg.move&&mood!=="tired")R.push({t:"move",ic:FS.clap?"👏":"🤸",nm:FS.clap?"拍手拼字":"動一動",ds:FS.clap?"一邊唸字母一邊拍手":"聽到單字就做動作",items:shuffle(FS.pool.slice()).slice(0,3)});
+ R.push({t:"game",ic:"🎮",nm:"記憶遊戲",ds:"今天玩:"+[...FS.kinds,"match"].map(k=>FS_KNM[k]).join("、"),items:fsGameItems(mood==="tired"?5:8)});
  if(focusCfg.move&&mood!=="tired")R.push({t:"break",ic:"💧",nm:"休息一下",ds:"站起來伸展、喝口水",items:[1]});
- if(mood==="good"){const sp=[...FS.newW,...FS.pool].filter((w,i,a)=>a.indexOf(w)===i&&/^[a-z ]+$/i.test(w.en)&&w.en.replace(/ /g,"").length<=8).slice(0,3);if(sp.length)R.push({t:"spell",ic:"🔤",nm:"拼字挑戰",ds:"點字母排出單字,不用寫字",items:sp});}
+ if(mood!=="tired"){ // 挑戰關輪換:拼字 ↔ 句子排排看
+  const n=mood==="good"?3:2;
+  const sp=[...FS.newW,...FS.pool].filter((w,i,a)=>a.indexOf(w)===i&&/^[a-z ]+$/i.test(w.en)&&w.en.replace(/ /g,"").length<=8).slice(0,n);
+  const se=fsSentItems(n),spR={t:"spell",ic:"🔤",nm:"拼字挑戰",ds:"點字母排出單字,不用寫字",items:sp},seR={t:"sent",ic:"🧩",nm:"句子排排看",ds:"看中文,依順序點出英文單字",items:se};
+  const first=rot%2?seR:spR,second=rot%2?spR:seR;
+  if(first.items.length)R.push(first);else if(second.items.length)R.push(second);
+ }
  if(FS.newW.length||mood!=="tired")R.push({t:"recall",ic:"💡",nm:"記憶挑戰",ds:"不看答案,想一想英文怎麼說",items:null});
  R.push({t:"reward",ic:"🎁",nm:"領獎勵",ds:"",items:[1]});
  FS.rounds=R;FS.r=0;fsIntro();
 }
 function fsGameItems(n){
- let list=FS.pool.flatMap(w=>[{w,k:"listen"},{w,k:"pic"}]);
+ const ks=FS.kinds||["listen","pic"];
+ let list=FS.pool.flatMap(w=>ks.map(k=>({w,k})));
  list=shuffle(list);
  for(let i=1;i<list.length;i++)if(list[i].w===list[i-1].w){const j=list.findIndex((x,ix)=>ix>i&&x.w!==list[i].w);if(j>0)[list[i],list[j]]=[list[j],list[i]];}
  list=list.slice(0,n);
@@ -4978,7 +5004,7 @@ function fsIntro(){
  if(R.t==="reward")return fsReward();
  fsEl().innerHTML=`<div class="fs-title">第 ${FS.r+1} 關 / 共 ${FS.rounds.length-1} 關</div>
   <div class="fs-emoji">${R.ic}</div><div class="fs-word" style="font-size:40px;letter-spacing:0">${R.nm}</div>
-  <div class="fs-zh">${R.ds}${R.items&&R.t!=="break"?`(${R.items.length} 個)`:""}</div>
+  <div class="fs-zh">${R.ds}${R.items&&R.t!=="break"&&R.t!=="game"?`(${R.items.length} ${R.t==="sent"?"句":"個"})`:""}</div>
   <div class="fs-btns"><button onclick="fsBegin()">開始 ▶</button></div>`;
 }
 function fsBegin(){FS.rStart=Date.now();FS.i=0;fsItem();}
@@ -4990,7 +5016,7 @@ function fsEndRound(){
 }
 function fsItem(){
  const R=FS.rounds[FS.r];FS.sub={tries:0};
- ({learn:fsLearn,move:fsMove,game:fsGame,break:fsBreak,spell:fsSpell,recall:fsRecall})[R.t](R.items[FS.i]);
+ ({learn:fsLearn,move:fsMove,game:fsGame,break:fsBreak,spell:fsSpell,recall:fsRecall,sent:fsSent})[R.t](R.items[FS.i]);
 }
 function fsFb(html){const e=document.getElementById("fsFb");if(e)e.innerHTML=html;}
 /* 1. 認識新單字:看 → 聽 → 跟著唸 → 蓋起來想一想 */
@@ -5037,7 +5063,8 @@ function fsLearnDone(ok){
 /* 2. 動一動 */
 function fsMove(w){
  FS.cur=w;
- const act=MOVES[w.en.toLowerCase()]||`大聲說「${w.en}」3 次,每說一次拍一下手 👏`;
+ const clap=FS.clap&&/^[a-z]{2,8}$/i.test(w.en);
+ const act=clap?`一邊唸字母一邊拍手:<b>${[...w.en.toLowerCase()].join(" · ")}</b> ${"👏".repeat(w.en.length)}<br>最後大聲說「${escapeHtml(w.en)}」!`:MOVES[w.en.toLowerCase()]||`大聲說「${w.en}」3 次,每說一次拍一下手 👏`;
  fsEl().innerHTML=`<div class="fs-title">聽到單字就做動作!</div><div class="fs-emoji">${emojiFor(w.en)}</div>
   <div class="fs-word">${escapeHtml(w.en)}</div><div class="fs-zh">${act}</div>
   <div class="fs-btns"><button onclick="sayEn(FS.cur.en)">🔊 再聽</button><button onclick="fsStar();fsNext()">✅ 我做到了!</button></div>`;
@@ -5058,18 +5085,21 @@ function fsBreakEnd(){clearInterval(FS.timer);fsStar();fsNext();}
 /* 4. 記憶遊戲 */
 function fsGame(it){
  if(it.k==="match")return fsMatch(it.ws);
+ if(it.k==="miss")return fsMiss(it.w);
+ if(it.k==="tf")return fsTF(it.w);
  const w=it.w;FS.cur=w;
  const hasPic=emojiFor(w.en)!=="📘";
- const kind=it.k==="listen"&&hasPic?"listen":it.k==="listen"?"listenWord":"pic";
+ const kind=it.k==="listen"&&hasPic?"listen":it.k==="listen"?"listenWord":it.k==="zh"?"zh":"pic";
  FS.sub.kind=kind;
  const field=kind==="listen"?"em":"en";
  const opts=shuffle([w,...fsDistractors(w,2,field)]);
  FS.sub.opts=opts;
- const q=kind==="pic"?`<div class="fs-title">這是什麼的英文?</div><div class="fs-emoji">${hasPic?emojiFor(w.en):""}</div><div class="fs-zh">${hasPic?"":escapeHtml(w.zh)}</div>`
+ const q=kind==="zh"?`<div class="fs-title">這個英文怎麼說?</div><div class="fs-emoji" style="font-size:60px">🀄</div><div class="fs-word" style="letter-spacing:0">${escapeHtml(w.zh)}</div>`
+  :kind==="pic"?`<div class="fs-title">這是什麼的英文?</div><div class="fs-emoji">${hasPic?emojiFor(w.en):""}</div><div class="fs-zh">${hasPic?"":escapeHtml(w.zh)}</div>`
   :`<div class="fs-title">🔊 聽一聽,選出正確的${kind==="listen"?"圖":"單字"}</div><div class="fs-btns"><button onclick="sayEn(FS.cur.en)">🔊 再聽一次</button></div>`;
  fsEl().innerHTML=`${q}<div class="fs-opts ${kind==="listen"?"pics":""}">${opts.map((o,i)=>`<button data-i="${i}" onclick="fsPick(this)">${kind==="listen"?emojiFor(o.en):escapeHtml(o.en)}</button>`).join("")}</div>
   <div class="fs-fb" id="fsFb"></div>`;
- if(kind!=="pic")sayEn(w.en);
+ if(/^listen/.test(kind))sayEn(w.en);
 }
 function fsGrade(w,ok,skill){
  const k=w.en.toLowerCase();
@@ -5081,7 +5111,7 @@ function fsGrade(w,ok,skill){
 function fsPick(btn){
  const w=FS.cur,o=FS.sub.opts[Number(btn.dataset.i)];
  if(FS.sub.done)return;
- const ok=o===w,skill=FS.sub.kind==="pic"?"read":"listen";
+ const ok=o===w,skill=/^listen/.test(FS.sub.kind)?"listen":"read";
  if(FS.sub.tries===0)fsGrade(w,ok,skill);
  FS.sub.tries++;
  if(ok){
@@ -5092,8 +5122,8 @@ function fsPick(btn){
   else document.getElementById("fsFb").insertAdjacentHTML("afterend",`<div class="fs-btns"><button class="go-next" onclick="fsNext()">下一個 ▶</button></div>`); // 答錯過:停下來,自己按
  }else{
   btn.classList.add("no");btn.disabled=true;petOnWrong();
-  fsFb(FS.sub.kind==="pic"?`差一點!提示:第一個字母是 <b>${escapeHtml(w.en[0])}</b>`:"差一點!再聽一次~");
-  if(FS.sub.kind!=="pic")setTimeout(()=>sayEn(w.en,.7),400);
+  fsFb(!/^listen/.test(FS.sub.kind)?`差一點!提示:第一個字母是 <b>${escapeHtml(w.en[0])}</b>`:"差一點!再聽一次~");
+  if(/^listen/.test(FS.sub.kind))setTimeout(()=>sayEn(w.en,.7),400);
  }
 }
 function fsMatch(ws){
@@ -5148,6 +5178,89 @@ function fsTile(btn){
   S.miss++;S.wrongHere=(S.wrongHere||0)+1;btn.classList.add("no");setTimeout(()=>btn.classList.remove("no"),400);
   if(S.wrongHere>=2){const need=S.letters[S.pos];const hb=[...document.querySelectorAll(".fs-tile")].find(b=>!b.disabled&&S.tiles[b.dataset.j].ch===need);if(hb)hb.classList.add("hint");fsFb("看看會發光的字母 ✨");}
   else fsFb("再找找看~");
+ }
+}
+/* 缺了哪個字母 */
+function fsMiss(w){
+ FS.cur=w;const L=[...w.en.toLowerCase()],idx=L.map((c,i)=>/[a-z]/.test(c)?i:-1).filter(i=>i>=0);
+ if(!idx.length)return fsGame({w,k:"pic"});
+ const cand=idx.length>2?idx.slice(1):idx,p=cand[Math.floor(Math.random()*cand.length)],ans=L[p];
+ const opts=shuffle([ans,...shuffle("aeioubcdfghklmnprstwy".split("").filter(c=>c!==ans)).slice(0,2)]);
+ FS.sub={tries:0,kind:"miss",p,ans,opts};
+ const hasPic=emojiFor(w.en)!=="📘";
+ fsEl().innerHTML=`<div class="fs-title">缺了哪個字母?</div>${hasPic?`<div class="fs-emoji">${emojiFor(w.en)}</div>`:""}
+  <div class="fs-zh">${escapeHtml(w.zh)} <button onclick="sayEn(FS.cur.en,.6)">🔊</button></div>
+  <div class="fs-word">${L.map((c,i)=>i===p?`<span class="fs-gap" id="fsGap">_</span>`:c===" "?"&nbsp;":escapeHtml(c)).join("")}</div>
+  <div class="fs-opts">${opts.map((o,i)=>`<button data-i="${i}" onclick="fsMissPick(this)">${o}</button>`).join("")}</div><div class="fs-fb" id="fsFb"></div>`;
+ sayEn(w.en,.7);
+}
+function fsMissPick(btn){
+ const S=FS.sub,w=FS.cur;if(S.done||btn.disabled)return;
+ const ok=S.opts[Number(btn.dataset.i)]===S.ans;
+ if(S.tries===0)fsGrade(w,ok,"spell");S.tries++;
+ if(ok){
+  S.done=true;btn.classList.add("yes");const g=document.getElementById("fsGap");g.textContent=S.ans;g.classList.add("ok");
+  if(S.tries===1)fsStar();petOnCorrect();sayEn(w.en);
+  fsFb(`<span class="okt">${S.tries===1?"✨ 答對了!":"👍 找到了!"}</span> ${escapeHtml(w.en)} = ${escapeHtml(w.zh)}`);
+  if(S.tries===1)setTimeout(()=>{if(FS&&FS.sub===S)fsNext();},1400);
+  else document.getElementById("fsFb").insertAdjacentHTML("afterend",`<div class="fs-btns"><button class="go-next" onclick="fsNext()">下一個 ▶</button></div>`);
+ }else{btn.classList.add("no");btn.disabled=true;petOnWrong();fsFb("差一點!再聽一次,注意聽~");setTimeout(()=>sayEn(w.en,.6),400);}
+}
+/* 對不對 */
+function fsTF(w){
+ FS.cur=w;const other=Math.random()<.5?w:(fsDistractors(w,1,"en")[0]||w);
+ FS.sub={tries:0,kind:"tf",truth:other===w,shown:other};
+ const hasPic=emojiFor(w.en)!=="📘";
+ fsEl().innerHTML=`<div class="fs-title">對不對?</div>${hasPic?`<div class="fs-emoji">${emojiFor(w.en)}</div>`:`<div class="fs-word" style="letter-spacing:0">${escapeHtml(w.zh)}</div>`}
+  <div class="fs-word">${escapeHtml(other.en)} ?</div><div class="fs-btns"><button onclick="sayEn(FS.sub.shown.en)">🔊 聽</button></div>
+  <div class="fs-opts two"><button data-v="1" onclick="fsTFPick(this)">✅ 對</button><button data-v="0" onclick="fsTFPick(this)">❌ 不對</button></div><div class="fs-fb" id="fsFb"></div>`;
+ sayEn(other.en);
+}
+function fsTFPick(btn){
+ const S=FS.sub,w=FS.cur;if(S.done)return;S.done=true;
+ const ok=(btn.dataset.v==="1")===S.truth;fsGrade(w,ok,"read");
+ document.querySelectorAll(".fs-opts button").forEach(b=>b.disabled=true);
+ const msg=S.truth?`這就是 <b>${escapeHtml(w.en)}</b>(${escapeHtml(w.zh)})`:`這是 <b>${escapeHtml(w.en)}</b>(${escapeHtml(w.zh)}),不是 ${escapeHtml(S.shown.en)}`;
+ sayEn(w.en);
+ if(ok){btn.classList.add("yes");fsStar();petOnCorrect();fsFb(`<span class="okt">✨ 答對了!</span> ${msg}`);setTimeout(()=>{if(FS&&FS.sub===S)fsNext();},1700);}
+ else{btn.classList.add("no");petOnWrong();fsFb(`💡 ${msg}`);document.getElementById("fsFb").insertAdjacentHTML("afterend",`<div class="fs-btns"><button class="go-next" onclick="fsNext()">下一個 ▶</button></div>`);}
+}
+/* 句子排排看(專注任務版:依順序點單字) */
+function fsSentItems(n){
+ if(typeof EN_SENT==="undefined")return [];
+ const g=Math.max(1,Math.min(6,childGrade())),keys=FS.pool.map(w=>w.en.toLowerCase().replace(/[^a-z ]/g,"")).filter(Boolean);
+ const all=EN_SENT[g-1].map(v=>{const k=v.lastIndexOf("|"),en=v.slice(0,k);return {t:en.split(" "),h:v.slice(k+1),say:en};});
+ const has=x=>keys.some(k=>new RegExp("\\b"+k+"(s|es)?\\b","i").test(x.say));
+ const hit=all.filter(has);
+ return [...shuffle(hit),...shuffle(all.filter(x=>!has(x)))].slice(0,n);
+}
+function fsSent(x){
+ FS.cur=null;
+ FS.sub={x,pos:0,miss:0,here:0,tiles:shuffle(x.t.map((w,i)=>({w,i})))};
+ fsEl().innerHTML=`<div class="fs-title">句子排排看 ${FS.i+1} / ${FS.rounds[FS.r].items.length}</div>
+  <div class="fs-zh">${escapeHtml(x.h)} <button onclick="sayEn(FS.sub.x.say,.7)">🔊</button></div>
+  <div class="fs-play">從第一個字開始,依順序點出英文單字</div>
+  <div class="fs-wslots">${x.t.map((_,i)=>`<span class="fs-wslot" id="fsW${i}"></span>`).join("")}</div>
+  <div class="fs-wtiles">${FS.sub.tiles.map((t,j)=>`<button class="fs-wtile" data-j="${j}" onclick="fsSentTile(this)">${escapeHtml(t.w)}</button>`).join("")}</div>
+  <div class="fs-fb" id="fsFb"></div>`;
+ sayEn(x.say,.7);
+}
+function fsSentTile(btn){
+ const S=FS.sub,t=S.tiles[Number(btn.dataset.j)];if(!S||!S.x||btn.disabled)return;
+ if(t.w===S.x.t[S.pos]){
+  document.getElementById("fsW"+S.pos).textContent=t.w;btn.disabled=true;btn.style.visibility="hidden";S.pos++;S.here=0;
+  document.querySelectorAll(".fs-wtile.hint").forEach(b=>b.classList.remove("hint"));
+  if(S.pos>=S.x.t.length){
+   const ok=S.miss===0;fsStar(ok?2:1);cnt.ord=(cnt.ord||0)+1;sayEn(S.x.say);petOnCorrect();
+   fsFb(`<span class="okt">${ok?"🌟 一次就排對了!":"🎉 排好了!"}</span> ${escapeHtml(S.x.say)}`);
+   if(ok)setTimeout(()=>{if(FS&&FS.sub===S)fsNext();},2000);
+   else document.getElementById("fsFb").insertAdjacentHTML("afterend",`<div class="fs-btns"><button class="go-next" onclick="fsNext()">下一個 ▶</button></div>`);
+  }
+ }else{
+  S.miss++;S.here++;btn.classList.add("no");setTimeout(()=>btn.classList.remove("no"),400);
+  if(S.here===1)petOnWrong();
+  if(S.here>=2){const hb=[...document.querySelectorAll(".fs-wtile")].find(b=>!b.disabled&&S.tiles[b.dataset.j].w===S.x.t[S.pos]);if(hb)hb.classList.add("hint");fsFb("看看會發光的那一個 ✨");}
+  else fsFb("再想想,下一個字是什麼?可以按 🔊 再聽");
  }
 }
 /* 6. 記憶挑戰:先在心裡想,再選 */
