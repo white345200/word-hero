@@ -362,7 +362,16 @@ html:not(.has-pet) .pet-help{display:none}
 .hw-modes button{flex:1;background:var(--btn2);color:var(--btn2-text);padding:8px;font-size:13px;margin:0}
 .hw-modes button.active{background:var(--btn);color:var(--btn-text)}
 #letterBoxes{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding:6px;background:var(--deep);border-radius:12px}
-.letter-wrap{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+.letter-wrap{display:inline-flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.letter-wrap .lg{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;font-size:58px;font-family:"Comic Sans MS","Segoe Print",sans-serif;color:rgba(31,120,200,.28);pointer-events:none}
+.diff-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.diff-row button{margin:0;padding:8px 14px;font-size:16px;background:var(--card2);color:var(--text);border:2px solid var(--border)}
+.diff-row button.on{background:var(--btn);color:var(--btn-text);border-color:var(--btn)}
+.sp-hint{background:var(--card2);border:2px dashed var(--border);border-radius:14px;padding:10px;margin:8px 0;text-align:center}
+.sp-hint button{margin:3px;font-size:17px}
+.sp-pat{font-size:34px;letter-spacing:6px;font-weight:bold;margin:6px 0;font-family:"Comic Sans MS","Segoe Print",sans-serif}
+.sp-pat .u{color:var(--muted)}
+.sp-peek{font-size:46px;font-weight:bold;color:#1f78c8;margin:6px 0;font-family:"Comic Sans MS","Segoe Print",sans-serif}
 .letter-wrap canvas{background:white;border:2px dashed var(--dash);border-radius:8px;touch-action:none;display:block;cursor:crosshair}
 .letter-wrap canvas.ok{border-color:var(--ok-text);border-style:solid}
 .letter-wrap canvas.ng{border-color:var(--ng-text);border-style:solid}
@@ -1188,6 +1197,7 @@ html.kid main>footer{order:99}
 <option value="type">D. 英文鍵盤拼字</option>
 <option value="hand">E. 手寫英文填答</option>
 </select>
+<div class="diff-row" id="diffRow"></div>
 <div id="game">
 <div class="stats">
 <div class="stat">👾 怪獸<b id="monster">森林史萊姆</b></div>
@@ -1198,6 +1208,7 @@ html.kid main>footer{order:99}
 <p>怪獸生命值</p>
 <div class="bar"><div id="monsterBar"></div></div>
 <div id="question">準備好開始冒險了嗎?</div>
+<div id="spHint" class="sp-hint hidden"></div>
 <div id="answers"></div>
 <div id="typing" class="hidden">
 <input id="typed" placeholder="輸入英文答案" autocomplete="off">
@@ -1228,7 +1239,7 @@ html.kid main>footer{order:99}
 <div id="feedback"></div>
 <div style="text-align:center">
 <button class="pet-help" onclick="petHelp('en')">🐾 寵物幫忙</button>
-<button onclick="useItem('hint')">🔍 提示(-1 道具)</button>
+<button id="hintBtn" onclick="useItem('hint')">🔍 提示(-1 道具)</button>
 <button onclick="useItem('skip')">⏭️ 跳題(-1 道具)</button>
 <button onclick="useItem('heal')">💊 補血(-1 道具)</button>
 </div>
@@ -3213,7 +3224,7 @@ function practiceOne(encoded){
  document.getElementById("answers").innerHTML="";document.getElementById("feedback").textContent="";
  document.getElementById("next").classList.add("hidden");
  document.getElementById("typing").classList.add("hidden");document.getElementById("handwriting").classList.add("hidden");
- choices("zh");answered=false;document.getElementById('sec-game').scrollIntoView({behavior:'smooth'});
+ choices("zh");answered=false;qMissed=false;spH={q:spH.q+1,shown:0,used:0,peek:false};spHintDraw();document.getElementById('sec-game').scrollIntoView({behavior:'smooth'});
 }
 
 /* ==================== 學習教室 ==================== */
@@ -4291,6 +4302,12 @@ function buyItem(id){
  coins-=it.pr;inventory[id]=(inventory[id]||0)+1;save();
 }
 function useItem(id){
+ if(id==="hint"&&advDiff()!=="easy")return niceAlert("「普通」難度沒有提示喔!",{icon:"⚔️"});
+ if(id==="hint"&&(inventory.hint||0)<=0&&current&&!answered){ // 簡單:沒有道具就用金幣換
+  if(coins<HINT_COST.opt)return niceAlert(`沒有提示道具,金幣也不夠(要 ${HINT_COST.opt} 🪙)`);
+  const mode=document.getElementById("mode").value;if(!["en","zh","listen"].includes(mode))return;
+  inventory.hint=(inventory.hint||0)+1;coins-=HINT_COST.opt;showDrop(`💡 用 ${HINT_COST.opt} 🪙 換了一個提示`);
+ }
  if((inventory[id]||0)<=0)return niceAlert("沒有這個道具!");
  if(!current)return niceAlert("先開始冒險!");
  const mode=document.getElementById("mode").value;
@@ -4299,12 +4316,54 @@ function useItem(id){
   if(mode!=="en"&&mode!=="zh"&&mode!=="listen")return niceAlert("此題不能用提示");
   const correct=mode==="en"?current.zh:current.en;
   let removed=0;btns.forEach(b=>{if(plainText(b).toLowerCase()!==correct.toLowerCase()&&removed<2&&!b.disabled){b.disabled=true;b.style.opacity=.3;removed++;}});
-  inventory.hint--;
+  inventory.hint--;spH.used++;
  }else if(id==="skip"){inventory.skip--;nextQuestion();}
  else if(id==="heal"){if(hp>=3)return niceAlert("生命值已滿");inventory.heal--;hp++;}
  save();
 }
 
+/* ==================== 難度與拼字提示 ==================== */
+const HINT_COST={say:2,letter:5,peek:8,opt:5};
+let spH={q:0,shown:0,used:0,peek:false};
+function advDiff(){return kidCfg.diff==="easy"?"easy":"normal";}
+function setAdvDiff(v){plockRun(()=>{kidCfg.diff=v;localStorage.setItem("wh_kidCfg",JSON.stringify(kidCfg));renderDiff();showDrop(v==="easy"?"🌱 簡單:可以用金幣換提示":"⚔️ 普通:沒有提示");});}
+function renderDiff(){
+ const d=advDiff(),row=document.getElementById("diffRow");
+ if(row)row.innerHTML=`<span class="small">難度:</span><button class="${d==="easy"?"on":""}" onclick="setAdvDiff('easy')">🌱 簡單 <small>可以用金幣換提示</small></button><button class="${d==="normal"?"on":""}" onclick="setAdvDiff('normal')">⚔️ 普通 <small>沒有提示</small></button>`;
+ spHintDraw();
+}
+function spLetters(){return current?current.en.toLowerCase().replace(/[^a-z]/g,""):"";}
+function spHintDraw(){
+ const box=document.getElementById("spHint"),hb=document.getElementById("hintBtn");if(!box)return;
+ const mode=(document.getElementById("mode")||{}).value,easy=advDiff()==="easy";
+ if(hb)hb.classList.toggle("hidden",!easy||!["en","zh","listen"].includes(mode));
+ const on=easy&&current&&!answered&&(mode==="type"||mode==="hand");
+ box.classList.toggle("hidden",!on);
+ // 逐字母格子上的淡藍色提示字母
+ letterCanvases.forEach((l,i)=>{let g=l.wrap.querySelector(".lg");
+  const show=on&&mode==="hand"&&hwMode==="letter"&&i<spH.shown;
+  if(show){if(!g){g=document.createElement("span");g.className="lg";l.wrap.appendChild(g);}g.textContent=spLetters()[i];g.style.height=(l.canvas.offsetHeight||100)+"px";}
+  else if(g)g.remove();});
+ if(!on){box.innerHTML="";return;}
+ const L=spLetters(),max=Math.max(0,L.length-1);
+ let k=0;const pat=[...current.en].map(ch=>/[a-z]/i.test(ch)?(k++<spH.shown?escapeHtml(ch):`<span class="u">_</span>`):ch===" "?"&nbsp;&nbsp;":escapeHtml(ch)).join(" ");
+ const btn=(id,t,c,dis)=>`<button ${dis?"disabled":""} onclick="spHintUse('${id}')">${t} <small>${c} 🪙</small></button>`;
+ box.innerHTML=`<div class="small">💡 需要提示嗎?用金幣換(你有 ${coins} 🪙)</div>
+  ${btn("say","🔊 聽發音",HINT_COST.say)}${btn("letter","🔤 看一個字母",HINT_COST.letter,spH.shown>=max)}${btn("peek","👀 偷看 3 秒",HINT_COST.peek,spH.peek)}
+  ${spH.peek?`<div class="sp-peek nozy">${escapeHtml(current.en)}</div>`:spH.shown?`<div class="sp-pat nozy">${pat}</div>`:""}
+  ${spH.used?`<div class="small">用過提示的題目,答對了也會再出現複習</div>`:""}`;
+}
+function spHintUse(id){
+ if(advDiff()!=="easy"||!current||answered)return;
+ const cost=HINT_COST[id];
+ if(id==="letter"&&spH.shown>=Math.max(0,spLetters().length-1))return;
+ if(coins<cost)return showDrop(`金幣不夠喔,要 ${cost} 🪙`);
+ coins-=cost;spH.used++;save();
+ if(id==="say")speak();
+ else if(id==="letter")spH.shown++;
+ else if(id==="peek"){spH.peek=true;const q=spH.q;setTimeout(()=>{if(spH.q===q){spH.peek=false;spHintDraw();}},3000);}
+ spHintDraw();
+}
 /* ==================== 報表 ==================== */
 function renderReport(){
  document.getElementById("rpTotal").textContent=stats.totalCorrect+stats.totalWrong;
@@ -4345,7 +4404,7 @@ function chooseLevel(n){if(n>unlocked)return;level=n;round=0;hp=3;combo=0;render
 function startGame(){autoNextCancel();round=0;hp=3;combo=0;const mf=document.getElementById("monFig");if(mf)mf.textContent=monsterEmoji[level-1];document.getElementById("monster").textContent=names[level-1];document.getElementById("combo").textContent=combo;nextQuestion();}
 function nextQuestion(){
  autoNextCancel();
- answered=false;qMissed=false;
+ answered=false;qMissed=false;spH={q:spH.q+1,shown:0,used:0,peek:false};
  document.getElementById("feedback").textContent="";
  document.getElementById("next").classList.add("hidden");
  document.getElementById("typing").classList.add("hidden");
@@ -4382,6 +4441,7 @@ function nextQuestion(){
   document.getElementById("hwFull").classList.toggle("hidden",hwMode!=="full");
   if(hwMode==="letter")setupLetterBoxes();else clearCanvas();
  }
+ spHintDraw();
 }
 function speak(){let u=new SpeechSynthesisUtterance(current.en);u.lang="en-US";speechSynthesis.speak(u);}
 function choices(field){
@@ -4410,13 +4470,13 @@ function recordStat(ok){
 }
 function finish(ok,btn){
  if(answered)return;
- answered=true;
- const reviewKey=current.en.toLowerCase();
+ answered=true;spHintDraw();
+ const reviewKey=current.en.toLowerCase(),hinted=spH.used>0;
  recordStat(ok);
- if(!qMissed&&mem[reviewKey]){memReview(current.en,ok);memSkill(current.en,{listen:"listen",type:"spell",hand:"spell"}[document.getElementById("mode").value]||"read",ok);}
+ if(!qMissed&&!hinted&&mem[reviewKey]){memReview(current.en,ok);memSkill(current.en,{listen:"listen",type:"spell",hand:"spell"}[document.getElementById("mode").value]||"read",ok);}
  if(ok){
   current.correctCount=(current.correctCount||0)+1;
-  if(!qMissed&&review[reviewKey]>0){review[reviewKey]--;if(review[reviewKey]<=0)delete review[reviewKey];}
+  if(!qMissed&&!hinted&&review[reviewKey]>0){review[reviewKey]--;if(review[reviewKey]<=0)delete review[reviewKey];}
   const comboBonus=Math.min(5,Math.floor(combo/3));
   score+=10+comboBonus;coins+=5+comboBonus;round++;combo++;bestCombo=Math.max(bestCombo,combo);
   dailyTask.done++;
@@ -4457,7 +4517,7 @@ function finish(ok,btn){
   if(bestiary[level].count===1&&STORY[level])setTimeout(()=>openStory(level),900);
   document.getElementById("next").textContent=level===5?"重新挑戰魔王":"挑戰下一關 ➜";
   document.getElementById("next").onclick=()=>{if(level<5){level++;hp=3;round=0;combo=0;render();startGame();}else{hp=3;round=0;combo=0;startGame();}};
- }else{document.getElementById("next").textContent="下一題 ➜";document.getElementById("next").onclick=nextQuestion;autoNext(document.getElementById("next"),ok&&!qMissed);}
+ }else{document.getElementById("next").textContent="下一題 ➜";document.getElementById("next").onclick=nextQuestion;autoNext(document.getElementById("next"),ok&&!qMissed&&!hinted);}
 }
 function clearCanvas(){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.strokeStyle="#000000";ctx.lineWidth=8;ctx.lineCap="round";ctx.lineJoin="round";}
 function pos(e){let r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
@@ -4518,6 +4578,7 @@ function setupLetterBoxes(){
   box.appendChild(wrap);
   letterCanvases.push({canvas:c,ctx:cx,res,wrap});
  }
+ spHintDraw();
 }
 function clearLetterBoxes(){
  letterCanvases.forEach(l=>{l.ctx.clearRect(0,0,l.canvas.width,l.canvas.height);l.canvas.className="";l.res.textContent="";});
@@ -7718,7 +7779,7 @@ renderZh();
 fillAutoCfg();
 checkShareHash();
 setTimeout(checkFirstSetup,400);
-estRender();eordRender();setZySize(localStorage.getItem("wh_zySize")||"m");setZoom(localStorage.getItem("wh_zoom")||"1");
+estRender();eordRender();renderDiff();setZySize(localStorage.getItem("wh_zySize")||"m");setZoom(localStorage.getItem("wh_zoom")||"1");
 kidInit();plockApply();bkRender();bkPersistCheck(false);
 document.addEventListener("pointerdown",()=>bkPersistCheck(true),{once:true});
 addEventListener("hashchange",checkShareHash);
