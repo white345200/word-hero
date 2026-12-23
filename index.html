@@ -566,6 +566,8 @@ button.ord-t.hint{outline:4px solid #1f9d55;animation:goNext 1.3s infinite}
 .ord-ghost{position:fixed;z-index:4000;pointer-events:none;transform:scale(1.12);box-shadow:0 8px 20px rgba(0,0,0,.3);opacity:.95;margin:0}
 .ord-line.drop-on{background:rgba(217,164,65,.15);border-bottom-color:var(--accent)}
 html.prize-off #sec-prize,html.prize-off [data-nav="sec-prize"],html.prize-off .kh-prize{display:none!important}
+.lc-lvnote{margin:8px 0;font-size:17px}
+.lc-lvnote button{margin-top:6px}
 .pz-embtn{font-size:28px;padding:4px;margin:0;min-height:48px;background:var(--card);border:2px solid var(--border)}
 .pz-embtn.on{border-color:var(--ok-text);box-shadow:0 0 0 3px rgba(31,157,85,.2)}
 .pz-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:4px;background:var(--card2);border:2px solid var(--border);border-radius:12px;padding:6px;margin:2px 0 8px}
@@ -973,7 +975,7 @@ html.kid main>footer{order:99}
 <option value="3">三年級</option><option value="4">四年級</option>
 <option value="5">五年級</option><option value="6">六年級</option>
 </select></div>
-<div><label>關卡</label>
+<div><label>⚔️ 冒險關卡</label>
 <select id="filterLevel" onchange="rebuildDeck()">
 <option value="all">全部</option>
 <option value="1">第1關 森林村莊</option><option value="2">第2關 神秘海洋</option>
@@ -983,9 +985,9 @@ html.kid main>footer{order:99}
 <div><label>分類</label>
 <select id="filterCategory" onchange="rebuildDeck()">
 <option value="all">全部</option>
-<option>生活用語</option><option>人物與家庭</option><option>教室用品</option><option>顏色與數字</option><option>動物</option><option>食物</option><option>身體部位</option><option>動作</option><option>自然與天氣</option><option>其他</option><option>時間與日期</option><option>地方與交通</option><option>衣物與用品</option><option>職業</option><option>形容詞與感覺</option><option>休閒與運動</option>
 </select></div>
 </div>
+<div id="lcLvNote" class="tip lc-lvnote"></div>
 <div class="speedrow"><span>🐢 語速</span>
 <input id="speed" type="range" min="0.5" max="1.3" step="0.1" value="0.9" oninput="document.getElementById('speedVal').textContent=this.value">
 <span>🐇 <b id="speedVal">0.9</b></span></div>
@@ -1435,7 +1437,7 @@ html.kid main>footer{order:99}
 
 <script>
 /* ==================== 帳號系統 ==================== */
-const PROFILE_KEYS=['wh_mem','wh_bank_v1','wh_zh','wh_autoNext','wh_focusLog','wh_focusCfg','wh_focusSeed','wh_today','wh_todayOnly','wh_zy','wh_words','wh_review','wh_unlocked','wh_score','wh_coins','wh_bestiary','wh_badges','wh_inv','wh_stats','wh_daily','wh_streak','wh_parts','wh_built','wh_puzzleGot','wh_puzzleDone','wh_pet','wh_grade1_seeded_v2','wh_rushRec','wh_mathRec','wh_avatar','wh_storyRead','wh_kidCfg','wh_kidDay','wh_exam','wh_mathSr','wh_pets','wh_cnt','wh_est','wh_prize','wh_wrong'];
+const PROFILE_KEYS=['wh_mem','wh_bank_v1','wh_bank_v2','wh_zh','wh_autoNext','wh_focusLog','wh_focusCfg','wh_focusSeed','wh_today','wh_todayOnly','wh_zy','wh_words','wh_review','wh_unlocked','wh_score','wh_coins','wh_bestiary','wh_badges','wh_inv','wh_stats','wh_daily','wh_streak','wh_parts','wh_built','wh_puzzleGot','wh_puzzleDone','wh_pet','wh_grade1_seeded_v2','wh_rushRec','wh_mathRec','wh_avatar','wh_storyRead','wh_kidCfg','wh_kidDay','wh_exam','wh_mathSr','wh_pets','wh_cnt','wh_est','wh_prize','wh_wrong'];
 let profiles=JSON.parse(localStorage.getItem("wh_profiles")||'null');
 if(!profiles){profiles={list:[{id:"default",name:"小勇者",emoji:"🧒"}]};localStorage.setItem("wh_profiles",JSON.stringify(profiles));}
 let currentProfile=localStorage.getItem("wh_current_profile")||"default";
@@ -1662,11 +1664,11 @@ const BANK_TXT=`1|grandpa|爺爺;外公|P|👴
 2|excuse me|不好意思|L|🙇
 2|you're welcome|不客氣|L|😊
 2|see you|再見|L|👋
-2|how are you|你好嗎|L|🙂
-2|I'm fine|我很好|L|😄
+1|how are you|你好嗎|L|🙂
+1|I'm fine|我很好|L|😄
 2|good afternoon|午安|L|☀️
-2|nice to meet you|很高興認識你|L|🤝
-2|happy birthday|生日快樂|L|🎂
+1|nice to meet you|很高興認識你|L|🤝
+1|happy birthday|生日快樂|L|🎂
 2|Monday|星期一|T|📅
 2|Tuesday|星期二|T|📅
 2|Wednesday|星期三|T|📅
@@ -1697,7 +1699,7 @@ const BANK_TXT=`1|grandpa|爺爺;外公|P|👴
 2|fifty|五十|C
 2|hundred|一百|C|💯
 2|room|房間|W|🚪
-2|kitchen|廚房|K|🍳
+1|kitchen|廚房|K|🍳
 2|bathroom|浴室|K|🛁
 2|living room|客廳|K|🛋️
 2|bedroom|臥室|K|🛏️
@@ -1708,17 +1710,17 @@ const BANK_TXT=`1|grandpa|爺爺;外公|P|👴
 2|fan|電扇|W|🌀
 2|key|鑰匙|W|🔑
 2|picture|圖畫;照片|W|🖼️
-2|cap|棒球帽|W|🧢
-2|coat|外套|W|🧥
-2|shirt|襯衫|W|👔
+1|cap|棒球帽|W|🧢
+1|coat|外套|W|🧥
+1|shirt|襯衫|W|👔
 2|T-shirt|T恤|W|👕
-2|pants|長褲|W|👖
+1|pants|長褲|W|👖
 2|shorts|短褲|W|🩳
-2|dress|洋裝|W|👗
+1|dress|洋裝|W|👗
 2|skirt|裙子|W
-2|shoes|鞋子|W|👟
-2|socks|襪子|W|🧦
-2|umbrella|雨傘|W|☂️
+1|shoes|鞋子|W|👟
+1|socks|襪子|W|🧦
+1|umbrella|雨傘|W|☂️
 2|watch|手錶|W|⌚
 2|glasses|眼鏡|W|👓
 2|breakfast|早餐|F|🍳
@@ -1751,11 +1753,11 @@ const BANK_TXT=`1|grandpa|爺爺;外公|P|👴
 2|butterfly|蝴蝶|A|🦋
 2|spider|蜘蛛|A|🕷️
 2|shoulder|肩膀|B
-2|knee|膝蓋|B
-2|finger|手指|B|☝️
-2|toe|腳趾|B|🦶
-2|neck|脖子|B
-2|body|身體|B|🧍
+1|knee|膝蓋|B
+1|finger|手指|B|☝️
+1|toe|腳趾|B|🦶
+1|neck|脖子|B
+1|body|身體|B|🧍
 2|teeth|牙齒(複數)|B|🦷
 2|come|來|V|👋
 2|go|去|V|🚶
@@ -1778,38 +1780,38 @@ const BANK_TXT=`1|grandpa|爺爺;外公|P|👴
 2|want|想要|V
 2|have|有|V
 2|love|愛|V|❤️
-2|sunny|晴朗的|N|☀️
-2|rainy|下雨的|N|🌧️
-2|cloudy|多雲的|N|☁️
+1|sunny|晴朗的|N|☀️
+1|rainy|下雨的|N|🌧️
+1|cloudy|多雲的|N|☁️
 2|windy|颳風的|N|🌬️
 2|snowy|下雪的|N|🌨️
 2|warm|溫暖的|N|🌡️
 2|cool|涼爽的|N|🍃
-2|rainbow|彩虹|N|🌈
-2|mountain|山|N|⛰️
+1|rainbow|彩虹|N|🌈
+1|mountain|山|N|⛰️
 2|river|河|N|🏞️
-2|sea|海|N|🌊
+1|sea|海|N|🌊
 2|beach|海灘|N|🏖️
-2|grass|草|N|🌿
+1|grass|草|N|🌿
 2|leaf|葉子|N|🍃
-2|new|新的|D|✨
-2|old|舊的;老的|D
-2|dirty|髒的|D
+1|new|新的|D|✨
+1|old|舊的;老的|D
+1|dirty|髒的|D
 2|thin|瘦的|D
 2|fat|胖的|D
 2|strong|強壯的|D|💪
 2|beautiful|漂亮的|D|🌺
 2|nice|好的;友善的|D|😊
-2|scared|害怕的|D|😨
+1|scared|害怕的|D|😨
 2|bored|無聊的|D|🥱
-2|full|飽的;滿的|D
+1|full|飽的;滿的|D
 2|thirsty|口渴的|D|🥤
 2|sick|生病的|D|🤒
-2|park|公園|K|🏞️
-2|zoo|動物園|K|🦁
-2|store|商店|K|🏪
+1|park|公園|K|🏞️
+1|zoo|動物園|K|🦁
+1|store|商店|K|🏪
 2|library|圖書館|K|📚
-2|hospital|醫院|K|🏥
+1|hospital|醫院|K|🏥
 3|doctor|醫生|J|🧑‍⚕️
 3|nurse|護理師|J|👩‍⚕️
 3|farmer|農夫|J|🧑‍🌾
@@ -1854,9 +1856,9 @@ const BANK_TXT=`1|grandpa|爺爺;外公|P|👴
 3|bank|銀行|K|🏦
 3|museum|博物館|K|🏛️
 3|MRT|捷運|K|🚇
-3|train|火車|K|🚆
-3|airplane|飛機|K|✈️
-3|boat|船|K|⛵
+1|train|火車|K|🚆
+1|airplane|飛機|K|✈️
+1|boat|船|K|⛵
 3|taxi|計程車|K|🚕
 3|motorcycle|機車|K|🏍️
 3|street|街道|K
@@ -2404,6 +2406,12 @@ if(localStorage.getItem("wh_bank_v1")!=="1"){ // 一~六年級擴充單字庫(�
   const ex=new Set(words.map(w=>(w.en||"").trim().toLowerCase()));
   WORD_BANK.forEach(w=>{const k=w.en.toLowerCase();if(!ex.has(k)){ex.add(k);words.push({...w,correctCount:0});}});
   localStorage.setItem("wh_bank_v1","1");
+  localStorage.setItem("wh_words",JSON.stringify(words));
+}
+if(localStorage.getItem("wh_bank_v2")!=="1"){ // 一年級補字:把最基本的衣物、地方、天氣、身體、形容詞單字移到一年級(家長改過年級的不動)
+  const G1_MOVE={"how are you": 2, "i'm fine": 2, "nice to meet you": 2, "happy birthday": 2, "kitchen": 2, "cap": 2, "coat": 2, "shirt": 2, "pants": 2, "dress": 2, "shoes": 2, "socks": 2, "umbrella": 2, "knee": 2, "finger": 2, "toe": 2, "neck": 2, "body": 2, "sunny": 2, "rainy": 2, "cloudy": 2, "rainbow": 2, "mountain": 2, "sea": 2, "grass": 2, "new": 2, "old": 2, "dirty": 2, "scared": 2, "full": 2, "park": 2, "zoo": 2, "store": 2, "hospital": 2, "train": 3, "airplane": 3, "boat": 3};
+  words.forEach(w=>{const k=(w.en||"").trim().toLowerCase();if(G1_MOVE[k]&&Number(w.grade)===G1_MOVE[k])w.grade=1;});
+  localStorage.setItem("wh_bank_v2","1");
   localStorage.setItem("wh_words",JSON.stringify(words));
 }
 let review=JSON.parse(localStorage.getItem("wh_review")||"{}");
@@ -3382,7 +3390,31 @@ function filterWords(){
  const c=document.getElementById("filterCategory").value;
  return (g==="mine"?playWords():words).filter(w=>(g==="all"||g==="mine"||String(w.grade||1)===g)&&(l==="all"||String(w.level||1)===l)&&(c==="all"||(w.category||"其他")===c));
 }
-function rebuildDeck(){deck=filterWords();deckIdx=0;showCard();}
+const LV_NM=["","森林村莊","神秘海洋","糖果城市","魔法城堡","魔王領地"];
+function lcCatFill(){
+ const sel=document.getElementById("filterCategory");if(!sel)return;
+ const g=document.getElementById("filterGrade").value,cur=sel.value;
+ const src=(g==="mine"?playWords():words).filter(w=>g==="all"||g==="mine"||String(w.grade||1)===g);
+ const m={};src.forEach(w=>{const c=w.category||"其他";m[c]=(m[c]||0)+1;});
+ const order=Object.values(CAT_CODE);const cats=Object.keys(m).sort((a,b)=>(order.indexOf(a)+99*(a==="其他"))-(order.indexOf(b)+99*(b==="其他")));
+ const h=`<option value="all">全部</option>`+cats.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}(${m[c]})</option>`).join("");
+ if(sel.dataset.h!==h){sel.innerHTML=h;sel.dataset.h=h;}
+ sel.value=cats.includes(cur)?cur:"all";
+}
+function lcLvNote(){
+ const el=document.getElementById("lcLvNote");if(!el)return;
+ const l=document.getElementById("filterLevel").value,g=document.getElementById("filterGrade").value;
+ if(todayActive()){el.innerHTML="📝 今天有設定「今日單字」:冒險每一關都只會出這些字。";return;}
+ if(l==="all"){el.innerHTML="💡 冒險地圖的每一關都會考一部分單字。選上面的「冒險關卡」,就能先看那一關怪獸會考哪些字。";return;}
+ const n=Number(l),cnt=playWords().filter(w=>w.level===n).length,lock=n>unlocked;
+ el.innerHTML=`⚔️ 這些是<b>第${n}關 ${LV_NM[n]}</b>打怪時會出的單字(${GRADE_NM[childGrade()]}年級以內共 <b>${cnt}</b> 個)${g==="mine"?"":"<br><span class='small'>※ 年級選「我的年級以內」才會和冒險出的字一樣</span>"}
+  <br>${lock?`<button disabled>🔒 第${n}關還沒解鎖</button>`:`<button class="go-next" onclick="lcGoLevel(${n})">⚔️ 看完了,去打這一關!</button>`}`;
+}
+function lcGoLevel(n){
+ if(document.documentElement.classList.contains("kid")&&typeof kidGo==="function"){kidGo("en");setTimeout(()=>chooseLevel(n),80);}
+ else chooseLevel(n);
+}
+function rebuildDeck(){lcCatFill();deck=filterWords();deckIdx=0;showCard();lcLvNote();}
 function shuffleDeck(){for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}deckIdx=0;showCard();}
 function showCard(){
  document.getElementById("flashcard").classList.remove("flipped");
