@@ -709,6 +709,17 @@ button.go-next::before{content:"👉 "}
 .mrush-box{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:12px;margin:10px 0}
 .mrush-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .mrush-row select{width:auto;margin:0;padding:7px 10px}
+/* 🐾 寵物技能・傳說覺醒・寶箱・必殺技 */
+.pet-skill-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:13px;text-align:left}
+.pet-legend{display:inline-block;padding:2px 6px;border-radius:12px;background:linear-gradient(120deg,#ffe07d,#ff9f43);box-shadow:0 0 12px rgba(255,193,7,.65)}
+.buff-bar{background:var(--card);border:2px solid var(--border);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13px}
+.chest-hero{background:linear-gradient(135deg,var(--card),var(--card2));border:2px solid var(--btn);border-radius:16px;padding:14px;text-align:center;margin:8px 0}
+.chest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}
+.chest-it{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center;font-size:13px}
+.chest-it.got{border:2px solid var(--btn);background:var(--panel)}
+.chest-it.lock{opacity:.5}
+.ult-btn{background:linear-gradient(120deg,#ff9800,#f44336)!important;color:#fff!important;animation:ultPulse 1.2s infinite}
+@keyframes ultPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 .ocr-chips button{margin:0;padding:6px 10px;font-size:16px;background:var(--card2);color:var(--muted);border:2px dashed var(--border);border-radius:10px;text-decoration:line-through}
 .ocr-chips button.on{background:var(--card);color:var(--text);border:2px solid var(--btn);text-decoration:none}
 .ocr-chips button small{font-weight:normal;opacity:.7}
@@ -1005,6 +1016,12 @@ html.kid main>footer{order:99}
 <div id="petBox"></div>
 </section>
 
+<section class="panel" id="sec-chest">
+<h2>🎁 神秘寶箱・扭蛋機</h2>
+<p class="small">打敗「🏰 三科破盾大魔王」或完成「🌟 今天的任務」都會送 🗝️ 寶箱鑰匙！打開寶箱有機會抽到商店買不到的<b>傳說限定裝備</b>！</p>
+<div id="chestBox"></div>
+</section>
+
 <!-- 勇者衣櫥 -->
 <section class="panel" id="sec-wardrobe">
 <h2>🧥 勇者衣櫥</h2>
@@ -1148,7 +1165,8 @@ html.kid main>footer{order:99}
 <!-- 建造工作室 -->
 <section class="panel" id="sec-workshop">
 <h2>🔧 建造工作室</h2>
-<p class="small">答對題目有機率掉落零件(約 30%),收集齊了可以組裝建築。難度越高(越少見的零件)建築越酷!</p>
+<p class="small">答對題目有機率掉落零件,收集齊了可以組裝建築。每座建築都會提供<b>永久被動加成</b>與每日收租金幣！</p>
+<div id="buffSummaryBox" class="nozy"></div>
 <h3>🧰 我的零件</h3>
 <div class="parts" id="partsList"></div>
 <h3>📐 建造配方</h3>
@@ -1416,6 +1434,7 @@ html.kid main>footer{order:99}
 <div id="feedback"></div>
 <div style="text-align:center">
 <button class="pet-help" onclick="petHelp('en')">🐾 寵物幫忙</button>
+<span id="enUltSlot"></span>
 <button id="hintBtn" onclick="useItem('hint')">🔍 提示(-1 道具)</button>
 <button onclick="useItem('skip')">⏭️ 跳題(-1 道具)</button>
 <button onclick="useItem('heal')">💊 補血(-1 道具)</button>
@@ -1465,6 +1484,7 @@ html.kid main>footer{order:99}
 <div id="mathA" class="math-a"></div>
 <div class="btl-items nozy">
  <button class="pet-help" onclick="petHelp('ma')">🐾 寵物幫忙</button>
+ <span id="maUltSlot"></span>
  <button onclick="battleUseItem('ma','hint')">🔍 提示(-1)</button>
  <button onclick="battleUseItem('ma','skip')">⏭️ 跳題(-1)</button>
 </div>
@@ -1512,7 +1532,7 @@ html.kid main>footer{order:99}
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
 <div id="updBar">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v29</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v30</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -1534,7 +1554,7 @@ html.kid main>footer{order:99}
 
 <script>
 /* ==================== 帳號系統 ==================== */
-const PROFILE_KEYS=['wh_mem','wh_bank_v1','wh_bank_v2','wh_zh','wh_autoNext','wh_focusLog','wh_focusCfg','wh_focusSeed','wh_today','wh_todayOnly','wh_zy','wh_words','wh_review','wh_unlocked','wh_score','wh_coins','wh_bestiary','wh_badges','wh_inv','wh_stats','wh_daily','wh_streak','wh_parts','wh_built','wh_puzzleGot','wh_puzzleDone','wh_pet','wh_grade1_seeded_v2','wh_rushRec','wh_mathRec','wh_avatar','wh_storyRead','wh_kidCfg','wh_kidDay','wh_exam','wh_mathSr','wh_pets','wh_cnt','wh_est','wh_prize','wh_wrong'];
+const PROFILE_KEYS=['wh_mem','wh_bank_v1','wh_bank_v2','wh_zh','wh_autoNext','wh_focusLog','wh_focusCfg','wh_focusSeed','wh_today','wh_todayOnly','wh_zy','wh_words','wh_review','wh_unlocked','wh_score','wh_coins','wh_bestiary','wh_badges','wh_inv','wh_stats','wh_daily','wh_streak','wh_parts','wh_built','wh_puzzleGot','wh_puzzleDone','wh_pet','wh_grade1_seeded_v2','wh_rushRec','wh_mathRec','wh_avatar','wh_storyRead','wh_kidCfg','wh_kidDay','wh_exam','wh_mathSr','wh_pets','wh_cnt','wh_est','wh_prize','wh_wrong','wh_chest','wh_mathRush'];
 let profiles=JSON.parse(localStorage.getItem("wh_profiles")||'null');
 if(!profiles){profiles={list:[{id:"default",name:"小勇者",emoji:"🧒"}]};localStorage.setItem("wh_profiles",JSON.stringify(profiles));}
 let currentProfile=localStorage.getItem("wh_current_profile")||"default";
@@ -2710,7 +2730,7 @@ const KID_GROUPS={
  en:{t:"🔤 英文",ids:["sec-game","sec-focus","sec-learn","sec-ecls","sec-eord","sec-map","sec-rush","sec-estory","sec-story"],open:["sec-game"]},
  zh:{t:"📕 國語",ids:["sec-zh"],open:["sec-zh"]},
  ma:{t:"🔢 數學",ids:["sec-math"],open:["sec-math"]},
- toys:{t:"🎁 我的寶物",ids:["sec-pet","sec-prize","sec-workshop","sec-puzzle","sec-wardrobe","sec-shop","sec-badge","sec-bestiary","sec-daily","sec-dash"],open:["sec-pet"]},
+ toys:{t:"🎁 我的寶物",ids:["sec-pet","sec-chest","sec-prize","sec-workshop","sec-puzzle","sec-wardrobe","sec-shop","sec-badge","sec-bestiary","sec-daily","sec-dash"],open:["sec-pet","sec-chest"]},
  parent:{t:"👨‍👩‍👧 家長專區",ids:["sec-parent","sec-today","sec-report","sec-admin"],open:["sec-parent"]}
 };
 const KID_SUBJ={en:{em:"🔤",nm:"英文",min:10},zh:{em:"📕",nm:"國語",min:5},ma:{em:"🔢",nm:"數學",min:5}};
@@ -2723,7 +2743,7 @@ function kidNext(){const d=kidToday().done;return kidSteps().find(k=>!d[k])||nul
 function kidMark(k){
  const day=kidToday();if(day.done[k])return;
  day.done[k]=true;
- if(kidCfg[k]&&!day.bonus&&kidSteps().every(x=>day.done[x])){day.bonus=true;coins+=10;cnt.kidDays++;checkBadges();save();setTimeout(()=>showDrop("🎉 今天的任務全部完成!+10 🪙"),1200);}
+ if(kidCfg[k]&&!day.bonus&&kidSteps().every(x=>day.done[x])){day.bonus=true;coins+=10;cnt.kidDays++;chestAddKey(1,"完成今日任務");checkBadges();save();setTimeout(()=>showDrop("🎉 今天的任務全部完成!+10 🪙 +1 🗝️寶箱鑰匙"),1200);}
  kidSaveDay();kidRender();
 }
 function kidSem(){const m=new Date().getMonth()+1;return m>=2&&m<=7?2:1;}
@@ -3936,9 +3956,27 @@ const PET_DECO=[
  {id:'cloud',em:'☁️',nm:'白雲',c:30,sky:1},{id:'sun',em:'🌞',nm:'太陽',c:60,sky:1},{id:'kite',em:'🪁',nm:'風箏',c:50,sky:1},{id:'rainbow',em:'🌈',nm:'彩虹',c:200,sky:1}
 ];
 const PET_SKY_BUILDS=['plane','rocket','ufo'];
+const PET_SKILLS={
+ coin:{em:"💰",nm:"招財小高手",ds:"答對時 30% 機率額外撿到 +2~4 🪙（Lv30 覺醒升至 50%）"},
+ atk:{em:"🔥",nm:"熱血戰神",ds:"每 3 連擊發動寵物追擊，額外獲得 +5 🪙 與 +10 分"},
+ loot:{em:"🍀",nm:"尋寶雷達",ds:"零件與拼圖掉落機率大幅提升 +12%（Lv30 覺醒 +20%）"},
+ wise:{em:"🧠",nm:"智慧導師",ds:"每天「寵物幫忙」次數多 +2 次，學習更順手！"}
+};
+const PET_SKILL_MAP={
+ cat:"coin",bunny:"coin",pig:"coin",panda:"coin",koala:"coin",
+ dragon:"atk",dino:"atk",tiger:"atk",monkey:"atk",whale:"atk",
+ dog:"loot",fox:"loot",hedgehog:"loot",butterfly:"loot",turtle:"loot",
+ owl:"wise",bird:"wise",parrot:"wise",unicorn:"wise",penguin:"wise"
+};
+function petSkillKey(p){return p&&p.type?(PET_SKILL_MAP[p.type]||"coin"):"coin";}
+function petSkillOf(p){return PET_SKILLS[petSkillKey(p)]||PET_SKILLS.coin;}
+function petIsLegend(p){return petLvOf(p)>=30;}
 function petLvOf(p){return Math.floor((p.xp||0)/20)+1;}
 function petStageOf(p){const l=petLvOf(p);return l<5?0:l<15?1:2;}
-function petEmojiOf(p){return p&&p.type&&PET_TYPES[p.type]?PET_TYPES[p.type].stages[petStageOf(p)]:'❓';}
+function petEmojiOf(p){
+ const base=p&&p.type&&PET_TYPES[p.type]?PET_TYPES[p.type].stages[petStageOf(p)]:'❓';
+ return petIsLegend(p)?base+"✨":base;
+}
 function petLv(){return petLvOf(pet);}
 function petStage(){return petStageOf(pet);}
 function petEmoji(){return petEmojiOf(pet);}
@@ -4100,6 +4138,11 @@ function petCareHTML(){
     <div class="pet-bar"><div class="lbl">🍖 飽足 ${hg}/100</div><div class="hbar"><div style="width:${hg}%"></div></div></div>
     <div class="pet-bar"><div class="lbl">😊 心情 ${hp}/100</div><div class="hbar"><div style="width:${hp}%"></div></div></div>
    </div>
+   <div class="pet-skill-card nozy">
+    <b>${petSkillOf(p).em} 專屬技能：${petSkillOf(p).nm}</b><br>
+    <span class="small">${petSkillOf(p).ds}</span><br>
+    <span class="small">${petIsLegend(p)?`🌟 <b class="tip">已達成 Lv 30 傳說覺醒型態！</b>`:`✨ 傳說覺醒進度：Lv ${petLvOf(p)} / 30（達 Lv 30 獲得金色傳說光環與技能強化！）`}</span>
+   </div>
    <div class="pet-sub">🍽️ 餵牠吃東西(最愛的食物心情加更多)</div>
    <div class="pet-row">${PET_FOODS.map(f=>`<button onclick="petFeed('${f.id}')">${f.em}<small>${f.en}<br>-${f.c}🪙</small></button>`).join("")}</div>
    <div class="pet-sub">🗣️ 用英文對牠說</div>
@@ -4122,7 +4165,7 @@ function petShopHTML(){
  <div class="pet-shop">${Object.entries(PET_TYPES).map(([k,v])=>own.has(k)
    ?`<div class="ps own"><span class="e">${v.stages[0]}</span><b>${v.nm}</b><small>✅ 已經在園子裡</small></div>`
    :v.egg?`<div class="ps own"><span class="e">❓</span><b>？？？</b><small>🥚 只有蛋孵得出來</small></div>`
-   :`<button class="ps" onclick="petBuy('${k}')"><span class="e">${v.stages[0]}</span><b>${v.nm}</b><small>${v.stages.join(" → ")}</small><span class="pr ${coins>=v.price?"":"no"}">🪙 ${v.price}</span></button>`).join("")}</div>
+   :`<button class="ps" onclick="petBuy('${k}')"><span class="e">${v.stages[0]}</span><b>${v.nm}</b><small>${v.stages.join(" → ")}<br>${PET_SKILLS[PET_SKILL_MAP[k]||"coin"].em}${PET_SKILLS[PET_SKILL_MAP[k]||"coin"].nm}</small><span class="pr ${coins>=v.price?"":"no"}">🪙 ${v.price}</span></button>`).join("")}</div>
  <div class="pet-sub">🥚 神秘寵物蛋</div>
  ${pets.egg?`<p class="small">園子裡已經有一顆蛋了,先把它孵出來,才能再帶一顆回家。</p>`:eggPool().length?`<div class="pet-shop"><button class="ps" onclick="eggBuy()"><span class="e">🥚</span><b>神秘寵物蛋</b><small>答對 ${eggNeed()} 題孵出來,不知道會是誰</small><span class="pr ${coins>=EGG_PRICE?"":"no"}">🪙 ${EGG_PRICE}</span></button></div>`:`<p class="small">所有的寵物你都有了!</p>`}`;
 }
@@ -4303,7 +4346,13 @@ function petTeachAns(i){
  save();
 }
 /* 寵物幫忙:選擇題拿掉一個錯的選項,每天有次數 */
-function petHelpInfo(){const max=!pet||!pet.type?0:[1,2,4][petStageOf(pet)];const used=pets.help&&pets.help.d===today()?pets.help.n:0;return {max,left:Math.max(0,max-used)};}
+function petHelpInfo(){
+ const base=!pet||!pet.type?0:[1,2,4][petStageOf(pet)];
+ const wiseBonus=pet&&pet.type&&petSkillKey(pet)==="wise"?2:0;
+ const max=base+wiseBonus;
+ const used=pets.help&&pets.help.d===today()?pets.help.n:0;
+ return {max,left:Math.max(0,max-used)};
+}
 function petHelp(kind){
  if(!pet||!pet.type)return;
  if(pet.sick)return palShow("我感冒了,今天沒辦法幫忙…","I'm sick.","cheer",false);
@@ -4362,17 +4411,74 @@ function petGift(){
  const n=Math.min(20,2+pets.list.length*2);
  pets.gift=today();coins+=n;save();showDrop(`🎁 寵物們送你 ${n} 個金幣!`);
 }
+let petEnergy=0;
+function petUltBtnHTML(subj){
+ if(!pet||!pet.type)return "";
+ const ready=petEnergy>=5;
+ return `<button class="${ready?"ult-btn":""}" onclick="petUltimate('${subj}')" ${ready?"":"disabled"} title="答對 5 題集滿能量即可發動寵物合體必殺技！">⚡ ${escapeHtml(pet.name)}大招 ${ready?"(已集滿！)":`(${petEnergy}/5)`}</button>`;
+}
+function petUltimate(subj){
+ if(petEnergy<5||!pet||!pet.type)return;
+ petEnergy=0;
+ coins+=10;score+=20;sfx("win");
+ showDrop(`⚡ ${pet.name} 發動合體必殺技！+10 🪙`);
+ if(subj==="en"&&current&&!answered){
+  const btns=[...document.querySelectorAll("#answers button:not(:disabled)")];
+  const mode=document.getElementById("mode").value;
+  const target=(mode==="en"?current.zh:current.en).toLowerCase();
+  const hit=btns.find(b=>b.textContent.trim().toLowerCase()===target);
+  if(hit){hit.click();}else{finish(true);}
+  save();return;
+ }
+ if(subj==="ma"&&mathState&&!mathState.answered){
+  mathAnswer(mathState.q.ans,null);save();return;
+ }
+ if(subj==="zh"&&zhQ&&!zhQ.answered){
+  const q=zhQ.q;
+  if(q.qtype==="choice"||q.qtype==="tf"){
+   const idx=q.opts.findIndex(o=>o.v===q.ans);
+   const btn=document.querySelector(`.zh-a button[data-i="${idx}"]`);
+   if(btn)btn.click();else zhCommitAnswer(true,q.key,`<span class="okt">⚡ ${escapeHtml(pet.name)}必殺技直接破題！</span>`,true);
+  }else if(q.qtype==="write"||q.qtype==="hwWord"){
+   zhQHwSkipPass();
+  }else if(q.qtype==="read"){
+   zhQReadSelf();
+  }else{
+   zhCommitAnswer(true,q.key,`<span class="okt">⚡ ${escapeHtml(pet.name)}必殺技直接破關！</span>`,true);
+  }
+  save();return;
+ }
+ if(subj==="boss"&&bossSt&&!bossSt.answered){
+  const idx=bossSt.q.opts.findIndex(o=>o.v===bossSt.q.ans);
+  if(idx>=0)bossPick(idx,null);
+  save();return;
+ }
+ save();
+}
 function petOnCorrect(){
  palOnCorrect();
  sfx("ok",pal.streak);
+ petEnergy=Math.min(5,petEnergy+1);
  {const sp=petSickOne();if(sp&&sp.sick.med<SICK_NEED){sp.sick.med++;if(sp.sick.med>=SICK_NEED)setTimeout(()=>showDrop(`💊 藥水做好了!快去餵 ${sp.name} 喝`),900);}}
  if(!pet.type)return;
- const prevLv=petLv();const prevStage=petStage();
- pet.xp=(pet.xp||0)+1;
+ const sk=petSkillKey(pet),leg=petIsLegend(pet);
+ // 寵物專屬技能觸發
+ if(sk==="coin"&&Math.random()<(leg?.5:.3)){
+  const bonus=leg?4:2;coins+=bonus;
+  setTimeout(()=>showDrop(`💰 ${pet.name} 招財發動！+${bonus} 🪙`),500);
+ }else if(sk==="atk"&&pal.streak>0&&pal.streak%3===0){
+  coins+=5;score+=10;
+  setTimeout(()=>showDrop(`🔥 ${pet.name} 熱血追擊！+5 🪙`),500);
+ }
+ const prevLv=petLv();const prevStage=petStage();const prevLeg=petIsLegend(pet);
+ const b=buffCalc();
+ const extraXp=Math.random()*100<b.xpPct?1:0;
+ pet.xp=(pet.xp||0)+1+extraXp;
  pet.hunger=Math.min(100,(pet.hunger||0)+1);
  pet.happy=Math.min(100,(pet.happy||0)+1);
- const newLv=petLv();const newStage=petStage();
- if(newLv>prevLv){setTimeout(()=>{sfx("win");showDrop(`🎉 ${pet.name} 升到 Lv ${newLv}!`);},300);if(newLv%5===0)petLog(pet,`⭐ 升到 Lv ${newLv}`);}
+ const newLv=petLv();const newStage=petStage();const newLeg=petIsLegend(pet);
+ if(newLeg&&!prevLeg){setTimeout(()=>{sfx("win");showDrop(`🌟✨ ${pet.name} 達成 Lv 30 傳說覺醒！`);},350);petLog(pet,`🌟 達成 Lv 30 傳說覺醒！`);}
+ else if(newLv>prevLv){setTimeout(()=>{sfx("win");showDrop(`🎉 ${pet.name} 升到 Lv ${newLv}!`);},300);if(newLv%5===0)petLog(pet,`⭐ 升到 Lv ${newLv}`);}
  if(newStage>prevStage){setTimeout(()=>showDrop(`✨ ${pet.name} 進化成 ${PET_TYPES[pet.type].stages[newStage]}!`),800);petLog(pet,`✨ 長大了,變成 ${PET_TYPES[pet.type].stages[newStage]}`);}
  if(pets.egg&&pets.egg.heat<pets.egg.need){pets.egg.heat++;if(eggReady())setTimeout(()=>showDrop("🐣 蛋在動了!快去園子把牠孵出來"),1300);}
  {const w=pets.walk;w.steps++;const sp=WALK.find(x=>x.at===w.steps);
@@ -4408,7 +4514,37 @@ const PUZZLES=[
  {id:'farm',nm:'🌻 快樂農場',cells:['🐄','🐖','🐑','🐔','🌽','🍅','🥕','🌻','🚜']},
  {id:'festival',nm:'🎉 歡樂派對',cells:['🎂','🎁','🎈','🎊','🎉','🍰','🎵','🎆','🎇']}
 ];
+/* ==================== 🔧 寶物永久加成 Buff ==================== */
+function buffCalc(){
+ const skyAndVeh=['boat','car','train','plane','ship','rocket','ufo'];
+ const rentBuilds={house:5,tower:8,castle:12};
+ let xpPct=0,rent=0;
+ skyAndVeh.forEach(id=>{if((built[id]||0)>0)xpPct+=10;});
+ Object.entries(rentBuilds).forEach(([id,v])=>{if((built[id]||0)>0)rent+=v;});
+ const puzPct=(puzzleDone||[]).length*3;
+ const petLootPct=pet&&pet.type&&petSkillKey(pet)==="loot"?(petIsLegend(pet)?20:12):0;
+ return {xpPct:Math.min(70,xpPct),rent,dropPct:puzPct+petLootPct,puzPct,petLootPct};
+}
+function claimBuildRent(){
+ const b=buffCalc();if(!b.rent)return;
+ const k="wh_rentDay";
+ if(localStorage.getItem(k)===today())return showDrop("今天的建築收益已經領過囉！");
+ safeSet(k,today());coins+=b.rent;sfx("win");save();
+ showDrop(`🏠 領取今日建築收益 +${b.rent} 🪙！`);
+}
 function renderWorkshop(){
+ const b=buffCalc();
+ const bb=document.getElementById("buffSummaryBox");
+ if(bb){
+  const claimed=localStorage.getItem("wh_rentDay")===today();
+  bb.innerHTML=`<div class="buff-bar">
+   <b>✨ 我的寶物永久加成</b><br>
+   🚀 寵物經驗加成：<b>+${b.xpPct}%</b>（每組裝一種交通／飛行器 +10%）<br>
+   🍀 零件＆拼圖掉落加成：<b>+${b.dropPct}%</b>（拼圖 +${b.puzPct}%${b.petLootPct?` ＋ 寵物尋寶 +${b.petLootPct}%`:""}）<br>
+   🏠 每日建築收益：<b>${b.rent} 🪙/天</b>（組裝小木屋／電波塔／城堡解鎖）
+   ${b.rent?`<div style="margin-top:6px"><button onclick="claimBuildRent()" ${claimed?"disabled":""}>${claimed?"✅ 今日收益已領取":`🪙 領取今日收益 (+${b.rent} 🪙)`}</button></div>`:""}
+  </div>`;
+ }
  const pl=document.getElementById("partsList");
  const have=Object.keys(parts).filter(k=>parts[k]>0);
  pl.innerHTML=have.length?have.map(k=>{
@@ -4452,13 +4588,16 @@ function renderPuzzle(){
 /* 掉落 */
 function tryDrop(){
  let msg=[];
- if(Math.random()<0.3){
+ const b=buffCalc();
+ const pRate=Math.min(0.8,0.3+b.dropPct/100);
+ const zRate=Math.min(0.5,0.15+b.dropPct/200);
+ if(Math.random()<pRate){
   const keys=Object.keys(PARTS);
   const k=keys[Math.floor(Math.random()*keys.length)];
   parts[k]=(parts[k]||0)+1;
   msg.push(`${PARTS[k].em} ${PARTS[k].nm}`);
  }
- if(Math.random()<0.15){
+ if(Math.random()<zRate){
   const inc=PUZZLES.filter(p=>!puzzleDone.includes(p.id));
   if(inc.length){
    const pz=inc[Math.floor(Math.random()*inc.length)];
@@ -6888,6 +7027,7 @@ function mathRenderBattle(hit){
  const el=document.getElementById("mathBattle");if(!el||!mathState)return;
  const pct=Math.max(0,Math.round((mathState.total-mathState.ok)*100/mathState.total));
  el.innerHTML=battleStageHTML(mathState.mon,pct,mathState.combo||0,!!hit);
+ const us=document.getElementById("maUltSlot");if(us)us.innerHTML=petUltBtnHTML("ma");
 }
 function mathStart(id,opt){
  opt=opt||{};
@@ -7129,8 +7269,8 @@ function renderMathReport(){
 /* ==================== 勇者衣櫥 ==================== */
 const WARDROBE={
  body:[{id:"kid",em:"🧒",nm:"小勇者",pr:0},{id:"knight",em:"🤺",nm:"劍士",pr:60},{id:"wizard",em:"🧙",nm:"魔法師",pr:80},{id:"ninja",em:"🥷",nm:"忍者",pr:100},{id:"fairy",em:"🧚",nm:"小精靈",pr:100},{id:"super",em:"🦸",nm:"超級英雄",pr:150},{id:"astro",em:"🧑‍🚀",nm:"太空人",pr:150},{id:"prince",em:"🤴",nm:"王子",pr:200},{id:"princess",em:"👸",nm:"公主",pr:200}],
- weapon:[{id:"none",em:"",nm:"不拿武器",pr:0},{id:"stick",em:"🪵",nm:"木棒",pr:20},{id:"sword",em:"🗡️",nm:"短劍",pr:50},{id:"bow",em:"🏹",nm:"弓箭",pr:70},{id:"wand",em:"🪄",nm:"魔杖",pr:90},{id:"hammer",em:"🔨",nm:"巨鎚",pr:110},{id:"trident",em:"🔱",nm:"三叉戟",pr:160},{id:"magic",em:"✨",nm:"星光魔法",pr:220}],
- acc:[{id:"none",em:"",nm:"拿掉配件",pr:0},{id:"cap",em:"🧢",nm:"棒球帽",pr:30},{id:"tophat",em:"🎩",nm:"紳士帽",pr:60},{id:"helmet",em:"⛑️",nm:"頭盔",pr:80},{id:"glasses",em:"🕶️",nm:"墨鏡",pr:80},{id:"shield",em:"🛡️",nm:"盾牌",pr:120},{id:"crown",em:"👑",nm:"皇冠",pr:250}]
+ weapon:[{id:"none",em:"",nm:"不拿武器",pr:0},{id:"stick",em:"🪵",nm:"木棒",pr:20},{id:"sword",em:"🗡️",nm:"短劍",pr:50},{id:"bow",em:"🏹",nm:"弓箭",pr:70},{id:"wand",em:"🪄",nm:"魔杖",pr:90},{id:"hammer",em:"🔨",nm:"巨鎚",pr:110},{id:"trident",em:"🔱",nm:"三叉戟",pr:160},{id:"magic",em:"✨",nm:"星光魔法",pr:220},{id:"dragon_blade",em:"⚔️",nm:"屠龍聖劍",pr:0,chest:1},{id:"star_staff",em:"🌟",nm:"星辰權杖",pr:0,chest:1},{id:"rainbow_bow",em:"🌈",nm:"彩虹神弓",pr:0,chest:1}],
+ acc:[{id:"none",em:"",nm:"拿掉配件",pr:0},{id:"cap",em:"🧢",nm:"棒球帽",pr:30},{id:"tophat",em:"🎩",nm:"紳士帽",pr:60},{id:"helmet",em:"⛑️",nm:"頭盔",pr:80},{id:"glasses",em:"🕶️",nm:"墨鏡",pr:80},{id:"shield",em:"🛡️",nm:"盾牌",pr:120},{id:"crown",em:"👑",nm:"皇冠",pr:250},{id:"halo",em:"😇",nm:"天使光環",pr:0,chest:1},{id:"wings",em:"🪽",nm:"飛翔之翼",pr:0,chest:1},{id:"diamond_crown",em:"💎",nm:"鑽石皇冠",pr:0,chest:1}]
 };
 let wardTab="body";
 const GENDER_BODY={kid:{boy:"👦",girl:"👧"},wizard:{boy:"🧙‍♂️",girl:"🧙‍♀️"},fairy:{boy:"🧚‍♂️",girl:"🧚‍♀️"},super:{boy:"🦸‍♂️",girl:"🦸‍♀️"},astro:{boy:"👨‍🚀",girl:"👩‍🚀"}};
@@ -7150,7 +7290,7 @@ function renderWardrobe(){
  document.querySelectorAll(".wtab").forEach(b=>b.classList.toggle("active",b.dataset.w===wardTab));
  document.getElementById("wardGrid").innerHTML=WARDROBE[wardTab].map(it=>{
   const key=wardTab+":"+it.id;const own=avatar.owned.includes(key);const on=avatar[wardTab]===it.id;
-  const btn=on?`<button disabled>✅ 穿戴中</button>`:own?`<button onclick="wardEquip('${wardTab}','${it.id}')">👕 換上</button>`:`<button onclick="wardBuy('${wardTab}','${it.id}')">🪙 ${it.pr}</button>`;
+  const btn=on?`<button disabled>✅ 穿戴中</button>`:own?`<button onclick="wardEquip('${wardTab}','${it.id}')">👕 換上</button>`:it.chest?`<button disabled>🎁 寶箱限定</button>`:`<button onclick="wardBuy('${wardTab}','${it.id}')">🪙 ${it.pr}</button>`;
   return `<div class="ward-item ${on?"on":""}"><div class="em">${wItem(wardTab,it.id).em||"🚫"}</div><div class="nm">${it.nm}</div>${btn}</div>`;
  }).join("");
 }
@@ -9397,7 +9537,7 @@ function zhNext(){
  const q=zhMakeQ(zhQ.items[zhQ.i],forced);zhQ.q=q;zhQ.answered=false;zhQ.first=true;zhQ.i++;
  const head=`<div class="stats"><div class="stat">📖<b>${escapeHtml(zhQ.title)}</b></div><div class="stat">📝 題目<b>${zhQ.i}/${zhQ.items.length}</b></div><div class="stat">✅ 答對<b>${zhQ.ok}</b></div></div><div id="zhBattle" class="nozy"></div>`;
  const tagHtml=q.tag?`<div style="text-align:center"><span class="zh-qtag nozy">${q.tag}</span></div>`:"";
- const itemBar=`<div class="btl-items nozy"><button class="pet-help" onclick="petHelp('zh')">🐾 寵物幫忙</button><button onclick="battleUseItem('zh','hint')">🔍 提示(-1)</button><button onclick="battleUseItem('zh','skip')">⏭️ 跳題(-1)</button></div>`;
+ const itemBar=`<div class="btl-items nozy"><button class="pet-help" onclick="petHelp('zh')">🐾 寵物幫忙</button>${petUltBtnHTML('zh')}<button onclick="battleUseItem('zh','hint')">🔍 提示(-1)</button><button onclick="battleUseItem('zh','skip')">⏭️ 跳題(-1)</button></div>`;
  const foot=`${itemBar}<div id="zhFb" class="math-fb"></div><div style="text-align:center"><button id="zhNextBtn" class="hidden go-next" onclick="zhNext()">下一題 ➜</button> <button onclick="zhQuit()">⏹️ 回國語首頁</button></div>`;
  if(q.qtype==="typo"){
   box.innerHTML=`${head}${tagHtml}
@@ -10187,6 +10327,7 @@ function bossRender(hit,fbHtml){
   <div class="math-q">${q.html}</div>
   ${q.sayEn?`<div style="text-align:center"><button onclick="sayEn('${escapeHtml(q.sayEn).replace(/'/g,"\\'")}')">🔊 聽英文</button></div>`:""}
   <div class="math-a">${q.opts.map((o,i)=>`<button data-i="${i}" ${bossSt.answered?"disabled":""} onclick="bossPick(${i},this)">${o.l}</button>`).join("")}</div>
+  <div class="btl-items">${petUltBtnHTML("boss")}</div>
   <div id="bossFb" class="math-fb">${fbHtml||""}</div>
   <div style="text-align:center"><button id="bossNextBtn" class="${bossSt.answered?"":"hidden"} go-next" onclick="bossNext()">下一招 ➜</button></div>
  </div></div>`;
@@ -10205,6 +10346,7 @@ function bossPick(i,btn){
  const q=bossSt.q,ok=q.opts[i].v===q.ans;
  if(ok){
   bossSt.answered=true;bossSt.ok++;bossSt.combo++;bestCombo=Math.max(bestCombo,bossSt.combo);
+  petEnergy=Math.min(5,petEnergy+1);
   const sh=bossSt.shields[bossSt.cur];
   sh.hp=Math.max(0,sh.hp-1);
   score+=15;coins+=6;
@@ -10225,11 +10367,93 @@ function bossPick(i,btn){
 function bossWin(){
  coins+=30;score+=50;
  battleRecordWin(BOSS_MON.id);
+ chestAddKey(1,"打敗三科破盾大魔王");
  sfx("win");
  tryDrop();setTimeout(tryDrop,400);
  checkBadges();save();
  bossRender(true,"");
 }
+
+/* ==================== 🎁 神秘寶箱・扭蛋機 ==================== */
+const CHEST_RARES=[
+ {slot:"weapon",id:"dragon_blade",em:"⚔️",nm:"屠龍聖劍",rr:"SSR"},
+ {slot:"weapon",id:"star_staff",em:"🌟",nm:"星辰權杖",rr:"SSR"},
+ {slot:"weapon",id:"rainbow_bow",em:"🌈",nm:"彩虹神弓",rr:"SR"},
+ {slot:"acc",id:"halo",em:"😇",nm:"天使光環",rr:"SSR"},
+ {slot:"acc",id:"wings",em:"🪽",nm:"飛翔之翼",rr:"SR"},
+ {slot:"acc",id:"diamond_crown",em:"💎",nm:"鑽石皇冠",rr:"SSR"}
+];
+let chestData=(()=>{
+ try{
+  const o=JSON.parse(localStorage.getItem("wh_chest")||"null");
+  if(o&&typeof o==="object")return Object.assign({keys:1,opens:0,rares:[]},o);
+ }catch(e){}
+ return {keys:1,opens:0,rares:[]};
+})();
+function saveChest(){safeSet("wh_chest",JSON.stringify(chestData));}
+function chestAddKey(n,reason){
+ chestData.keys=(chestData.keys||0)+(n||1);
+ saveChest();renderChest();
+ if(reason)setTimeout(()=>showDrop(`🗝️ 獲得 ${n||1} 把寶箱鑰匙（${reason}）！`),900);
+}
+function renderChest(){
+ const box=document.getElementById("chestBox");if(!box)return;
+ const gotRares=CHEST_RARES.filter(r=>avatar.owned.includes(r.slot+":"+r.id));
+ box.innerHTML=`<div class="chest-hero nozy">
+  <div style="font-size:52px">🎁✨</div>
+  <div style="font-size:16px;margin:4px 0">目前擁有 <b>🗝️ ${chestData.keys||0} 把鑰匙</b>｜累計開箱 <b>${chestData.opens||0}</b> 次</div>
+  <div style="margin-top:8px">
+   <button onclick="chestOpen(true)" ${(chestData.keys||0)>0?"":"disabled"}>🗝️ 用鑰匙免費開箱 (${chestData.keys||0})</button>
+   <button onclick="chestOpen(false)">🪙 花 30 金幣抽一次</button>
+  </div>
+ </div>
+ <div class="small"><b>👑 寶箱限定傳說裝備收集（${gotRares.length} / ${CHEST_RARES.length}）</b>：抽到後直接放進「🧥 勇者衣櫥」！</div>
+ <div class="chest-grid nozy">${CHEST_RARES.map(r=>{
+  const has=avatar.owned.includes(r.slot+":"+r.id);
+  return `<div class="chest-it ${has?"got":"lock"}"><div style="font-size:28px">${has?r.em:"❓"}</div><div><b>${has?r.nm:"???"}</b></div><div class="small">${r.rr}・${has?"✅ 已收集":"未取得"}</div></div>`;
+ }).join("")}</div>`;
+}
+function chestOpen(useKey){
+ if(useKey){
+  if((chestData.keys||0)<=0)return niceAlert("還沒有寶箱鑰匙喔！完成「今天的任務」或打敗「三科破盾大魔王」就能拿到鑰匙！",{icon:"🗝️"});
+  chestData.keys--;
+ }else{
+  if(coins<30)return niceAlert(`金幣不夠喔！還差 ${30-coins} 🪙`,{icon:"🪙"});
+  coins-=30;
+ }
+ chestData.opens=(chestData.opens||0)+1;
+ const missingRares=CHEST_RARES.filter(r=>!avatar.owned.includes(r.slot+":"+r.id));
+ const roll=Math.random();
+ let title="",body="",icon="🎁";
+ if(missingRares.length&&roll<0.28){
+  const r=pick(missingRares);
+  avatar.owned.push(r.slot+":"+r.id);
+  if(!chestData.rares.includes(r.id))chestData.rares.push(r.id);
+  icon=r.em;title=`✨ 抽到 ${r.rr} 傳說裝備！`;
+  body=`恭喜獲得寶箱限定【${r.em} ${r.nm}】！\n已經自動收進「🧥 勇者衣櫥」，快去換上吧！`;
+ }else if(roll<0.55){
+  const g=pick([40,50,60,80]);coins+=g;
+  icon="💰";title="💰 金幣大獎！";body=`寶箱裡閃閃發光，獲得 +${g} 🪙 金幣！`;
+ }else if(roll<0.78){
+  const pks=shuffle(Object.keys(PARTS)).slice(0,2);pks.push("crystal");
+  pks.forEach(k=>parts[k]=(parts[k]||0)+1);
+  icon="💎";title="💎 稀有零件大禮包！";body=`獲得：${pks.map(k=>PARTS[k].em+PARTS[k].nm).join("、")}！`;
+ }else if(roll<0.9){
+  inventory.hint=(inventory.hint||0)+2;inventory.skip=(inventory.skip||0)+1;
+  icon="🎒";title="🎒 勇者道具禮包！";body="獲得：🔍 提示 ×2 ＋ ⏭️ 跳題 ×1！";
+ }else{
+  if(pet&&pet.type){pet.xp=(pet.xp||0)+30;pet.hunger=100;pet.happy=100;icon="🍰";title="🍰 寵物豪華經驗大餐！";body=`${pet.name} 吃得好開心！經驗值 +30 XP，飽足與心情全滿！`;}
+  else{coins+=50;icon="💰";title="💰 幸運金幣！";body="獲得 +50 🪙 金幣！";}
+ }
+ sfx("win");saveChest();save();renderChest();renderWardrobe();
+ niceAlert(body,{icon,title,ok:"太棒了！"});
+}
+const _origRender=render;
+render=function(){
+ _origRender();
+ try{renderChest();}catch(e){}
+ const eu=document.getElementById("enUltSlot");if(eu)eu.innerHTML=petUltBtnHTML("en");
+};
 
 render();
 sfxApply();
