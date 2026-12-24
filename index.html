@@ -1541,7 +1541,7 @@ html.kid main>footer{order:99}
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
 <div id="updBar">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v36</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v37</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -10411,9 +10411,12 @@ function bossGenQ(subj,grade){
  const mq=maRushGen("auto",g);
  return {subj,tag:`🔢 破數學盾（${GRADE_NM[g]}年級・心算）`,html:`<div style="font-size:34px;font-weight:bold;margin:8px 0">${mq.q}</div>`,opts:mq.opts.map(v=>({v:String(v),l:String(v)})),ans:String(mq.ans)};
 }
-function bossOpen(grade){
+let bossShieldCfg=Number(localStorage.getItem("wh_bossHp"))||5;
+function setBossShield(v){bossShieldCfg=Math.max(3,Math.min(10,Number(v)||5));safeSet("wh_bossHp",String(bossShieldCfg));if(bossSt)bossOpen(bossSt.grade,bossShieldCfg);}
+function bossOpen(grade,shHp){
  const g=Math.max(1,Math.min(6,Number(grade)||childGrade()||1));
- bossSt={grade:g,shields:[{id:"en",nm:"🔤 英文盾",hp:3,max:3},{id:"zh",nm:"📕 國語盾",hp:3,max:3},{id:"ma",nm:"🔢 數學盾",hp:3,max:3}],cur:0,ok:0,combo:0,q:null,answered:false};
+ const hp=Math.max(3,Math.min(10,Number(shHp)||bossShieldCfg||5));
+ bossSt={grade:g,shHp:hp,shields:[{id:"en",nm:"🔤 英文盾",hp,max:hp},{id:"zh",nm:"📕 國語盾",hp,max:hp},{id:"ma",nm:"🔢 數學盾",hp,max:hp}],cur:0,ok:0,combo:0,q:null,answered:false};
  document.getElementById("bossArena").classList.add("show");
  bossNext();
 }
@@ -10428,14 +10431,15 @@ function bossRender(hit,fbHtml){
  const totLeft=bossSt.shields.reduce((a,s)=>a+s.hp,0);
  const pct=Math.round(totLeft*100/totMax);
  const gBar=`<div class="wl-grades" style="justify-content:center;margin:6px 0">${[1,2,3,4,5,6].map(g=>`<button class="${g===bossSt.grade?"on":""}" onclick="bossOpen(${g})">${g===childGrade()?"⭐":""}${GRADE_NM[g]}年級</button>`).join("")}</div>`;
- const shHtml=`<div class="boss-shields">${bossSt.shields.map((s,idx)=>`<div class="boss-sh ${s.hp<=0?"broken":idx===bossSt.cur?"now":""}">${s.nm}<br>${s.hp<=0?"💥 已擊破":"🛡️".repeat(s.hp)}</div>`).join("")}</div>`;
+ const hpBar=`<div class="mrush-row" style="justify-content:center;margin:4px 0 6px"><span class="small">🛡️ 魔王血量：</span><select onchange="setBossShield(this.value)">${[[3,"每盾 3 題（共 9 題）"],[5,"每盾 5 題（共 15 題・標準）"],[8,"每盾 8 題（共 24 題・厚血）"],[10,"每盾 10 題（共 30 題・超強魔王）"]].map(([v,t])=>`<option value="${v}" ${bossSt.shHp===v?"selected":""}>${t}</option>`).join("")}</select></div>`;
+ const shHtml=`<div class="boss-shields">${bossSt.shields.map((s,idx)=>`<div class="boss-sh ${s.hp<=0?"broken":idx===bossSt.cur?"now":""}">${s.nm}<br>${s.hp<=0?"💥 已擊破":s.hp<=5?"🛡️".repeat(s.hp):`🛡️ × ${s.hp}`}</div>`).join("")}</div>`;
  if(totLeft<=0){
   box.innerHTML=`<div class="boss-wrap"><div class="panel" style="text-align:center">
    <h2>🏆 ${GRADE_NM[bossSt.grade]}年級・三科破盾大勝利！</h2>
    <div style="font-size:56px">🐲💥🎉</div>
-   <p>你成功擊破 <b>英文盾・國語盾・數學盾</b>，打敗了 <b>${BOSS_MON.nm}</b>！</p>
+   <p>你成功擊破 <b>英文盾・國語盾・數學盾</b>（共 ${totMax} 題），打敗了 <b>${BOSS_MON.nm}</b>！</p>
    <p><b>🎁 獲得勝利獎勵：+15 🪙 ＋ 雙倍掉落獎勵${bossSt.gotKey?" ＋ 🗝️ 今日首勝鑰匙":""}！</b></p>
-   ${gBar}
+   ${gBar}${hpBar}
    <button onclick="bossOpen(${bossSt.grade})">🔄 再戰 ${GRADE_NM[bossSt.grade]}年級魔王</button>
    <button style="background:var(--btn2);color:var(--btn2-text)" onclick="bossClose()">🏠 回首頁</button>
   </div></div>`;
@@ -10447,7 +10451,7 @@ function bossRender(hit,fbHtml){
    <h2 style="margin:0">🏰 三科破盾大魔王</h2>
    <button style="background:var(--btn2);color:var(--btn2-text);padding:6px 10px" onclick="bossClose()">✖️ 離開</button>
   </div>
-  ${gBar}
+  ${gBar}${hpBar}
   ${battleStageHTML(BOSS_MON,pct,bossSt.combo,!!hit)}
   ${shHtml}
   <div style="text-align:center"><span class="zh-qtag">${q.tag}</span></div>
