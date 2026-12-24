@@ -1463,7 +1463,7 @@ html.kid main>footer{order:99}
 <div id="msgBox" role="dialog" aria-modal="true" onclick="if(event.target===this)msgClose(null)"><div id="msgCard"><div id="msgIcon"></div><div id="msgTitle"></div><div id="msgBody"></div><input id="msgInput" type="text" class="nozy" maxlength="60" autocomplete="off"><div id="msgBtns"></div></div></div>
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="updBar">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v26</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v27</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -7774,7 +7774,7 @@ function zhLessonPage(box){
  <div class="unit-grid" style="margin-top:10px">
   <button onclick="zhGo('text',{id:'${l.id}'})"><span class="ue">📖</span>課文<span class="small">${zhTx(l.id)?`已圈 ${zhTxWords(l.id).length} 個詞`:"貼上課文、圈詞出題"}</span></button>
   <button onclick="zhGo('card',{id:'${l.id}',i:0})"><span class="ue">🃏</span>生字卡<span class="small">看字、聽音、讀語詞</span></button>
-  <button onclick="zhStart('${l.id}',{composite:true})"><span class="ue">🎮</span>綜合闖關 10 題<span class="small">選擇・是非・寫字・朗誦・聽寫</span></button>
+  <button onclick="zhStart('${l.id}',{composite:true})"><span class="ue">🎮</span>綜合闖關<span class="small">${zhTxWords(l.id).length?`含 ${zhTxWords(l.id).length} 個圈詞全手寫・混合題型`:"選擇・是非・寫字・朗誦・詞語手寫"}</span></button>
   <button onclick="zhStart('${l.id}',{composite:false})"><span class="ue">🔘</span>純選擇題 10 題<span class="small">快速練習：聽音、注音、填空</span></button>
   <button onclick="zhGo('write',{id:'${l.id}',i:0})"><span class="ue">✍️</span>寫寫看<span class="small">筆順動畫、田字格描寫</span></button>
   <button onclick="zhGo('wq',{id:'${l.id}',i:0})"><span class="ue">📝</span>寫詞語(批改)<span class="small">寫完幫你打星星</span></button>
@@ -8880,18 +8880,31 @@ function zhStart(id,opt){
  if(mixDue.length&&items.length>=10){items.splice(10-mixDue.length,mixDue.length,...mixDue);shuffle(items);}
  const canComp=!["bpmf","tone","shape","homo","punc"].includes(kind)&&!String(id).startsWith("tx:");
  const useComp=canComp&&(opt.composite!==undefined?!!opt.composite:!!zhLesson(id));
- let qPlan=null;
- if(useComp){
-  // 複合式題型配比（10 題）：選擇×3、是非×2、國字練習寫×2、圈詞朗誦×2、詞語手寫×1（依題數縮放）
-  const base=["choice","tf","write","read","choice","tf","read","write","choice","hwWord"];
-  qPlan=base.slice(0,items.length);
-  while(qPlan.length<items.length)qPlan.push("choice");
-  // 第 1 題保留選擇或是非暖身，其餘輕度洗牌讓每次都有新鮮感
-  qPlan=[qPlan[0],...shuffle(qPlan.slice(1))];
- }
  const lessonRef=zhLesson(id)||null;
  const txWs=lessonRef?zhTxWords(lessonRef.id):[];
  const readPool=lessonRef?[...new Set([...txWs,...zhReadItems(lessonRef)])]:[];
+ let qPlan=null;
+ if(useComp){
+  // 基礎題型（依本課生字，不硬性鎖死 10 題）：選擇×3、是非×2、國字練習寫×2、圈詞朗誦×2
+  const baseChars=items.slice(0,Math.min(items.length,9));
+  const baseTypes=["choice","tf","write","read","choice","tf","read","write","choice"].slice(0,baseChars.length);
+  const deck=baseChars.map((it,idx)=>({it,qtype:baseTypes[idx]}));
+  // 圈詞全部納入「詞語手寫」：有課文圈詞就全部出；沒圈詞則從本課詞語挑最多 3 個來手寫
+  const hwCandidates=txWs.filter(w=>/^[\u3400-\u9fff]{1,4}$/.test(w));
+  const fallbackWs=lessonRef?shuffle(zhWqItems(lessonRef).filter(w=>/^[\u3400-\u9fff]{2,4}$/.test(w))).slice(0,3):[];
+  const hwWords=hwCandidates.length?hwCandidates:fallbackWs;
+  const charMap=zhCharMap();
+  hwWords.forEach((w,idx)=>{
+   const matched=(lessonRef&&lessonRef.chars.find(c=>w.includes(c.c)))||charMap.get([...w][0])||baseChars[idx%baseChars.length];
+   deck.push({it:matched,qtype:"hwWord",word:w});
+  });
+  // 第 1 題保留選擇題暖身，其餘把圈詞手寫和其他題型自然穿插洗牌（不會連續一直寫）
+  const first=deck.shift();
+  const rest=shuffle(deck);
+  const finalDeck=[first,...rest];
+  items=finalDeck.map(x=>x.it);
+  qPlan=finalDeck.map(x=>({qtype:x.qtype,word:x.word||null}));
+ }
  zhQ={id,kind,title,items,i:0,ok:0,q:null,answered:false,first:true,composite:useComp,qPlan,lessonRef,readPool,usedWords:new Set()};
  zhView={page:"quiz"};
  zhNext();
@@ -8911,7 +8924,9 @@ function zhPickWordFor(c){
  }
  return c?c.c:"";
 }
-function zhMakeQ(item,forcedType){
+function zhMakeQ(item,planSpec){
+ const forcedType=planSpec&&typeof planSpec==="object"?planSpec.qtype:planSpec;
+ const forcedWord=planSpec&&typeof planSpec==="object"?planSpec.word:null;
  if(item&&item.t&&item.x)return zhExtraQ(item);
  const pool=zhPoolFor(item&&item.c?item:null);
  if(Array.isArray(item)){
@@ -8963,12 +8978,12 @@ function zhMakeQ(item,forcedType){
    say:targetW,key:c.c
   };
  }
- // 4. 📝 詞語手寫（聽音看注音寫詞語＋批改）
+ // 4. 📝 詞語手寫（聽音看注音寫詞語＋批改；若有指定圈詞則直接出該圈詞）
  if(forcedType==="hwWord"){
-  let targetW=zhPickWordFor(c);
-  if(!/^[\u3400-\u9fff]{2,3}$/.test(targetW))targetW=(c.w||[]).find(w=>/^[\u3400-\u9fff]{2,3}$/.test(w))||c.c;
+  let targetW=forcedWord||zhPickWordFor(c);
+  if(!/^[\u3400-\u9fff]{1,4}$/.test(targetW))targetW=(c.w||[]).find(w=>/^[\u3400-\u9fff]{2,4}$/.test(w))||c.c;
   return {
-   qtype:"hwWord",tag:"📝 詞語手寫",word:targetW,charObj:c,
+   qtype:"hwWord",tag:forcedWord?"📝 圈詞手寫":"📝 詞語手寫",word:targetW,charObj:c,
    say:targetW,key:c.c
   };
  }
