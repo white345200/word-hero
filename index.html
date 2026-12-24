@@ -662,6 +662,17 @@ button.go-next::before{content:"👉 "}
 .story-list button.locked{opacity:.5}
 .est-grid button.locked{opacity:.5}
 .ocr-pick{display:inline-block;background:var(--btn);color:var(--btn-text);font-weight:bold;border-radius:12px;padding:12px 18px;margin:4px;font-size:18px;cursor:pointer}
+.ocr-stage{margin:8px 0;text-align:center}
+.ocr-canvas-wrap{position:relative;display:inline-block;max-width:100%;border:2px solid var(--border);border-radius:10px;overflow:hidden;background:#222;touch-action:none}
+.ocr-canvas-wrap canvas{display:block;max-width:100%;max-height:46vh;cursor:crosshair}
+.ocr-bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:8px 0}
+.ocr-bar button,.ocr-bar select{margin:0;padding:7px 10px;font-size:13px;width:auto}
+.ocr-bar button.sec2{background:var(--btn2);color:var(--btn2-text)}
+.ocr-rows{display:grid;gap:6px;max-height:36vh;overflow:auto;padding:4px}
+.ocr-row{display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:5px 8px}
+.ocr-row.off{opacity:.45;border-style:dashed}
+.ocr-row input[type="text"]{margin:0;padding:5px 7px;font-size:14px;flex:1;min-width:0}
+.ocr-row input[type="checkbox"]{width:auto;margin:0;transform:scale(1.2)}
 .ocr-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:40vh;overflow:auto;padding:4px}
 .ocr-chips button{margin:0;padding:6px 10px;font-size:16px;background:var(--card2);color:var(--muted);border:2px dashed var(--border);border-radius:10px;text-decoration:line-through}
 .ocr-chips button.on{background:var(--card);color:var(--text);border:2px solid var(--btn);text-decoration:none}
@@ -938,7 +949,7 @@ html.kid main>footer{order:99}
 </div>
 <details open>
 <summary>➕ 輸入今天的單字</summary>
-<div><button type="button" style="background:var(--btn2);color:var(--btn2-text)" onclick="ocrOpen('today')">📷 拍照匯入單字</button><span class="small"> 拍課本或聯絡簿上的英文單字,自動認出來(要網路)</span></div>
+<div><button type="button" style="background:var(--btn2);color:var(--btn2-text)" onclick="ocrOpen('today')">📷 拍照匯入單字</button><span class="small"> 支援拍照裁切辨識，也可直接用手機「原況文字 / Google 鏡頭」複製單字表貼到下面（會自動清掉題號與音標）</span></div>
 <textarea id="todayInput" placeholder="每行一個單字,英文後面接中文,例如:&#10;apple 蘋果&#10;thank you 謝謝&#10;cat(單字庫已經有的字,只打英文就好)&#10;也可以一行打很多個:cat, dog, bird"></textarea>
 <div class="today-acts" style="align-items:center">
 <span class="small">新單字放到</span><select id="todayLevel"><option value="1">第1關</option><option value="2">第2關</option><option value="3">第3關</option><option value="4">第4關</option><option value="5">第5關</option></select><select id="todayGrade"><option value="1">一年級</option><option value="2">二年級</option><option value="3">三年級</option><option value="4">四年級</option><option value="5">五年級</option><option value="6">六年級</option></select>
@@ -1243,8 +1254,8 @@ html.kid main>footer{order:99}
 <button id="addWordBtn" onclick="addWord()">＋ 新增</button>
 <button id="cancelEditBtn" class="hidden" onclick="cancelEdit()">取消編輯</button>
 <hr>
-<label>批次匯入(每行 英文,中文)</label>
-<div><button type="button" style="background:var(--btn2);color:var(--btn2-text)" onclick="ocrOpen('bulk')">📷 拍照匯入單字</button><span class="small"> 認出英文後放進下面的格子,再補上中文</span></div>
+<label>批次匯入(支援「英文,中文」、或直接貼上手機複製的單字表)</label>
+<div><button type="button" style="background:var(--btn2);color:var(--btn2-text)" onclick="ocrOpen('bulk')">📷 拍照匯入單字</button><span class="small"> 拍單字表後可框選裁切辨識，或直接貼上手機複製的文字</span></div>
 <textarea id="bulk" rows="4" placeholder="apple,蘋果&#10;banana,香蕉"></textarea>
 <button onclick="importWords()">批次匯入</button>
 <hr>
@@ -1449,7 +1460,7 @@ html.kid main>footer{order:99}
 <div id="msgBox" role="dialog" aria-modal="true" onclick="if(event.target===this)msgClose(null)"><div id="msgCard"><div id="msgIcon"></div><div id="msgTitle"></div><div id="msgBody"></div><input id="msgInput" type="text" class="nozy" maxlength="60" autocomplete="off"><div id="msgBtns"></div></div></div>
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="updBar">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v24</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v25</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -3401,13 +3412,19 @@ async function deleteWord(i){
  const key=words[i].en.toLowerCase();delete review[key];words.splice(i,1);save();
 }
 function importWords(){
- let lines=document.getElementById("bulk").value.split("\n"),n=0;
- lines.forEach(line=>{let p=line.split(",");if(p.length>=2&&p[0].trim()&&p.slice(1).join(",").trim()){
-  const en=p[0].trim(),zh=p.slice(1).join(",").trim();
+ const raw=document.getElementById("bulk").value;
+ const items=smartParseVocab(raw);
+ let n=0,miss=0;
+ items.forEach(it=>{
+  if(it.bad||!it.en)return;
+  const en=it.en.trim(),zh=(it.zh||"").trim();
+  if(!zh){miss++;return;}
   if(!words.some(w=>w.en.toLowerCase()===en.toLowerCase())){
    words.push({en,zh,level:Number(document.getElementById("wordLevel").value),grade:Number(document.getElementById("wordGrade").value),category:guessCategory(en),correctCount:0});n++;
-  }}});
- document.getElementById("bulk").value="";save();niceAlert("成功匯入 "+n+" 組!");
+  }
+ });
+ document.getElementById("bulk").value="";save();
+ niceAlert("成功匯入 "+n+" 組!"+(miss?`\n(另有 ${miss} 個缺少中文意思已略過)`:""));
 }
 function exportBackup(){
   const curP=profiles.list.find(x=>x.id===currentProfile);
@@ -4991,21 +5008,46 @@ function todayWords(){
  return todayData.list.map(k=>m.get(k)).filter(Boolean);
 }
 function todayActive(){return todayOnly&&todayWords().length>0;}
-function parseTodayLines(txt){
+function smartStripNoise(line){
+ return String(line||"")
+  .replace(/[’‘`]/g,"'")
+  .replace(/^\s*(?:[\d①-⑳]+[.)、．:：]?\s*|[•·▪■□●○★☆\-–—]\s*)+/,"") // 去開頭題號或項目符號
+  .replace(/\/[^\/\n]{1,36}\//g," ") // 去 /ˈæp.əl/ 音標
+  .replace(/\[[^\]\n]{1,36}\]/g," ") // 去 [ˈæp.əl] 音標
+  .replace(/[(（]\s*(?:n|v|vt|vi|adj|adv|prep|pron|conj|int|phr|aux|art|num|pl|sing|名|動|形|副)\.?\s*[)）]/gi," ") // 去 (n.) (v.)
+  .replace(/\b(?:n|v|vt|vi|adj|adv|prep|pron|conj|int|phr|aux|art|num)\.\s*/gi," ")
+  .replace(/\s+/g," ").trim();
+}
+function smartParseVocab(txt){
+ const rawLines=String(txt||"").split(/\r?\n/).map(smartStripNoise).filter(Boolean);
  const out=[];
- txt.split(/\n/).map(x=>x.trim()).filter(Boolean).forEach(line=>{
-  line=line.replace(/[’‘]/g,"'");
-  if(!/[\u3400-\u9fff]/.test(line)&&/[,，、;；]/.test(line)){
-   line.split(/[,，、;；]/).map(x=>x.trim()).filter(Boolean).forEach(en=>out.push(/^[A-Za-z]/.test(en)?{en,zh:""}:{bad:en}));
-   return;
+ for(let i=0;i<rawLines.length;i++){
+  const line=rawLines[i];
+  if(/^(unit|lesson|page|part|chapter|review|vocabulary|words?|name|class|date|單字表?|生字)\b[\s.:：]*\d*$/i.test(line))continue;
+  const hasEn=/[A-Za-z]/.test(line),hasZh=/[\u3400-\u9fff]/.test(line);
+  // 兩行交替格式（iPhone 原況文字 / Google 鏡頭拍雙欄單字表最常見：一行英文、下一行中文）
+  if(hasEn&&!hasZh&&!/[,，、;；]/.test(line)&&i+1<rawLines.length&&!/[A-Za-z]/.test(rawLines[i+1])&&/[\u3400-\u9fff]/.test(rawLines[i+1])){
+   const en=line.replace(/[^A-Za-z0-9 '.\-?!]/g," ").replace(/\s+/g," ").trim();
+   const zh=rawLines[i+1].replace(/^[\s:：=\-–—.,，、]+|[\s.,，、]+$/g,"").trim();
+   if(en){out.push({en,zh});i++;continue;}
   }
-  const sep=line.match(/^([A-Za-z][^=:：\t]*?)\s*[=:：\t]\s*(.*[\u3400-\u9fff].*)$/);
-  if(sep){out.push({en:sep[1].trim().replace(/\s+/g," "),zh:sep[2].trim()});return;}
-  const m=line.match(/^([A-Za-z][A-Za-z0-9 '.\-?!]*?)\s*[,，=:：\t\/、]*\s*((?:[^\x00-\x7F]|[(]).*)?$/);
+  if(!hasZh&&/[,，、;；]/.test(line)){
+   line.split(/[,，、;；]/).map(x=>x.trim()).filter(Boolean).forEach(en=>out.push(/^[A-Za-z]/.test(en)?{en,zh:""}:{bad:en}));
+   continue;
+  }
+  // 中文在前、英文在後（例如：蘋果 apple）
+  if(hasEn&&hasZh&&line.search(/[\u3400-\u9fff]/)<line.search(/[A-Za-z]/)){
+   const mZh=line.match(/^([\u3400-\u9fff][^A-Za-z]*?)\s*[,，=:：\t\/、\-–—]*\s*([A-Za-z][A-Za-z0-9 '.\-?!]*)$/);
+   if(mZh){out.push({en:mZh[2].trim().replace(/\s+/g," "),zh:mZh[1].trim()});continue;}
+  }
+  const sep=line.match(/^([A-Za-z][^=:：\t,，]*?)\s*[=:：\t,，]\s*(.*[\u3400-\u9fff].*)$/);
+  if(sep){out.push({en:sep[1].trim().replace(/\s+/g," "),zh:sep[2].trim()});continue;}
+  const m=line.match(/^([A-Za-z][A-Za-z0-9 '.\-?!]*?)\s*[,，=:：\t\/、\-–—]*\s*((?:[^\x00-\x7F]|[(]).*)?$/);
   if(!m)out.push({bad:line});else out.push({en:m[1].trim().replace(/\s+/g," "),zh:(m[2]||"").trim()});
- });
+ }
  return out;
 }
+function parseTodayLines(txt){return smartParseVocab(txt);}
 function todayAddText(){
  const box=document.getElementById("todayInput");
  const items=parseTodayLines(box.value);
@@ -7069,41 +7111,148 @@ const OCR_STOP=new Set("a an the of to in on at is are am be it and or for with 
 let ocrSt=null;
 function ocrOpen(target){
  const T=OCR_T[target];if(!T||!document.getElementById(T.box))return;
- ocrSt={target,items:[],busy:false};
+ ocrSt={target,items:[],busy:false,img:null,rot:0,crop:null,prep:"adapt",langMode:(T.mode==="pair"?"eng":T.lang),raw:""};
  showModal(`<h2>📷 拍照匯入${T.nm}</h2>
- ${T.mode==="pair"?`<p class="small">適合拍課本的單字表、聯絡簿:<b>一行一個英文單字,後面(或前面)是中文意思</b>,例如「apple 蘋果」。只有英文也可以,單字庫有的字會自動帶中文。</p>`:""}
- <p class="small">把字拍清楚、拍正、光線要夠,一次拍一小塊比較準。照片只在這台裝置上辨識,不會上傳到別的地方;第一次用要下載辨識資料${/chi_tra/.test(T.lang)?"(含中文,大約十幾 MB)":""},需要網路。</p>
+ ${T.mode==="pair"?`<p class="small">💡 <b>小技巧：</b>拍照後請先用手指<b>框選單字那一塊</b>再按辨識，避開插圖與背景會準很多！<br>預設用「只認英文（最準）」並自動從單字庫補中文；若單字表很多新字，可改選「英中同時辨識」。</p>`:`<p class="small">拍照後可以先<b>旋轉</b>或用手指<b>框選要辨識的區域</b>再按辨識，準確率會高很多。</p>`}
  <div style="text-align:center">
   <label class="ocr-pick">📸 拍照<input type="file" accept="image/*" capture="environment" onchange="ocrFile(this)" hidden></label>
   <label class="ocr-pick">🖼️ 選照片<input type="file" accept="image/*" onchange="ocrFile(this)" hidden></label>
+ </div>
+ <div id="ocrStage" class="ocr-stage hidden">
+  <p class="small" style="margin:4px 0">👆 在照片上拖拉框選「單字區域」（不框則辨識整張）</p>
+  <div class="ocr-canvas-wrap"><canvas id="ocrPreview"></canvas></div>
+  <div class="ocr-bar">
+   <button type="button" class="sec2" onclick="ocrRotate()">🔄 旋轉 90°</button>
+   <button type="button" class="sec2" onclick="ocrResetCrop()">🔲 重設框選</button>
+   <select id="ocrPrepSel" onchange="if(ocrSt)ocrSt.prep=this.value">
+    <option value="adapt" selected>✨ 自動去陰影（推薦）</option>
+    <option value="contrast">🌗 一般對比增強</option>
+   </select>
+   ${T.mode==="pair"?`<select id="ocrLangSel" onchange="if(ocrSt)ocrSt.langMode=this.value">
+    <option value="eng" selected>🔤 只認英文（最準・自動配中文）</option>
+    <option value="eng+chi_tra">🔤+中 英中同時辨識</option>
+   </select>`:""}
+  </div>
+  <button type="button" id="ocrRunBtn" onclick="ocrRun()">🔍 開始辨識這個區域</button>
  </div>
  <div id="ocrMsg" class="small" style="text-align:center;min-height:22px;margin:8px 0"></div>
  <div id="ocrOut"></div>
  <div style="text-align:center;margin-top:10px"><button id="ocrUse" class="hidden" onclick="ocrUse()">✅ 放進輸入框</button><button style="background:var(--btn2);color:var(--btn2-text)" onclick="closeModal()">關閉</button></div>`);
 }
-function ocrPrep(img){ // 縮到合適大小、轉灰階、拉高對比
- const max=1800,sc=Math.min(1,max/Math.max(img.width,img.height))*(Math.max(img.width,img.height)<900?2:1);
- const c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
- const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
- try{const d=x.getImageData(0,0,c.width,c.height),p=d.data;let sum=0;
-  for(let i=0;i<p.length;i+=4){const g=p[i]*.3+p[i+1]*.59+p[i+2]*.11;p[i]=g;sum+=g;}
-  const avg=sum/(p.length/4);
-  for(let i=0;i<p.length;i+=4){let g=(p[i]-avg)*1.5+avg+12;g=g<0?0:g>255?255:g;p[i]=p[i+1]=p[i+2]=g;}
-  x.putImageData(d,0,0);}catch(e){}
+function ocrRotatedCanvas(img,rot){
+ const odd=rot%180!==0;
+ const c=document.createElement("canvas");
+ c.width=odd?img.height:img.width;c.height=odd?img.width:img.height;
+ const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
+ x.translate(c.width/2,c.height/2);x.rotate(rot*Math.PI/180);
+ x.drawImage(img,-img.width/2,-img.height/2);
  return c;
+}
+function ocrDrawPreview(){
+ if(!ocrSt||!ocrSt.img)return;
+ const cv=document.getElementById("ocrPreview");if(!cv)return;
+ const rotCv=ocrRotatedCanvas(ocrSt.img,ocrSt.rot);
+ const maxW=640,sc=Math.min(1,maxW/Math.max(rotCv.width,rotCv.height));
+ cv.width=Math.max(1,Math.round(rotCv.width*sc));cv.height=Math.max(1,Math.round(rotCv.height*sc));
+ const x=cv.getContext("2d");
+ x.drawImage(rotCv,0,0,cv.width,cv.height);
+ if(ocrSt.crop){
+  const r=ocrSt.crop;
+  const rx=r.x*cv.width,ry=r.y*cv.height,rw=r.w*cv.width,rh=r.h*cv.height;
+  x.fillStyle="rgba(0,0,0,0.45)";
+  x.fillRect(0,0,cv.width,ry);
+  x.fillRect(0,ry+rh,cv.width,cv.height-ry-rh);
+  x.fillRect(0,ry,rx,rh);
+  x.fillRect(rx+rw,ry,cv.width-rx-rw,rh);
+  x.strokeStyle="#ffd76b";x.lineWidth=3;x.strokeRect(rx,ry,rw,rh);
+ }
+}
+function ocrBindCrop(){
+ const cv=document.getElementById("ocrPreview");if(!cv||cv._ocrBound)return;
+ cv._ocrBound=true;
+ let drag=null;
+ const pt=e=>{const b=cv.getBoundingClientRect();return {x:Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)),y:Math.max(0,Math.min(1,(e.clientY-b.top)/b.height))};};
+ cv.addEventListener("pointerdown",e=>{if(!ocrSt||!ocrSt.img)return;cv.setPointerCapture(e.pointerId);drag=pt(e);ocrSt.crop={x:drag.x,y:drag.y,w:0,h:0};ocrDrawPreview();});
+ cv.addEventListener("pointermove",e=>{if(!drag||!ocrSt)return;const p=pt(e);ocrSt.crop={x:Math.min(drag.x,p.x),y:Math.min(drag.y,p.y),w:Math.abs(p.x-drag.x),h:Math.abs(p.y-drag.y)};ocrDrawPreview();});
+ const end=()=>{if(!drag||!ocrSt)return;drag=null;if(ocrSt.crop&&(ocrSt.crop.w<0.04||ocrSt.crop.h<0.04))ocrSt.crop=null;ocrDrawPreview();};
+ cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+}
+function ocrRotate(){if(!ocrSt||!ocrSt.img)return;ocrSt.rot=(ocrSt.rot+90)%360;ocrSt.crop=null;ocrDrawPreview();}
+function ocrResetCrop(){if(!ocrSt)return;ocrSt.crop=null;ocrDrawPreview();}
+function ocrPrep(img,rot,crop,mode){ // 裁切、旋轉、放大並做局部自適應二值化（去陰影）或高對比
+ const rotCv=ocrRotatedCanvas(img,rot||0);
+ const sx=crop?Math.round(crop.x*rotCv.width):0,sy=crop?Math.round(crop.y*rotCv.height):0;
+ const sw=crop?Math.max(10,Math.round(crop.w*rotCv.width)):rotCv.width;
+ const sh=crop?Math.max(10,Math.round(crop.h*rotCv.height)):rotCv.height;
+ const maxDim=2000,longest=Math.max(sw,sh);
+ const sc=longest<900?Math.min(2.2,maxDim/longest):Math.min(1,maxDim/longest);
+ const w=Math.max(1,Math.round(sw*sc)),h=Math.max(1,Math.round(sh*sc));
+ const c=document.createElement("canvas");c.width=w;c.height=h;
+ const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(rotCv,sx,sy,sw,sh,0,0,w,h);
+ try{
+  const d=x.getImageData(0,0,w,h),p=d.data,n=w*h;
+  const gray=new Uint8Array(n);
+  let sum=0;
+  for(let i=0,j=0;i<p.length;i+=4,j++){const g=Math.round(p[i]*0.299+p[i+1]*0.587+p[i+2]*0.114);gray[j]=g;sum+=g;}
+  if(mode==="adapt"){
+   // Integral-image 局部平均自適應二值化：有效消除手機拍照的左右陰影與淺色表格底紋
+   const S=new Float64Array((w+1)*(h+1)),W=w+1;
+   for(let y=1;y<=h;y++){
+    let row=0;
+    for(let xx=1;xx<=w;xx++){row+=gray[(y-1)*w+(xx-1)];S[y*W+xx]=S[(y-1)*W+xx]+row;}
+   }
+   const rad=Math.max(12,Math.min(28,Math.round(Math.min(w,h)/34))),C=11;
+   for(let y=0;y<h;y++){
+    const y1=Math.max(0,y-rad),y2=Math.min(h-1,y+rad);
+    for(let xx=0;xx<w;xx++){
+     const x1=Math.max(0,xx-rad),x2=Math.min(w-1,xx+rad);
+     const cnt=(x2-x1+1)*(y2-y1+1);
+     const mean=(S[(y2+1)*W+(x2+1)]-S[y1*W+(x2+1)]-S[(y2+1)*W+x1]+S[y1*W+x1])/cnt;
+     const v=gray[y*w+xx]<mean-C?0:255;
+     const idx=(y*w+xx)*4;p[idx]=p[idx+1]=p[idx+2]=v;
+    }
+   }
+  }else{
+   const avg=sum/n;
+   for(let i=0,j=0;i<p.length;i+=4,j++){let g=(gray[j]-avg)*1.6+avg+10;g=g<0?0:g>255?255:g;p[i]=p[i+1]=p[i+2]=g;}
+  }
+  x.putImageData(d,0,0);
+ }catch(e){}
+ return c;
+}
+function ocrFixDigitsInEn(t){
+ // 修正單字內常見 OCR 數字誤判（例如 app1e → apple、b00k → book）
+ return String(t||"").replace(/([A-Za-z])([01|5])(?=[A-Za-z])/g,(_,a,b)=>a+({"0":"o","1":"l","|":"l","5":"s"}[b]||b))
+  .replace(/(?<=[A-Za-z])([01|5])\b/g,m=>({"0":"o","1":"l","|":"l","5":"s"}[m]||m));
+}
+function ocrFuzzyFix(en){
+ const low=en.toLowerCase();
+ if(words.some(w=>w.en.toLowerCase()===low))return {en,fixed:false};
+ if(low.includes(" ")||low.length<4)return {en,fixed:false};
+ const maxD=low.length>=7?2:1;
+ let best=null,bestD=maxD+1,ties=0;
+ for(const w of words){
+  const t=w.en.toLowerCase();
+  if(t.includes(" ")||Math.abs(t.length-low.length)>1)continue;
+  const d=editDist(low,t);
+  if(d<bestD){bestD=d;best=w.en;ties=1;}
+  else if(d===bestD)ties++;
+ }
+ if(best&&bestD<=maxD&&ties===1)return {en:best,fixed:true};
+ return {en,fixed:false};
 }
 function ocrParse(text,mode){
  const out=[],add=v=>{if(v&&!out.includes(v)&&out.length<80)out.push(v);};
  if(mode==="tx"){String(text).split(/\n/).forEach(line=>{line=zhTxClean(line.replace(/[^\u3400-\u9fff，。！？、：；「」『』（）,.!?:;]/g,""));if((line.match(/[\u3400-\u9fff]/g)||[]).length>=2&&out.length<80)out.push(line);});return out;}
  if(mode==="zh"){String(text).split(/\n/).forEach(line=>{line.replace(/\s+/g,"").split(/[^\u3400-\u9fff]+/).forEach(seg=>{if([...seg].length>=1&&[...seg].length<=30)add(seg);});});return out;}
- if(mode==="line"){String(text).split(/\n/).forEach(l=>{l=l.replace(/[^A-Za-z0-9'’,.!?\- ]+/g," ").replace(/\s+/g," ").trim();if((l.match(/[A-Za-z]{2,}/g)||[]).length>=2)add(l);});return out;}
- (String(text).match(/[A-Za-z][A-Za-z'’\-]*/g)||[]).forEach(w=>{w=w.replace(/’/g,"'").replace(/^['\-]+|['\-]+$/g,"").toLowerCase();
+ if(mode==="line"){String(text).split(/\n/).forEach(l=>{l=ocrFixDigitsInEn(l).replace(/[^A-Za-z0-9'’,.!?\- ]+/g," ").replace(/\s+/g," ").trim();if((l.match(/[A-Za-z]{2,}/g)||[]).length>=2)add(l);});return out;}
+ (ocrFixDigitsInEn(String(text)).match(/[A-Za-z][A-Za-z'’\-]*/g)||[]).forEach(w=>{w=w.replace(/’/g,"'").replace(/^['\-]+|['\-]+$/g,"").toLowerCase();
   if(w.length>=2&&!OCR_STOP.has(w)&&/[aeiouy]/.test(w)&&!/(.)\1\1/.test(w))add(w);});
  return out;
 }
 const OCR_POS=/\s+(n|v|vt|vi|adj|adv|prep|pron|conj|int|phr|aux|art|num)\.?$/i;
 function ocrCleanEn(t){
- t=String(t).replace(/[’‘`]/g,"'").replace(/[^A-Za-z' \-]+/g," ").replace(/\s+/g," ").trim().replace(/^['\-]+|['\-]+$/g,"");
+ t=ocrFixDigitsInEn(t).replace(/[’‘`]/g,"'").replace(/[^A-Za-z' \-]+/g," ").replace(/\s+/g," ").trim().replace(/^['\-]+|['\-]+$/g,"");
  for(let k=0;k<2;k++)t=t.replace(OCR_POS,"").trim();
  return t;
 }
@@ -7115,20 +7264,24 @@ function ocrOkWord(en){const w=en.toLowerCase();
  if(en.split(" ").length>4||en.length>30)return false;
  return /[aeiouy]/i.test(en)&&!/(.)\1\1/.test(w);
 }
-function ocrParsePairs(text){ // 一行:英文單字 + 中文意思(順序哪個在前都可以)
+function ocrParsePairs(text){ // 一行:英文單字 + 中文意思(順序哪個在前都可以，支援去音標與模糊修正)
  const out=[],seen=new Set();
- const add=(en,zh)=>{en=ocrCleanEn(en);zh=ocrCleanZh(zh||"");if(!ocrOkWord(en))return;const k=en.toLowerCase();
+ const add=(en,zh)=>{
+  en=ocrCleanEn(en);zh=ocrCleanZh(zh||"");if(!ocrOkWord(en))return;
+  const fx=ocrFuzzyFix(en);en=fx.en;
+  const k=en.toLowerCase();
   if(seen.has(k)){const o=out.find(x=>x.en.toLowerCase()===k);if(o&&!o.zh&&zh)o.zh=zh;return;}
-  if(out.length<80){seen.add(k);out.push({en,zh});}};
+  if(out.length<80){seen.add(k);out.push({en,zh,fixed:fx.fixed});}
+ };
  const C="\\u3400-\\u9fff";
  const reEnZh=new RegExp(`([A-Za-z][A-Za-z'’\\- ]*)(?:\\s*[\\(\\[（][A-Za-z.\\s]{0,8}[\\)\\]）])?[\\s:：=\\-–—.,，、]*([${C}][${C}\\s，、;；/()（）]*)?`,"g");
  const reZhEn=new RegExp(`([${C}][${C}\\s，、;；/()（）]*)[\\s:：=\\-–—.,，、]*([A-Za-z][A-Za-z'’\\- ]*)`,"g");
  String(text).split(/\n/).forEach(line=>{
-  line=line.replace(/^\s*[\d①-⑳]+[.)、．]?\s*/,"").trim();if(!line)return;
-  if(/^(unit|lesson|page|part|chapter|review|name|class|date)\b[\s.:：]*\d*/i.test(line)&&/^\S+[\s.:：]*(\d|$)/.test(line))return; // 標題列(Unit 3…)不是單字
+  line=smartStripNoise(line);if(!line)return;
+  if(/^(unit|lesson|page|part|chapter|review|vocabulary|words?|name|class|date)\b[\s.:：]*\d*/i.test(line)&&/^\S+[\s.:：]*(\d|$)/.test(line))return;
   const iE=line.search(/[A-Za-z]/),iC=line.search(/[\u3400-\u9fff]/);
   if(iE<0)return;
-  if(iC<0){ // 這一行沒有中文:可能是一行好幾個單字,也可能是片語(thank you)
+  if(iC<0){
    const whole=ocrCleanEn(line),tk=whole.split(" ").filter(Boolean),inBank=t=>words.some(w=>w.en.toLowerCase()===t.toLowerCase());
    if(tk.length>=2&&!inBank(whole)&&(tk.length>=3||tk.every(inBank))){ocrParse(line,"word").forEach(v=>add(v,""));return;}
   }
@@ -7138,45 +7291,75 @@ function ocrParsePairs(text){ // 一行:英文單字 + 中文意思(順序哪個
  });
  return out;
 }
+function ocrEditItem(i,field,val){if(!ocrSt||!ocrSt.items[i])return;ocrSt.items[i][field]=val;}
 function ocrRender(){
  const o=document.getElementById("ocrOut"),T=OCR_T[ocrSt.target];if(!o)return;
  const on=ocrSt.items.filter(x=>x.on).length;
  const pair=T.mode==="pair",noZh=pair?ocrSt.items.filter(x=>x.on&&!ocrZhOf(x)).length:0;
- o.innerHTML=ocrSt.items.length?`<p class="small">認出 ${ocrSt.items.length} 個,點一下可以取消不要的(灰色=不要)。放進輸入框以後還可以再修改。${noZh?`<br>⚠️ 有 ${noZh} 個沒有認到中文(標 ❓),放進輸入框後請在英文後面補上中文。`:""}</p>
- <div class="ocr-chips nozy">${ocrSt.items.map((x,i)=>{const zh=pair?ocrZhOf(x):"";
-  return `<button class="${x.on?"on":""}" onclick="ocrTog(${i})">${escapeHtml(x.v)}${pair?`<small> ${zh?escapeHtml(zh)+(x.zh?"":" 📚"):"❓"}</small>`:""}</button>`;}).join("")}</div>${pair?`<p class="small">📚 = 照片沒認到中文,用單字庫裡的中文。</p>`:""}`:"";
+ let html="";
+ if(ocrSt.items.length){
+  html+=`<p class="small">認出 <b>${ocrSt.items.length}</b> 個（可直接修改文字或取消勾選）。${noZh?`<br>⚠️ 有 ${noZh} 個沒有中文，可以直接在右邊格子補填。`:""}</p>`;
+  if(pair){
+   html+=`<div class="ocr-rows nozy">`+ocrSt.items.map((x,i)=>{
+    const zh=ocrZhOf(x);
+    return `<div class="ocr-row ${x.on?"":"off"}"><input type="checkbox" ${x.on?"checked":""} onchange="ocrTog(${i})"><input type="text" value="${escapeHtml(x.v)}" placeholder="英文" oninput="ocrEditItem(${i},'v',this.value)"><input type="text" value="${escapeHtml(zh)}" placeholder="中文意思" oninput="ocrEditItem(${i},'zh',this.value)">${x.fixed?'<span title="已依單字庫自動修正拼字">✨</span>':""}</div>`;
+   }).join("")+`</div>`;
+  }else{
+   html+=`<div class="ocr-chips nozy">${ocrSt.items.map((x,i)=>`<button class="${x.on?"on":""}" onclick="ocrTog(${i})">${escapeHtml(x.v)}</button>`).join("")}</div>`;
+  }
+ }
+ if(ocrSt.raw){
+  html+=`<details style="margin-top:6px"><summary class="small">🔎 查看原始辨識文字（除錯用）</summary><textarea class="nozy" rows="4" readonly style="font-size:12px">${escapeHtml(ocrSt.raw)}</textarea></details>`;
+ }
+ o.innerHTML=html;
  const b=document.getElementById("ocrUse");if(b){b.classList.toggle("hidden",!on);b.textContent=`✅ 把 ${on} 個放進輸入框`;}
 }
 function ocrZhOf(x){if(x.zh)return x.zh;const kn=words.find(w=>w.en.toLowerCase()===x.v.toLowerCase());return kn?kn.zh:"";}
 function ocrTog(i){ocrSt.items[i].on=!ocrSt.items[i].on;ocrRender();}
 async function ocrFile(inp){
  const f=inp.files&&inp.files[0];inp.value="";if(!f||!ocrSt||ocrSt.busy)return;
- const T=OCR_T[ocrSt.target],msg=document.getElementById("ocrMsg");
- ocrSt.busy=true;
- if(!window.Tesseract){msg.textContent="⏳ 下載辨識引擎中…";await ensureTesseract();}
- if(!window.Tesseract){ocrSt.busy=false;msg.innerHTML=`<span class="ngt">辨識引擎無法載入,請確認網路連線後再試。</span>`;return;}
- msg.textContent="⏳ 準備中…";
+ const msg=document.getElementById("ocrMsg");
+ msg.textContent="⏳ 載入照片中…";
  try{
-  const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=URL.createObjectURL(f);});
-  const cv=ocrPrep(img);URL.revokeObjectURL(img.src);
-  const r=await Tesseract.recognize(cv,T.lang,{logger:m=>{const el=document.getElementById("ocrMsg");if(el&&m&&m.status)el.textContent=`⏳ ${m.status==="recognizing text"?"辨識中":"下載辨識資料"}… ${Math.round((m.progress||0)*100)}%`;}});
+  const url=URL.createObjectURL(f);
+  const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=url;});
+  URL.revokeObjectURL(url);
+  ocrSt.img=img;ocrSt.rot=0;ocrSt.crop=null;
+  document.getElementById("ocrStage").classList.remove("hidden");
+  ocrBindCrop();ocrDrawPreview();
+  msg.innerHTML=`<span class="tip">👆 照片已載入！請先拖拉框選單字範圍（或旋轉），再按「🔍 開始辨識這個區域」。</span>`;
+ }catch(e){msg.innerHTML=`<span class="ngt">照片無法讀取，請重拍或換一張照片。</span>`;}
+}
+async function ocrRun(){
+ if(!ocrSt||!ocrSt.img||ocrSt.busy)return;
+ const T=OCR_T[ocrSt.target],msg=document.getElementById("ocrMsg"),btn=document.getElementById("ocrRunBtn");
+ ocrSt.busy=true;if(btn)btn.disabled=true;
+ if(!window.Tesseract){msg.textContent="⏳ 下載辨識引擎中…";await ensureTesseract();}
+ if(!window.Tesseract){ocrSt.busy=false;if(btn)btn.disabled=false;msg.innerHTML=`<span class="ngt">辨識引擎無法載入,請確認網路連線後再試。</span>`;return;}
+ msg.textContent="⏳ 處理影像並辨識中…";
+ try{
+  const cv=ocrPrep(ocrSt.img,ocrSt.rot,ocrSt.crop,ocrSt.prep||"adapt");
+  const lang=T.mode==="pair"?(ocrSt.langMode||"eng"):T.lang;
+  const r=await Tesseract.recognize(cv,lang,{logger:m=>{const el=document.getElementById("ocrMsg");if(el&&m&&m.status)el.textContent=`⏳ ${m.status==="recognizing text"?"辨識中":"下載辨識資料"}… ${Math.round((m.progress||0)*100)}%`;}});
   if(!ocrSt)return;
+  ocrSt.raw=(r&&r.data&&r.data.text||"").trim();
   let got;
-  if(T.mode==="pair"){got=ocrParsePairs(r.data.text);
-   got.forEach(g=>{const o=ocrSt.items.find(x=>x.v.toLowerCase()===g.en.toLowerCase());if(o){if(!o.zh&&g.zh)o.zh=g.zh;}else ocrSt.items.push({v:g.en,zh:g.zh,on:true});});
-  }else{got=ocrParse(r.data.text,T.mode);const have=new Set(ocrSt.items.map(x=>x.v));
+  if(T.mode==="pair"){got=ocrParsePairs(ocrSt.raw);
+   got.forEach(g=>{const o=ocrSt.items.find(x=>x.v.toLowerCase()===g.en.toLowerCase());if(o){if(!o.zh&&g.zh)o.zh=g.zh;}else ocrSt.items.push({v:g.en,zh:g.zh,on:true,fixed:!!g.fixed});});
+  }else{got=ocrParse(ocrSt.raw,T.mode);const have=new Set(ocrSt.items.map(x=>x.v));
    got.forEach(v=>{if(!have.has(v))ocrSt.items.push({v,on:true});});}
-  cnt.ocr=(cnt.ocr||0)+1;localStorage.setItem("wh_cnt",JSON.stringify(cnt));
+  cnt.ocr=(cnt.ocr||0)+1;safeSet("wh_cnt",JSON.stringify(cnt));
   const el=document.getElementById("ocrMsg");
-  if(el)el.innerHTML=got.length?`<span class="okt">✅ 這張照片認出 ${got.length} 個。可以再拍一張繼續加。</span>`:`<span class="ngt">這張照片沒有認出${T.nm}。試試看拍近一點、拍正一點、光線亮一點。</span>`;
+  if(el)el.innerHTML=got.length?`<span class="okt">✅ 這區域認出 ${got.length} 個！可以框選下一塊繼續加，或直接修改後放進輸入框。</span>`:`<span class="ngt">這區域沒有認出${T.nm}。試試看：① 框小一點只框單字 ② 切換「一般對比」或「英中同時辨識」③ 用手機相簿複製文字直接貼上。</span>`;
   ocrRender();
- }catch(e){const el=document.getElementById("ocrMsg");if(el)el.innerHTML=`<span class="ngt">辨識失敗(可能是沒有網路,或照片打不開)。</span>`;}
+ }catch(e){const el=document.getElementById("ocrMsg");if(el)el.innerHTML=`<span class="ngt">辨識失敗（可能是沒有網路，或下載辨識語言檔逾時）。</span>`;}
  if(ocrSt)ocrSt.busy=false;
+ if(btn)btn.disabled=false;
 }
 function ocrUse(){
  const T=OCR_T[ocrSt.target],box=document.getElementById(T.box);if(!box)return closeModal();
- const sel=ocrSt.items.filter(x=>x.on),add=sel.map(x=>x.v);
- const lines=T.mode==="pair"?sel.map(x=>{const zh=ocrZhOf(x);return ocrSt.target==="bulk"?x.v+","+zh:(zh?x.v+" "+zh:x.v);}):add;
+ const sel=ocrSt.items.filter(x=>x.on&&x.v.trim()),add=sel.map(x=>x.v.trim());
+ const lines=T.mode==="pair"?sel.map(x=>{const v=x.v.trim(),zh=ocrZhOf(x).trim();return ocrSt.target==="bulk"?v+","+zh:(zh?v+" "+zh:v);}):add;
  box.value=(box.value.trim()?box.value.replace(/\s+$/,"")+"\n":"")+lines.join("\n");
  const d=box.closest("details");if(d)d.open=true;
  closeModal();box.focus();box.scrollIntoView({block:"center",behavior:"smooth"});
