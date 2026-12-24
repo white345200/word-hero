@@ -1461,7 +1461,16 @@ html.kid main>footer{order:99}
 <div class="wl-grades" id="mathGrades"></div>
 <h3 id="mathSem1H">📗 一年級上學期</h3><div class="unit-grid" id="mathUnits1"></div>
 <h3 id="mathSem2H">📘 一年級下學期</h3><div class="unit-grid" id="mathUnits2"></div>
-<h3>✍️ 作答方式與變化題型</h3>
+<h3>✍️ 作答方式、題數與變化題型</h3>
+<div class="mrush-row nozy" style="margin-bottom:8px">
+ <span class="small">📝 每次題數（可調多題當模擬考）：</span>
+ <select id="mathLenSel" onchange="setMathLen(this.value)">
+  <option value="10">10 題（標準）</option>
+  <option value="15">15 題（加強）</option>
+  <option value="20">20 題（複習考）</option>
+  <option value="30">30 題（模擬考）</option>
+ </select>
+</div>
 <label class="chk nozy" style="margin-bottom:6px"><input type="checkbox" id="mathMixChk" onchange="setMathMix(this.checked)"> 🎲 混合趣味題型（穿插 🕵️ 幫怪獸抓錯是非題 ＋ ⚖️ 天平比大小）</label>
 <div class="hw-modes">
 <button id="mathAnsChoice" onclick="setMathAns('choice')">🔘 選擇題</button>
@@ -1532,7 +1541,7 @@ html.kid main>footer{order:99}
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
 <div id="updBar">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v33</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v34</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -6966,6 +6975,8 @@ function mathPlan(us,n,wt){const plan=[];while(us.length&&plan.length<n)plan.pus
 function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
 let mathMixFlag=localStorage.getItem("wh_maMix")!=="0";
 function setMathMix(on){mathMixFlag=!!on;safeSet("wh_maMix",mathMixFlag?"1":"0");}
+let mathLenCfg=Number(localStorage.getItem("wh_maLen"))||10;
+function setMathLen(v){mathLenCfg=Math.max(10,Math.min(30,Number(v)||10));safeSet("wh_maLen",String(mathLenCfg));}
 function mathGenCatchErr(g){
  g=Number(g)||childGrade()||1;
  let a,b,op,real,shown,trap="";
@@ -7032,30 +7043,32 @@ function mathRenderBattle(hit){
 }
 function mathStart(id,opt){
  opt=opt||{};
+ const targetN=opt.mix?10:(Number(opt.len)||mathLenCfg||10);
  let unit=MATH_UNITS.find(u=>u.id===id),plan=null;
  if(id==="due"){const du=mathDueUnits().slice(0,5);if(!du.length){showDrop("🎉 今天沒有要複習的單元");return;}
-  unit={id:"due",em:"📅",nm:"今天的複習",g:0,dyn:true};plan=mathPlan(du,10);}
+  unit={id:"due",em:"📅",nm:"今天的複習",g:0,dyn:true};plan=mathPlan(du,targetN);}
  else if(id==="exam"){const us=examMaUnits();if(!us.length){showDrop("還沒有設定考試範圍");return;}
   unit={id:"exam",em:"📝",nm:exam.name+"複習",g:0,dyn:true};
-  plan=mathPlan(us,10,u=>{const p=exam.prog.m[u.id]||[0,0],t=p[0]+p[1];return 1+(t?0:2)+(t?p[1]/t*4:0);});}
- else if(id==="wrong"){const w=wbMaUnits(10);if(!w.length){showDrop("🎉 錯題本是空的!");return;}
+  plan=mathPlan(us,targetN,u=>{const p=exam.prog.m[u.id]||[0,0],t=p[0]+p[1];return 1+(t?0:2)+(t?p[1]/t*4:0);});}
+ else if(id==="wrong"){const w=wbMaUnits(targetN);if(!w.length){showDrop("🎉 錯題本是空的!");return;}
   unit={id:"wrong",em:"📒",nm:"錯題本再挑戰",g:0,dyn:true};plan=shuffle(w);}
  else if(unit&&opt.mix&&!/^mix/.test(id)){const wb=wbMaUnits(2,true),du=mathDueUnits().filter(u=>u.id!==id).slice(0,3-wb.length);
   if(du.length||wb.length)plan=shuffle([...Array(10-du.length-wb.length).fill(unit),...du,...wb]);}
  if(!unit)return;
- // 若開啟「混合趣味題型」，在一般單元 10 題中自然穿插 2 題抓錯是非＋2 題天平比大小
+ // 若開啟「混合趣味題型」，依總題數按比例穿插「抓錯是非」與「天平比大小」
  if(mathMixFlag&&id!=="wrong"){
-  const basePlan=plan?plan.slice():Array(10).fill(unit);
+  const basePlan=plan?plan.slice():Array(targetN).fill(unit);
   const g=unit.g||childGrade()||1;
   if(basePlan.length>=8){
    const uTf={id:unit.id,em:"🕵️",nm:"幫怪獸抓錯",g,gen:()=>mathGenCatchErr(g)};
    const uCmp={id:unit.id,em:"⚖️",nm:"天平比大小",g,gen:()=>mathGenCompare(g)};
-   basePlan[2]=uTf;basePlan[5]=uCmp;basePlan[7]=uTf;basePlan[9]=uCmp;
+   for(let k=2;k<basePlan.length;k+=5)basePlan[k]=uTf;
+   for(let k=4;k<basePlan.length;k+=5)basePlan[k]=uCmp;
    plan=basePlan;
   }
  }
  const mon=pickSubjectMon("ma",unit.g||childGrade());
- mathState={unit,plan,per:{},src:unit,i:0,ok:0,combo:0,mon,total:plan?Math.min(10,plan.length):10,q:null,answered:false,typed:""};
+ mathState={unit,plan,per:{},src:unit,i:0,ok:0,combo:0,mon,total:plan?plan.length:targetN,q:null,answered:false,typed:""};
  document.getElementById("mathSetup").classList.add("hidden");
  document.getElementById("mathResult").classList.add("hidden");
  document.getElementById("mathRushPlay").classList.add("hidden");
@@ -7185,6 +7198,7 @@ function maRushRenderBest(){
  const best=Object.entries(maRushRec).map(([k,v])=>`${k}秒最高 ${v} 題`).join("・");
  el.textContent=best?`🏆 ${best}`:"(不扣血，拼速度破紀錄！)";
  const chk=document.getElementById("mathMixChk");if(chk)chk.checked=mathMixFlag;
+ const ml=document.getElementById("mathLenSel");if(ml)ml.value=String(mathLenCfg);
 }
 function maRushGen(mode,grade){
  const g=Number(grade)||childGrade()||1;
@@ -8196,6 +8210,12 @@ function zhHome(box){
  <h3>🧩 句子重組 <span class="small">(聽一聽,把詞語排成一句話)</span></h3>
  <div class="unit-grid"><button onclick="ordOpen('zh')"><span class="ue">🧩</span>句子重組<span class="us">${stars(zhData.ordRec||0)}</span><span class="small">一次 6 句</span></button></div>
  <h3>🎲 綜合進階＆更多題型 <span class="small">(讀國語常常考的)</span></h3>
+ <div class="mrush-row nozy" style="margin:6px 0">
+  <span class="small">📝 綜合／進階／複習題數（可調多題當模擬考）：</span>
+  <select onchange="setZhLen(this.value)">
+   ${[[10,"10 題（輕鬆練）"],[12,"12 題（標準）"],[20,"20 題（複習考）"],[30,"30 題（模擬考）"]].map(([v,t])=>`<option value="${v}" ${zhLenCfg===v?"selected":""}>${t}</option>`).join("")}
+  </select>
+ </div>
  <div class="unit-grid">
   <button onclick="zhStart('adv')"><span class="ue">🚀</span>國語綜合進階練習<span class="us">${stars(zhData.rec.adv||0)}</span><span class="small">改錯字・形近・同音・標點・手寫</span></button>
   <button onclick="zhStart('typo')"><span class="ue">🔍</span>改錯字偵探<span class="us">${stars(zhData.rec.typo||0)}</span><span class="small">找出句子裡的錯字</span></button>
@@ -8502,10 +8522,20 @@ function ordSeg(s){ // 家長自己輸入的句子:用認得的語詞切成幾�
  while(out.length>7){let b=0;for(let k=1;k<out.length-1;k++)if(out[k].length+out[k+1].length<=out[b].length+out[b+1].length)b=k;out.splice(b,2,out[b]+out[b+1]);}
  return out;
 }
+function zhWithPunc(tokens){
+ const t=tokens.slice();
+ if(!t.length)return t;
+ const last=t[t.length-1];
+ if(/[。！？]$/.test(last))return t;
+ const full=t.join("");
+ const p=/[嗎呢什麼哪裡幾誰]/.test(full)?"？":/[謝謝太棒開心漂亮好厲害]/.test(full)?"！":"。";
+ t.push(p);
+ return t;
+}
 function ordZhPool(){
- const g=childGrade(),out=ZH_SENT.map(s=>s.split("|")).filter(t=>g>1||t.length<=5).map(t=>({t,say:t.join("")}));
+ const g=childGrade(),out=ZH_SENT.map(s=>zhWithPunc(s.split("|"))).filter(t=>g>1||t.length<=6).map(t=>({t,say:t.join("")}));
  _ordDict=null;
- zhLessons().filter(l=>l.custom&&l.ws).forEach(l=>l.ws.forEach(w=>{const n=[...w].filter(c=>/[\u3400-\u9fff]/.test(c)).length;if(n>=5&&n<=24){const t=ordSeg(w);if(t.length>=3)out.push({t,say:w,mine:true});}}));
+ zhLessons().filter(l=>l.custom&&l.ws).forEach(l=>l.ws.forEach(w=>{const n=[...w].filter(c=>/[\u3400-\u9fff]/.test(c)).length;if(n>=5&&n<=24){const t=zhWithPunc(ordSeg(w));if(t.length>=3)out.push({t,say:w,mine:true});}}));
  return out;
 }
 function ordEnPool(src){ // src:年級(1~6)或 "story"(故事裡的句子);家長自己輸入的句子兩邊都會出
@@ -9342,14 +9372,17 @@ function zhMakeTypoQ(row){
 }
 function zhMakeBossOrdQ(){
  const pool=ordZhPool();
- const s=pool.length?pick(pool):{t:["我們","一起","打敗","大怪獸"],say:"我們一起打敗大怪獸"};
- let p=shuffle(s.t.map((_,k)=>k)),g=0;
- while(s.t.length>1&&p.map(k=>s.t[k]).join("")===s.t.join("")&&g++<20)p=shuffle(p);
+ const s=pool.length?pick(pool):{t:["我們","一起","打敗","大怪獸","！"],say:"我們一起打敗大怪獸！"};
+ const t=zhWithPunc(s.t);
+ let p=shuffle(t.map((_,k)=>k)),g=0;
+ while(t.length>1&&p.map(k=>t[k]).join("")===t.join("")&&g++<20)p=shuffle(p);
  return {
-  qtype:"bossOrd",tag:"💥 壓軸終結技：句子重組",
-  t:s.t,say:s.say,pool:p,placed:[],key:null
+  qtype:"bossOrd",tag:"💥 壓軸終結技：句子重組（含標點）",
+  t,say:t.join(""),pool:p,placed:[],key:null
  };
 }
+let zhLenCfg=Number(localStorage.getItem("wh_zhLen"))||12;
+function setZhLen(v){zhLenCfg=Math.max(10,Math.min(30,Number(v)||12));safeSet("wh_zhLen",String(zhLenCfg));}
 function zhRenderBattle(hit){
  const el=document.getElementById("zhBattle");if(!el||!zhQ||!zhQ.mon)return;
  const pct=Math.max(0,Math.round((zhQ.items.length-zhQ.ok)*100/Math.max(1,zhQ.items.length)));
@@ -9361,23 +9394,30 @@ function zhStart(id,opt){
  const all=zhLessons().filter(l=>l.custom||l.b===zhCurBook()).flatMap(l=>l.chars).filter(c=>c.r);
  if(id==="bpmf"){items=shuffle(ZH_BPMF.slice()).slice(0,10);title="👂 聽音找注音";}
  else if(id==="tone"){items=zhPickItems(all.filter(c=>zhLevel(c.c)>0).length>=10?all.filter(c=>zhLevel(c.c)>0):all,10);title="🎵 聲調練習";}
- else if(id==="typo"){items=shuffle(ZH_TYPO.slice()).slice(0,10).map(r=>({t:"typo",row:r}));title="🔍 改錯字小偵探";len=items.length;}
+ else if(id==="typo"){const tn=Math.min(ZH_TYPO.length,zhLenCfg);items=shuffle(ZH_TYPO.slice()).slice(0,tn).map(r=>({t:"typo",row:r}));title=`🔍 改錯字小偵探 (${tn}題)`;len=items.length;}
  else if(id==="adv"){
-  // 🚀 國語綜合進階練習：改錯字×3 + 形近字×2 + 同音字×2 + 標點×2 + 本冊詞語手寫×2 + 句子重組壓軸×1
+  // 🚀 國語綜合進階練習：依自選題數（10/12/20/30 題）等比例混合各進階題型！
+  const N=Math.max(10,Math.min(30,Number(opt.len)||zhLenCfg||12));
   const bkChars=zhLessons().filter(l=>!l.custom&&l.b===zhCurBook()).flatMap(l=>l.chars).filter(c=>c.r&&c.w&&c.w.length);
-  const hwPool=bkChars.length>=2?bkChars:zhAllChars().filter(c=>c.r&&c.w&&c.w.length);
-  const hwPicks=shuffle(hwPool).slice(0,2);
+  const hwPool=bkChars.length>=4?bkChars:zhAllChars().filter(c=>c.r&&c.w&&c.w.length);
+  const coreN=N-1; // 保留最後 1 題當句子重組壓軸
+  const nTypo=Math.max(2,Math.round(coreN*0.28));
+  const nShape=Math.max(2,Math.round(coreN*0.18));
+  const nHomo=Math.max(2,Math.round(coreN*0.18));
+  const nPunc=Math.max(1,Math.round(coreN*0.18));
+  const nHw=Math.max(1,coreN-nTypo-nShape-nHomo-nPunc);
+  const pickMany=(arr,n)=>{const out=[];while(out.length<n&&arr.length)out.push(...shuffle(arr.slice()));return out.slice(0,n);};
   const advDeck=[
-   ...shuffle(ZH_TYPO.slice()).slice(0,3).map(r=>({it:{t:"typo",row:r},qtype:"typo"})),
-   ...zhExtraItems("shape").slice(0,2).map(it=>({it,qtype:null})),
-   ...zhExtraItems("homo").slice(0,2).map(it=>({it,qtype:null})),
-   ...zhExtraItems("punc").slice(0,2).map(it=>({it,qtype:null})),
-   ...hwPicks.map(c=>({it:c,qtype:"hwWord",word:(c.w.find(w=>/^[\u3400-\u9fff]{2,4}$/.test(w))||c.c)}))
+   ...pickMany(ZH_TYPO,nTypo).map(r=>({it:{t:"typo",row:r},qtype:"typo"})),
+   ...pickMany(ZH_SHAPE,nShape).map(x=>({it:{t:"shape",x},qtype:null})),
+   ...pickMany(ZH_HOMO,nHomo).map(x=>({it:{t:"homo",x},qtype:null})),
+   ...pickMany(ZH_PUNC,nPunc).map(x=>({it:{t:"punc",x},qtype:null})),
+   ...pickMany(hwPool,nHw).map(c=>({it:c,qtype:"hwWord",word:(c.w.find(w=>/^[\u3400-\u9fff]{2,4}$/.test(w))||c.c)}))
   ];
-  const mixed=shuffle(advDeck);
+  const mixed=shuffle(advDeck).slice(0,coreN);
   mixed.push({it:{t:"bossOrd"},qtype:"bossOrd"});
   const mon=ZH_MONSTERS[4];
-  zhQ={id:"adv",kind:"adv",title:"🚀 國語綜合進階練習",items:mixed.map(x=>x.it),i:0,ok:0,combo:0,mon,q:null,answered:false,first:true,composite:true,qPlan:mixed.map(x=>({qtype:x.qtype,word:x.word||null})),lessonRef:null,readPool:[],usedWords:new Set()};
+  zhQ={id:"adv",kind:"adv",title:`🚀 國語綜合進階 (${N}題)`,items:mixed.map(x=>x.it),i:0,ok:0,combo:0,mon,q:null,answered:false,first:true,composite:true,qPlan:mixed.map(x=>({qtype:x.qtype,word:x.word||null})),lessonRef:null,readPool:[],usedWords:new Set()};
   zhView={page:"quiz"};zhNext();document.getElementById("sec-zh").scrollIntoView({behavior:"smooth"});return;
  }
  else if(String(id).startsWith("book:")){
@@ -9385,13 +9425,19 @@ function zhStart(id,opt){
   const bkLs=zhLessons().filter(l=>!l.custom&&l.b===bk);
   const bkChars=bkLs.flatMap(l=>l.chars).filter(c=>c.r);
   if(!bkChars.length){showDrop("這一冊還沒有生字資料");return;}
-  const picked=zhPickItems(bkChars,11);
-  const types=["choice","tf","write","read","choice","tf","write","read","choice","hwWord","hwWord"];
-  const deck=picked.map((c,idx)=>({it:c,qtype:types[idx]||"choice",word:types[idx]==="hwWord"?((c.w||[]).find(w=>/^[\u3400-\u9fff]{2,4}$/.test(w))||c.c):null}));
+  const N=Math.max(10,Math.min(30,Number(opt.len)||zhLenCfg||12));
+  const coreN=N-1;
+  const picked=zhPickItems(bkChars,coreN);
+  while(picked.length<coreN)picked.push(pick(bkChars));
+  const cycle=["choice","tf","write","read","choice","hwWord","tf","choice","read","hwWord"];
+  const deck=picked.map((c,idx)=>{
+   const qt=cycle[idx%cycle.length];
+   return {it:c,qtype:qt,word:qt==="hwWord"?((c.w||[]).find(w=>/^[\u3400-\u9fff]{2,4}$/.test(w))||c.c):null};
+  });
   const first=deck.shift();
   const finalDeck=[first,...shuffle(deck),{it:{t:"bossOrd"},qtype:"bossOrd"}];
   const mon=pickSubjectMon("zh",Math.ceil(bk/2));
-  zhQ={id,kind:"book",title:`🌟 ${ZH_BOOK_NM[bk]||""}綜合挑戰`,items:finalDeck.map(x=>x.it),i:0,ok:0,combo:0,mon,q:null,answered:false,first:true,composite:true,qPlan:finalDeck.map(x=>({qtype:x.qtype,word:x.word||null})),lessonRef:null,readPool:[],usedWords:new Set()};
+  zhQ={id,kind:"book",title:`🌟 ${ZH_BOOK_NM[bk]||""}綜合挑戰 (${N}題)`,items:finalDeck.map(x=>x.it),i:0,ok:0,combo:0,mon,q:null,answered:false,first:true,composite:true,qPlan:finalDeck.map(x=>({qtype:x.qtype,word:x.word||null})),lessonRef:null,readPool:[],usedWords:new Set()};
   zhView={page:"quiz"};zhNext();document.getElementById("sec-zh").scrollIntoView({behavior:"smooth"});return;
  }
  else if(id==="weak"){const wk=zhAllChars().filter(c=>c.r&&zhLevel(c.c)===1);items=zhPickItems(wk.length>=4?wk:all,10);title="🔁 弱點複習";kind="weak";}
