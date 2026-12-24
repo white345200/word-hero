@@ -674,6 +674,9 @@ button.go-next::before{content:"👉 "}
 .ocr-row input[type="text"]{margin:0;padding:5px 7px;font-size:14px;flex:1;min-width:0}
 .ocr-row input[type="checkbox"]{width:auto;margin:0;transform:scale(1.2)}
 .ocr-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:40vh;overflow:auto;padding:4px}
+.zh-qtag{display:inline-block;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:bold;background:var(--card2);color:var(--accent);border:1px solid var(--border);margin-bottom:8px}
+.zh-tf{grid-template-columns:1fr 1fr!important}
+.zh-tf button{font-size:24px;padding:18px 10px}
 .ocr-chips button{margin:0;padding:6px 10px;font-size:16px;background:var(--card2);color:var(--muted);border:2px dashed var(--border);border-radius:10px;text-decoration:line-through}
 .ocr-chips button.on{background:var(--card);color:var(--text);border:2px solid var(--btn);text-decoration:none}
 .ocr-chips button small{font-weight:normal;opacity:.7}
@@ -1460,7 +1463,7 @@ html.kid main>footer{order:99}
 <div id="msgBox" role="dialog" aria-modal="true" onclick="if(event.target===this)msgClose(null)"><div id="msgCard"><div id="msgIcon"></div><div id="msgTitle"></div><div id="msgBody"></div><input id="msgInput" type="text" class="nozy" maxlength="60" autocomplete="off"><div id="msgBtns"></div></div></div>
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="updBar">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v25</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v26</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -2704,7 +2707,7 @@ function kidMixNote(k){ // 每天的任務會順便帶幾題到期的舊內容
 }
 function kidStart(k){
  if(k==="en"){focusStart();return;}
- if(k==="zh"){kidGo("zh");zhStart(kidZhPick(),{mix:true});return;}
+ if(k==="zh"){kidGo("zh");zhStart(kidZhPick(),{mix:true,composite:true});return;}
  if(k==="ma"){kidGo("ma");mathStart(kidMaPick(),{mix:true});}
 }
 function kidChoose(k){
@@ -7771,7 +7774,8 @@ function zhLessonPage(box){
  <div class="unit-grid" style="margin-top:10px">
   <button onclick="zhGo('text',{id:'${l.id}'})"><span class="ue">📖</span>課文<span class="small">${zhTx(l.id)?`已圈 ${zhTxWords(l.id).length} 個詞`:"貼上課文、圈詞出題"}</span></button>
   <button onclick="zhGo('card',{id:'${l.id}',i:0})"><span class="ue">🃏</span>生字卡<span class="small">看字、聽音、讀語詞</span></button>
-  <button onclick="zhStart('${l.id}')"><span class="ue">🎮</span>闖關 10 題<span class="small">聽音選字、看注音選字…</span></button>
+  <button onclick="zhStart('${l.id}',{composite:true})"><span class="ue">🎮</span>綜合闖關 10 題<span class="small">選擇・是非・寫字・朗誦・聽寫</span></button>
+  <button onclick="zhStart('${l.id}',{composite:false})"><span class="ue">🔘</span>純選擇題 10 題<span class="small">快速練習：聽音、注音、填空</span></button>
   <button onclick="zhGo('write',{id:'${l.id}',i:0})"><span class="ue">✍️</span>寫寫看<span class="small">筆順動畫、田字格描寫</span></button>
   <button onclick="zhGo('wq',{id:'${l.id}',i:0})"><span class="ue">📝</span>寫詞語(批改)<span class="small">寫完幫你打星星</span></button>
   <button onclick="zhMemStart('${l.id}')"><span class="ue">🎴</span>詞語翻牌<span class="small">字和注音配對</span></button>
@@ -8874,105 +8878,321 @@ function zhStart(id,opt){
    mixDue=[...wb,...zhDueChars().filter(c=>!l.chars.some(x=>x.c===c.c)&&!wb.some(x=>x.c===c.c))].slice(0,3);}} // 每日任務:順便複習幾個到期的舊字
  {const L=items.length;for(let k=0;L&&items.length<len;k++)items.push(items[k%L]);}
  if(mixDue.length&&items.length>=10){items.splice(10-mixDue.length,mixDue.length,...mixDue);shuffle(items);}
- zhQ={id,kind,title,items,i:0,ok:0,q:null,answered:false,first:true};
+ const canComp=!["bpmf","tone","shape","homo","punc"].includes(kind)&&!String(id).startsWith("tx:");
+ const useComp=canComp&&(opt.composite!==undefined?!!opt.composite:!!zhLesson(id));
+ let qPlan=null;
+ if(useComp){
+  // 複合式題型配比（10 題）：選擇×3、是非×2、國字練習寫×2、圈詞朗誦×2、詞語手寫×1（依題數縮放）
+  const base=["choice","tf","write","read","choice","tf","read","write","choice","hwWord"];
+  qPlan=base.slice(0,items.length);
+  while(qPlan.length<items.length)qPlan.push("choice");
+  // 第 1 題保留選擇或是非暖身，其餘輕度洗牌讓每次都有新鮮感
+  qPlan=[qPlan[0],...shuffle(qPlan.slice(1))];
+ }
+ const lessonRef=zhLesson(id)||null;
+ const txWs=lessonRef?zhTxWords(lessonRef.id):[];
+ const readPool=lessonRef?[...new Set([...txWs,...zhReadItems(lessonRef)])]:[];
+ zhQ={id,kind,title,items,i:0,ok:0,q:null,answered:false,first:true,composite:useComp,qPlan,lessonRef,readPool,usedWords:new Set()};
  zhView={page:"quiz"};
  zhNext();
  document.getElementById("sec-zh").scrollIntoView({behavior:"smooth"});
 }
-function zhMakeQ(item){
+function zhPickWordFor(c){
+ // 優先從課文圈詞或本課詞語挑含該字（或 2~4 字）的詞
+ if(zhQ&&zhQ.readPool&&zhQ.readPool.length){
+  const hit=zhQ.readPool.find(w=>!zhQ.usedWords.has(w)&&w.includes(c.c)&&w.length>=2&&w.length<=4);
+  if(hit){zhQ.usedWords.add(hit);return hit;}
+  const any=zhQ.readPool.find(w=>!zhQ.usedWords.has(w)&&w.length>=2&&w.length<=4);
+  if(any){zhQ.usedWords.add(any);return any;}
+ }
+ if(c&&c.w&&c.w.length){
+  const hit=c.w.find(w=>!zhQ.usedWords.has(w))||c.w[0];
+  zhQ.usedWords.add(hit);return hit;
+ }
+ return c?c.c:"";
+}
+function zhMakeQ(item,forcedType){
  if(item&&item.t&&item.x)return zhExtraQ(item);
  const pool=zhPoolFor(item&&item.c?item:null);
  if(Array.isArray(item)){
   const b=item,typ=b[4],word=b[2],rd=zyReadings(word).join("");
   const others=shuffle(ZH_BPMF.filter(x=>x[0]!==b[0]&&!rd.includes(x[0])&&(typ==="聲"?x[4]==="聲":x[4]!=="聲"))).slice(0,3);
-  return {html:`<div style="font-size:60px">${b[3]}</div><div>🔊 聽一聽:「${escapeHtml(word)}」裡面有哪一個注音?</div>`,
+  return {qtype:"choice",tag:"👂 聽音找注音",html:`<div style="font-size:60px">${b[3]}</div><div>🔊 聽一聽:「${escapeHtml(word)}」裡面有哪一個注音?</div>`,
    opts:shuffle([b[0],...others.map(x=>x[0])]).map(v=>({v,label:`<span class="zh-sym">${v}</span>`})),ans:b[0],say:word,key:null};
  }
  if(zhQ.kind==="tone"){
   const c=item,t=zhTone(c.r);
-  return {html:`<div class="zh-big">${escapeHtml(c.c)} <span class="zh-read-big">${zhRead(zhBase(c.r))}</span></div><div>🔊 聽一聽「${escapeHtml(c.w[0]||c.c)}」,「${escapeHtml(c.c)}」是第幾聲?</div>`,
+  return {qtype:"choice",tag:"🎵 聲調練習",html:`<div class="zh-big">${escapeHtml(c.c)} <span class="zh-read-big">${zhRead(zhBase(c.r))}</span></div><div>🔊 聽一聽「${escapeHtml(c.w[0]||c.c)}」,「${escapeHtml(c.c)}」是第幾聲?</div>`,
    opts:ZH_TONES.map(([v,nm,s])=>({v,label:`<span class="zh-sym">${s}</span><small>${nm}</small>`})),ans:t,say:c.w[0]||c.c,key:c.c,cols:5};
  }
- const c=item,types=["listen","zy2char","char2zy"];if(c.w.length)types.push("blank");
+ const c=item;
+ // 1. ⭕❌ 是非題（判斷注音對不對）
+ if(forcedType==="tf"){
+  const isRight=Math.random()<0.5;
+  let shownR=c.r;
+  if(!isRight){
+   const base=zhBase(c.r),t=zhTone(c.r);
+   const toneVar=["","ˊ","ˇ","ˋ"].filter(x=>x!==t).map(x=>base+x);
+   const other=shuffle(pool.filter(x=>x.r!==c.r).map(x=>x.r));
+   const wrongs=[...new Set([...shuffle(toneVar).slice(0,2),...other])].filter(r=>r&&r!==c.r);
+   if(wrongs.length)shownR=pick(wrongs);
+  }
+  const ans=shownR===c.r?"T":"F";
+  const wordHint=c.w&&c.w.length?`<div class="small" style="margin-top:4px">語詞提示：${escapeHtml(c.w[0])}</div>`:"";
+  return {
+   qtype:"tf",tag:"⭕❌ 是非題",
+   html:`<div style="font-size:58px;line-height:1.2">${zhRuby(c.c,shownR)}</div>${wordHint}<div style="margin-top:8px">這個字的注音寫得<b>對不對</b>？</div>`,
+   opts:[{v:"T",label:"⭕ 對"},{v:"F",label:"❌ 不對"}],
+   ans,say:null,sayAfter:c.w.length?`${c.c},${c.w[0]}的${c.c}`:c.c,key:c.c,
+   explain:`「${escapeHtml(c.c)}」的正確注音是 ${zhRead(c.r)}`
+  };
+ }
+ // 2. ✍️ 國字練習寫（單字田字格＋手寫批改）
+ if(forcedType==="write"){
+  const wHint=c.w&&c.w.length?c.w[0]:"";
+  return {
+   qtype:"write",tag:"✍️ 國字練習寫",charObj:c,ch:c.c,r:c.r,wHint,
+   say:wHint?`${c.c},${wHint}的${c.c}`:c.c,key:c.c
+  };
+ }
+ // 3. 🎤 圈詞／語詞朗誦（語音評分＋自評不卡關）
+ if(forcedType==="read"){
+  const targetW=zhPickWordFor(c);
+  return {
+   qtype:"read",tag:"🎤 圈詞朗誦",text:targetW,charObj:c,
+   say:targetW,key:c.c
+  };
+ }
+ // 4. 📝 詞語手寫（聽音看注音寫詞語＋批改）
+ if(forcedType==="hwWord"){
+  let targetW=zhPickWordFor(c);
+  if(!/^[\u3400-\u9fff]{2,3}$/.test(targetW))targetW=(c.w||[]).find(w=>/^[\u3400-\u9fff]{2,3}$/.test(w))||c.c;
+  return {
+   qtype:"hwWord",tag:"📝 詞語手寫",word:targetW,charObj:c,
+   say:targetW,key:c.c
+  };
+ }
+ // 5. 🎯 一般選擇題
+ const types=["listen","zy2char","char2zy"];if(c.w.length)types.push("blank");
  const typ=pick(types);
  const dChars=shuffle(pool.filter(x=>x.c!==c.c&&x.r!==c.r)).slice(0,3);
  const charOpts=shuffle([c,...dChars]).map(x=>({v:x.c,label:`<span class="zh-opt">${escapeHtml(x.c)}</span>`}));
- if(typ==="listen")return {html:`<div style="font-size:50px">👂</div><div>🔊 聽一聽,是哪一個字?</div>`,opts:charOpts,ans:c.c,say:c.w.length?`${c.c},${c.w[0]}的${c.c}`:c.c,key:c.c};
- if(typ==="zy2char")return {html:`<div class="zh-read-big">${zhRead(c.r)}</div><div>看注音,選出正確的字</div>`,opts:charOpts,ans:c.c,say:null,key:c.c};
- if(typ==="blank"){const w=pick(c.w);return {html:`<div class="zh-wordq">${zhWordRuby(w,c.c)}</div><div>空格裡要填哪一個字?</div>`,opts:charOpts,ans:c.c,say:null,sayAfter:w,key:c.c};}
- // char2zy:看字選注音
+ if(typ==="listen")return {qtype:"choice",tag:"🎯 聽音選字",html:`<div style="font-size:50px">👂</div><div>🔊 聽一聽,是哪一個字?</div>`,opts:charOpts,ans:c.c,say:c.w.length?`${c.c},${c.w[0]}的${c.c}`:c.c,key:c.c};
+ if(typ==="zy2char")return {qtype:"choice",tag:"🎯 看注音選字",html:`<div class="zh-read-big">${zhRead(c.r)}</div><div>看注音,選出正確的字</div>`,opts:charOpts,ans:c.c,say:null,key:c.c};
+ if(typ==="blank"){const w=pick(c.w);return {qtype:"choice",tag:"🎯 語詞填空",html:`<div class="zh-wordq">${zhWordRuby(w,c.c)}</div><div>空格裡要填哪一個字?</div>`,opts:charOpts,ans:c.c,say:null,sayAfter:w,key:c.c};}
  const base=zhBase(c.r),t=zhTone(c.r);
  const toneVar=["","ˊ","ˇ","ˋ"].filter(x=>x!==t).map(x=>base+x);
  const other=shuffle(pool.filter(x=>x.r!==c.r).map(x=>x.r));
  const dz=[...new Set([...shuffle(toneVar).slice(0,2),...other])].filter(r=>r!==c.r).slice(0,3);
- return {html:`<div class="zh-big">${escapeHtml(c.c)}</div><div>這個字的注音是哪一個?</div>`,opts:shuffle([c.r,...dz]).map(v=>({v,label:zhRead(v)})),ans:c.r,say:null,sayAfter:c.w[0]||c.c,key:c.c};
+ return {qtype:"choice",tag:"🎯 看字選注音",html:`<div class="zh-big">${escapeHtml(c.c)}</div><div>這個字的注音是哪一個?</div>`,opts:shuffle([c.r,...dz]).map(v=>({v,label:zhRead(v)})),ans:c.r,say:null,sayAfter:c.w[0]||c.c,key:c.c};
+}
+function zhCommitAnswer(ok,key,fbHtml,autoOk){
+ const d=today();if(!stats.daily[d])stats.daily[d]={correct:0,wrong:0};
+ if(zhQ.first&&key&&zhQ.kind!=="tone"){if(ok){if(wbZhOk(key))setTimeout(()=>showDrop("🎓 「"+key+"」從錯題本畢業了!"),600);}else wbZhAdd(key);}
+ if(zhQ.first&&key){const s=zhSt(key);ok?s[0]++:s[1]++;zhData.stats[key]=s;
+  if(zhQ.kind!=="tone")zhData.sr[key]=srStep(zhData.sr[key],ok);
+  if(zhQ.kind==="exam"){const p=exam.prog.z[key]||[0,0];p[ok?0:1]++;exam.prog.z[key]=p;saveExam();}}
+ const fb=document.getElementById("zhFb");
+ if(ok){
+  zhQ.answered=true;
+  if(zhQ.first){zhQ.ok++;cnt.zhOk++;stats.daily[d].correct++;stats.totalCorrect++;score+=10;coins+=5;dailyTask.done++;tryDrop();petOnCorrect();if(fb)fb.innerHTML=fbHtml||`<span class="okt">🎉 答對了!+10 分</span>`;}
+  else if(fb)fb.innerHTML=fbHtml||`<span class="okt">👍 完成了!這次記住囉~</span>`;
+  const nx=document.getElementById("zhNextBtn");
+  if(nx){nx.textContent=zhQ.i>=zhQ.items.length?"看結果 🏁":"下一題 ➜";nx.classList.remove("hidden");goNextShow(nx);if(autoOk!==false&&zhQ.first)autoNext(nx,true);}
+ }else{
+  if(zhQ.first){stats.daily[d].wrong++;stats.totalWrong++;}
+  zhQ.first=false;petOnWrong();
+  if(fb&&fbHtml)fb.innerHTML=fbHtml;
+ }
+ saveZh();save();
 }
 function zhNext(){
- autoNextCancel();
+ autoNextCancel();spStop();
  const box=document.getElementById("zhBox");
  if(zhQ.i>=zhQ.items.length)return zhEnd();
- const q=zhMakeQ(zhQ.items[zhQ.i]);zhQ.q=q;zhQ.answered=false;zhQ.first=true;zhQ.i++;
- box.innerHTML=`<div class="stats"><div class="stat">📖<b>${escapeHtml(zhQ.title)}</b></div><div class="stat">📝 題目<b>${zhQ.i}/${zhQ.items.length}</b></div><div class="stat">✅ 答對<b>${zhQ.ok}</b></div></div>
+ const forced=zhQ.qPlan?zhQ.qPlan[zhQ.i]:null;
+ const q=zhMakeQ(zhQ.items[zhQ.i],forced);zhQ.q=q;zhQ.answered=false;zhQ.first=true;zhQ.i++;
+ const head=`<div class="stats"><div class="stat">📖<b>${escapeHtml(zhQ.title)}</b></div><div class="stat">📝 題目<b>${zhQ.i}/${zhQ.items.length}</b></div><div class="stat">✅ 答對<b>${zhQ.ok}</b></div></div>`;
+ const tagHtml=q.tag?`<div style="text-align:center"><span class="zh-qtag nozy">${q.tag}</span></div>`:"";
+ const foot=`<div id="zhFb" class="math-fb"></div><div style="text-align:center"><button id="zhNextBtn" class="hidden go-next" onclick="zhNext()">下一題 ➜</button> <button onclick="zhQuit()">⏹️ 回國語首頁</button></div>`;
+ if(q.qtype==="write"){
+  const wHint=q.wHint?`<span class="zh-ww">${zhWordRuby(q.wHint,q.ch)}</span>`:"";
+  box.innerHTML=`${head}${tagHtml}
+  <div class="zh-card nozy">
+   <div style="margin-bottom:6px"><span class="zh-read-big">${zhRead(q.r)}</span> ${wHint} <button onclick="sayZh(zhQ.q.say)">🔊 聽讀音</button></div>
+   <div class="small">在格子裡寫出「<b>${escapeHtml(q.wHint?q.wHint+" 的 ":"")}</b>${zhRead(q.r)}」</div>
+   <div class="zh-grid hw" id="zhQHwG" style="margin:8px auto"><span class="zh-ghost" id="zhQGhost" style="opacity:.22">${escapeHtml(q.ch)}</span><span class="hw-model" id="zhQModel"></span><canvas id="zhQHwC0" width="400" height="400"></canvas></div>
+   <div>
+    <button onclick="zhQHwClear(0)">🧽 擦掉</button>
+    <button onclick="zhQToggleGhost(this)">🙈 不看淡字</button>
+    <button id="zhQHwGo" class="hw-check" onclick="zhQHwCheck()">✅ 寫好了，批改</button>
+    <button style="background:var(--btn2);color:var(--btn2-text)" onclick="zhQHwSkipPass()">⭐ 我寫好了</button>
+   </div>
+  </div>${foot}`;
+  hwInitCanvas(document.getElementById("zhQHwC0"));
+  setTimeout(()=>{if(zhQ&&zhQ.q===q)sayZh(q.say);},250);
+  return;
+ }
+ if(q.qtype==="hwWord"){
+  const chs=[...q.word],rd=zyReadings(q.word);
+  box.innerHTML=`${head}${tagHtml}
+  <div class="zh-card nozy">
+   <div style="margin-bottom:6px"><span class="hw-word hear">${chs.map((ch,k)=>zhRead(zhCharReading(ch,q.word)||rd[k]||"")).join("")}</span> <button onclick="sayZh(zhQ.q.say)">🔊 聽詞語</button></div>
+   <div class="small">聽聲音、看注音，把這個詞語寫出來！（可點「👀 偷看」顯示淡字描寫）</div>
+   <div class="hw-row nozy" style="margin:8px 0">${chs.map((ch,k)=>`<div class="hw-cell"><div class="zh-grid hw" id="zhQHwG${k}"><span class="zh-ghost zh-q-gh" style="opacity:0">${escapeHtml(ch)}</span><span class="hw-model" id="zhQModel${k}"></span><canvas id="zhQHwC${k}" width="360" height="360"></canvas></div><div class="hw-res" id="zhQHwR${k}"><button onclick="zhQHwClear(${k})">🧽 擦掉</button></div></div>`).join("")}</div>
+   <div>
+    <button onclick="zhQToggleGhost(this)">👀 偷看淡字</button>
+    <button id="zhQHwGo" class="hw-check" onclick="zhQHwCheck()">✅ 寫好了，批改</button>
+    <button style="background:var(--btn2);color:var(--btn2-text)" onclick="zhQHwSkipPass()">⭐ 我寫好了</button>
+   </div>
+  </div>${foot}`;
+  chs.forEach((_,k)=>hwInitCanvas(document.getElementById("zhQHwC"+k)));
+  setTimeout(()=>{if(zhQ&&zhQ.q===q)sayZh(q.say);},250);
+  return;
+ }
+ if(q.qtype==="read"){
+  const n=[...q.text].length;
+  box.innerHTML=`${head}${tagHtml}
+  <div class="zh-card nozy">
+   <div class="small">先聽一次，再大聲唸出這個詞語！</div>
+   <div id="zhQRdText" class="rd-text" style="font-size:${n<=4?60:n<=8?44:34}px">${zhWordRuby(q.text)}</div>
+   <div class="rd-acts">
+    <button onclick="sayZh(zhQ.q.text,.85)">🔊 聽一次</button>
+    <button onclick="sayZh(zhQ.q.text,.55)">🐢 慢慢聽</button>
+    ${SRec?`<button class="rd-mic" id="zhQRdMic" onclick="zhQReadMic()">🎤 大聲唸出來</button>`:""}
+   </div>
+   <div style="margin-top:8px"><button style="background:var(--btn2);color:var(--btn2-text)" onclick="zhQReadSelf()">✅ 我唸好了</button></div>
+  </div>${foot}`;
+  setTimeout(()=>{if(zhQ&&zhQ.q===q)sayZh(q.text,.85);},250);
+  return;
+ }
+ const tfCls=q.qtype==="tf"?" zh-tf":"";
+ box.innerHTML=`${head}${tagHtml}
  <div class="math-q nozy">${q.html}</div>
  ${q.say?`<div style="text-align:center"><button onclick="sayZh(zhQ.q.say)">🔊 再聽一次</button></div>`:""}
- <div class="math-a nozy zh-a" style="${q.cols?`grid-template-columns:repeat(${q.cols},1fr)`:""}">${q.opts.map((o,i)=>`<button data-i="${i}" onclick="zhPick(this)">${o.label}</button>`).join("")}</div>
+ <div class="math-a nozy zh-a${tfCls}" style="${q.cols?`grid-template-columns:repeat(${q.cols},1fr)`:""}">${q.opts.map((o,i)=>`<button data-i="${i}" onclick="zhPick(this)">${o.label}</button>`).join("")}</div>
  <div style="text-align:center"><button class="pet-help" onclick="petHelp('zh')">🐾 寵物幫忙</button></div>
- <div id="zhFb" class="math-fb"></div>
- <div style="text-align:center"><button id="zhNextBtn" class="hidden go-next" onclick="zhNext()">下一題 ➜</button> <button onclick="zhQuit()">⏹️ 回國語首頁</button></div>`;
+ ${foot}`;
  if(q.say)setTimeout(()=>sayZh(q.say),250);
  else if(readOn()){const d=[...box.querySelectorAll(".math-q > div")].pop();let t="";if(d){const c=d.cloneNode(true);c.querySelectorAll("rt,rp,.zr").forEach(e=>e.remove());t=c.textContent.replace(/🔊/g,"").trim();}if(t)setTimeout(()=>{if(zhQ&&zhQ.q===q)sayZh(t,.9);},300);}
+}
+function zhQToggleGhost(btn){
+ const gs=document.querySelectorAll("#zhBox .zh-ghost");
+ if(!gs.length)return;
+ const show=gs[0].style.opacity==="0";
+ gs.forEach(g=>g.style.opacity=show?".22":"0");
+ if(btn)btn.textContent=show?"🙈 不看淡字":"👀 偷看淡字";
+}
+function zhQHwClear(k){
+ if(!zhQ||zhQ.answered)return;
+ const cv=document.getElementById("zhQHwC"+k);if(cv)cv.getContext("2d").clearRect(0,0,cv.width,cv.height);
+}
+function zhQHwCheck(){
+ if(!zhQ||zhQ.answered)return;
+ const q=zhQ.q,chs=q.qtype==="write"?[q.ch]:[...q.word];
+ const rs=chs.map((ch,k)=>hwJudge(document.getElementById("zhQHwC"+k),ch));
+ if(rs.every(r=>r.empty))return showDrop("✏️ 先在格子裡寫字，再按批改喔！");
+ zhData.hw=zhData.hw||{};
+ rs.forEach((r,k)=>{
+  const ch=chs[k];
+  const m=document.getElementById(q.qtype==="write"?"zhQModel":"zhQModel"+k);
+  if(m){m.textContent=ch;m.classList.add("on");}
+  const resBox=document.getElementById("zhQHwR"+k);
+  if(resBox)resBox.innerHTML=`<div class="hw-st nozy">${r.empty?"⬜":stars(r.stars)}</div>`;
+  if(r.stars>=1)zhData.writes[ch]=(zhData.writes[ch]||0)+1;
+  if(r.stars>=2)cnt.hw=(cnt.hw||0)+1;
+  zhData.hw[ch]=Math.max(zhData.hw[ch]||0,r.stars);
+ });
+ const avg=rs.reduce((a,r)=>a+r.stars,0)/rs.length;
+ const ok=avg>=1.5;
+ if(ok){
+  const go=document.getElementById("zhQHwGo");if(go)go.classList.add("hidden");
+  zhCommitAnswer(true,q.key,`<span class="okt">${stars(Math.round(avg))} 寫得很好！+10 分</span>（紅色是標準字）`,true);
+ }else{
+  zhCommitAnswer(false,q.key,`<span class="ngt">${stars(Math.round(avg))} 對照紅色的標準字，再寫一次或按「⭐ 我寫好了」繼續！</span>`);
+  chs.forEach((_,k)=>{const cv=document.getElementById("zhQHwC"+k);if(cv)cv.getContext("2d").clearRect(0,0,cv.width,cv.height);});
+ }
+}
+function zhQHwSkipPass(){
+ if(!zhQ||zhQ.answered)return;
+ const q=zhQ.q,chs=q.qtype==="write"?[q.ch]:[...q.word];
+ chs.forEach((ch,k)=>{zhData.writes[ch]=(zhData.writes[ch]||0)+1;const m=document.getElementById(q.qtype==="write"?"zhQModel":"zhQModel"+k);if(m){m.textContent=ch;m.classList.add("on");}});
+ const go=document.getElementById("zhQHwGo");if(go)go.classList.add("hidden");
+ zhCommitAnswer(true,q.key,`<span class="okt">✍️ 練習完成！+10 分</span>（對照一下紅色的標準字喔）`,false);
+}
+function zhQReadMic(){
+ if(!zhQ||zhQ.answered||zhQ.q.qtype!=="read")return;
+ const q=zhQ.q,btn=document.getElementById("zhQRdMic"),fb=document.getElementById("zhFb");
+ if(btn){btn.classList.add("on");btn.textContent="👂 我在聽…";}
+ if(fb)fb.innerHTML=`<span class="small">請大聲唸出「${escapeHtml(q.text)}」~</span>`;
+ spListen("zh",o=>{
+  if(!zhQ||zhQ.q!==q||zhQ.answered)return;
+  const b=document.getElementById("zhQRdMic");if(b){b.classList.remove("on");b.textContent="🎤 再唸一次";}
+  if(o.err){if(fb)fb.innerHTML=`<span class="ngt">${SP_ERR[o.err]||"沒有聽清楚，再試一次或按「✅ 我唸好了」。"}</span>`;return;}
+  const r=spScore(q.text,o.alts,"zh");
+  const tx=document.getElementById("zhQRdText");if(tx)tx.innerHTML=spMarkHtml(q.text,r.marks,"zh");
+  if(r.stars>(zhData.read[q.text]||0))zhData.read[q.text]=r.stars;
+  if(r.stars>=2){
+   zhCommitAnswer(true,q.key,`<span class="okt">${stars(r.stars)} ${SP_MSG[r.stars]} +10 分</span>`,true);
+  }else{
+   zhCommitAnswer(false,q.key,`<span class="ngt">${stars(r.stars)} ${r.heard?`我聽到「${escapeHtml(r.heard)}」，`:""}再大聲唸一次，或按「✅ 我唸好了」過關！</span>`);
+  }
+ });
+}
+function zhQReadSelf(){
+ if(!zhQ||zhQ.answered||zhQ.q.qtype!=="read")return;
+ spStop();
+ const q=zhQ.q;
+ if(2>(zhData.read[q.text]||0))zhData.read[q.text]=2;
+ zhCommitAnswer(true,q.key,`<span class="okt">🎤 唸得很棒！+10 分</span>`,true);
 }
 function zhPick(btn){
  if(!zhQ||zhQ.answered)return;
  const q=zhQ.q,v=q.opts[Number(btn.dataset.i)].v,ok=v===q.ans,fb=document.getElementById("zhFb");
- const d=today();if(!stats.daily[d])stats.daily[d]={correct:0,wrong:0};
- if(zhQ.first&&q.key&&zhQ.kind!=="tone"){if(ok){if(wbZhOk(q.key))setTimeout(()=>showDrop("🎓 「"+q.key+"」從錯題本畢業了!"),600);}else wbZhAdd(q.key);}
- if(zhQ.first&&q.key){const s=zhSt(q.key);ok?s[0]++:s[1]++;zhData.stats[q.key]=s;
-  if(zhQ.kind!=="tone")zhData.sr[q.key]=srStep(zhData.sr[q.key],ok);
-  if(zhQ.kind==="exam"){const p=exam.prog.z[q.key]||[0,0];p[ok?0:1]++;exam.prog.z[q.key]=p;saveExam();}}
  if(ok){
-  zhQ.answered=true;btn.style.background="var(--ok)";
-  if(zhQ.first){zhQ.ok++;cnt.zhOk++;stats.daily[d].correct++;stats.totalCorrect++;score+=10;coins+=5;dailyTask.done++;tryDrop();petOnCorrect();fb.innerHTML=`<span class="okt">🎉 答對了!+10 分</span>`;}
-  else fb.innerHTML=`<span class="okt">👍 對了!這次記住囉~</span>`;
+  btn.style.background="var(--ok)";
+  const ex=q.explain?`（${q.explain}）`:"";
+  zhCommitAnswer(true,q.key,zhQ.first?`<span class="okt">🎉 答對了!+10 分</span>${ex}`:`<span class="okt">👍 對了!這次記住囉~</span>${ex}`,true);
   if(q.sayAfter)sayZh(q.sayAfter);
-  document.getElementById("zhNextBtn").textContent=zhQ.i>=zhQ.items.length?"看結果 🏁":"下一題 ➜";
-  document.getElementById("zhNextBtn").classList.remove("hidden");goNextShow(document.getElementById("zhNextBtn"));
-  if(zhQ.first)autoNext(document.getElementById("zhNextBtn"),true); // 答錯過再答對:不自動跳,停下來看一看
  }else{
-  if(zhQ.first){stats.daily[d].wrong++;stats.totalWrong++;}
-  zhQ.first=false;btn.style.background="var(--ng)";btn.disabled=true;petOnWrong();
-  if(gentleOn()){fb.innerHTML=`<span class="ngt">🤔 差一點!再想想看~</span>`;if(q.say)sayZh(q.say);}
-  else{
+  btn.style.background="var(--ng)";btn.disabled=true;
+  if(gentleOn()&&q.qtype!=="tf"){
+   zhCommitAnswer(false,q.key,`<span class="ngt">🤔 差一點!再想想看~</span>`);
+   if(q.say)sayZh(q.say);
+  }else{
+   zhCommitAnswer(false,q.key);
    zhQ.answered=true;
    const right=q.opts.find(o=>o.v===q.ans);
-   fb.innerHTML=`<span class="ngt">💪 再想想!正確答案是:<b>${right.label}</b></span>`;
+   const ex=q.explain?`<br><span class="small">${q.explain}</span>`:"";
+   fb.innerHTML=`<span class="ngt">💪 再想想!正確答案是:<b>${right.label}</b></span>${ex}`;
    document.querySelectorAll(".zh-a button").forEach(b=>{if(q.opts[Number(b.dataset.i)].v===q.ans)b.style.outline="3px solid var(--ok-text)";});
-   document.getElementById("zhNextBtn").textContent=zhQ.i>=zhQ.items.length?"看結果 🏁":"下一題 ➜";
-   document.getElementById("zhNextBtn").classList.remove("hidden");goNextShow(document.getElementById("zhNextBtn"));
-   autoNext(document.getElementById("zhNextBtn"),false);
+   const nx=document.getElementById("zhNextBtn");
+   nx.textContent=zhQ.i>=zhQ.items.length?"看結果 🏁":"下一題 ➜";
+   nx.classList.remove("hidden");goNextShow(nx);
+   autoNext(nx,false);
   }
  }
- saveZh();save();
 }
 function zhEnd(){
- const {id,ok,items,title}=zhQ,total=items.length;
+ spStop();
+ const {id,ok,items,title,composite}=zhQ,total=items.length;
  const rt=total?ok/total:0,norec=["weak","due","exam","wrong"].includes(id);
  const st=rt>=.9?3:rt>=.7?2:rt>=.5?1:0,prev=norec?3:(zhData.rec[id]||0);
  if(st>prev)zhData.rec[id]=st;
  const again=id!=="due"||zhDueChars().length>0;
- const bonus=st*5;coins+=bonus;saveZh();checkBadges();save();
+ const bonus=st*5;coins+=bonus;if(st>=1)sfx("win");saveZh();checkBadges();save();
  document.getElementById("zhBox").innerHTML=`<div class="hero-card"><h3>${escapeHtml(title)} 完成!</h3>
  <div style="font-size:40px">${stars(st)}</div>
  <p>第一次就答對 <b>${ok}</b> / ${total} 題${bonus?`,星星獎勵 +${bonus} 🪙`:""}</p>
  ${st>prev?`<p class="tip"><b>🏆 新紀錄!</b></p>`:""}
  ${id==="due"?`<p class="small">答對的字會隔久一點再出現,答錯的明天再來一次。</p>`:""}
- ${again?`<button onclick="zhStart('${id}')">🔄 ${id==="due"?"繼續複習":"再玩一次"}</button>`:""}
+ ${again?`<button onclick="zhStart('${id}',{composite:${composite?"true":"false"}})">🔄 ${id==="due"?"繼續複習":"再玩一次"}</button>`:""}
  ${zhLesson(id)?`<button onclick="zhGo('lesson',{id:'${id}'})">📗 回這一課</button>`:""}
  ${String(id).startsWith("tx:")?`<button onclick="zhGo('text',{id:'${id.slice(3)}'})">📖 回課文</button>`:""}
  <button onclick="zhGo('home')">📖 回國語首頁</button></div>`;
  zhQ=null;kidAfter("zh");if(id==="exam")examRenderCfg();
 }
-function zhQuit(){zhGo("home");}
+function zhQuit(){spStop();zhGo("home");}
 function renderZhReport(){
  const el=document.getElementById("zhAcc");if(!el)return;
  const ls=zhLessons();
