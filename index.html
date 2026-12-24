@@ -69,8 +69,8 @@ header .sub{font-size:13px;color:var(--hdr-sub);opacity:.9}
 h1{margin:3px;font-size:22px}
 main{max-width:960px;margin:auto;padding:12px}
 .panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;margin:12px 0;scroll-margin-top:16px;box-shadow:0 2px 8px var(--shadow)}
-.panel>h2{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}
-.panel>h2::before{content:"▼";font-size:14px;color:var(--accent);transition:transform .2s}
+.panel>h2{cursor:pointer;user-select:none;display:block;line-height:1.45}
+.panel>h2::before{content:"▼";display:inline-block;font-size:14px;color:var(--accent);margin-right:6px;transition:transform .2s}
 .panel.collapsed>h2::before{transform:rotate(-90deg)}
 .panel.collapsed>*:not(h2){display:none!important}
 .navtools{display:flex;gap:4px;justify-content:center;margin-top:4px;flex-wrap:wrap;align-items:center}
@@ -397,7 +397,7 @@ html.zy-on h1,html.zy-on h2,html.zy-on h3{line-height:1.6}
 #zyBtn.on{background:var(--btn);color:var(--btn-text);box-shadow:0 0 0 2px var(--accent) inset}
 #sec-today textarea{width:100%;font-size:17px;min-height:96px}
 .today-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.tchip{display:inline-flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:5px 10px;font-size:15px;cursor:pointer;color:var(--text)}
+.tchip{display:inline-block;max-width:100%;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:5px 10px;font-size:15px;cursor:pointer;color:var(--text);line-height:1.4;white-space:normal}
 .tchip.on{background:var(--btn);color:var(--btn-text);border-color:var(--accent)}
 .tchip .x{border:none;background:transparent;color:inherit;font-size:14px;padding:0 0 0 4px;margin:0;cursor:pointer;box-shadow:none}
 .today-toggle{font-size:18px;padding:10px 18px;border-radius:30px;background:var(--card2);color:var(--text);border:2px solid var(--border)}
@@ -421,7 +421,8 @@ html.gentle #sec-rush,html.gentle [data-nav="sec-rush"],html.gentle .rush-only{d
 #sec-focus details{margin-top:10px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 12px}
 #sec-focus summary{cursor:pointer;font-weight:bold;color:var(--accent);padding:4px 0}
 #sec-focus li{margin:4px 0}
-label.chk{display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-weight:normal}
+label.chk{display:block;margin:10px 0;font-weight:normal;line-height:1.55}
+label.chk input{width:auto;margin:0 6px 0 0;vertical-align:middle}
 label.chk input{width:auto;margin-top:4px}
 table.mini{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}
 table.mini th,table.mini td{border-bottom:1px solid var(--border);padding:5px 4px;text-align:left}
@@ -855,7 +856,7 @@ html.kid:not(.kv-home):not(.kv-parent) #bkBanner{display:none!important}
 .kh-prize .pz-bar{margin:6px 0 0}
 .brk-box{text-align:center}
 #updBar{display:none;position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:4000;background:#2f8f4e;color:#fff;font-size:20px;font-weight:bold;padding:10px 16px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);align-items:center;gap:12px;white-space:nowrap}
-#updBar.show{display:flex}#updBar button{background:#ffd76b;color:#3a2a08;font-size:18px;font-weight:bold;margin:0}
+#updBar.show{display:flex;flex-wrap:wrap}#updBar button{background:#ffd76b;color:#3a2a08;font-size:18px;font-weight:bold;margin:0}
 #modal.over-focus{z-index:3000}
 .brk-box .pp-fig{font-size:80px}
 .kh-note{font-size:15px;margin-top:10px;color:var(--muted)}
@@ -892,7 +893,7 @@ html.kid main>footer{order:99}
 .ex-row{display:flex;flex-wrap:wrap;gap:0 12px}
 .ex-row>span{flex:1 1 160px}
 .ex-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.ex-chip{display:inline-flex;align-items:center;gap:6px;margin:0;padding:7px 11px;border:2px solid var(--border);border-radius:12px;background:var(--card2);font-weight:normal;font-size:15px;cursor:pointer}
+.ex-chip{display:inline-block;max-width:100%;margin:0;padding:7px 11px;border:2px solid var(--border);border-radius:12px;background:var(--card2);font-weight:normal;font-size:15px;cursor:pointer;line-height:1.45;white-space:normal}
 .ex-chip input{width:auto;margin:0}
 .ex-chip.on{border-color:var(--btn);background:var(--btn);color:var(--btn-text);font-weight:bold}
 .pz-mini{font-size:13px;padding:6px 10px;background:var(--btn2);color:var(--btn2-text)}
@@ -1540,8 +1541,8 @@ html.kid main>footer{order:99}
 <div id="msgBox" role="dialog" aria-modal="true" onclick="if(event.target===this)msgClose(null)"><div id="msgCard"><div id="msgIcon"></div><div id="msgTitle"></div><div id="msgBody"></div><input id="msgInput" type="text" class="nozy" maxlength="60" autocomplete="off"><div id="msgBtns"></div></div></div>
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
-<div id="updBar">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v38</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<div id="updBar" class="nozy">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v39</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
