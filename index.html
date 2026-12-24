@@ -1541,7 +1541,7 @@ html.kid main>footer{order:99}
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
 <div id="updBar">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v34</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v35</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -8240,8 +8240,8 @@ function zhLessonPage(box){
   <button onclick="zhGo('card',{id:'${l.id}',i:0})"><span class="ue">🃏</span>生字卡<span class="small">看字、聽音、讀語詞</span></button>
   <button onclick="zhStart('${l.id}',{composite:true})"><span class="ue">🎮</span>綜合闖關<span class="small">${zhTxWords(l.id).length?`含 ${zhTxWords(l.id).length} 個圈詞全手寫・混合題型`:"選擇・是非・寫字・朗誦・詞語手寫"}</span></button>
   <button onclick="zhStart('${l.id}',{composite:false})"><span class="ue">🔘</span>純選擇題 10 題<span class="small">快速練習：聽音、注音、填空</span></button>
-  <button onclick="zhGo('write',{id:'${l.id}',i:0})"><span class="ue">✍️</span>寫寫看<span class="small">筆順動畫、田字格描寫</span></button>
-  <button onclick="zhGo('wq',{id:'${l.id}',i:0})"><span class="ue">📝</span>寫詞語(批改)<span class="small">寫完幫你打星星</span></button>
+  <button onclick="zhGo('wq',{id:'${l.id}',i:0})"><span class="ue">📝</span>寫圈詞／語詞(批改)<span class="small">整組詞語手寫，寫完打星星</span></button>
+  <button onclick="zhGo('write',{id:'${l.id}',i:0})"><span class="ue">✍️</span>單字筆順描寫<span class="small">筆順動畫、田字格描寫</span></button>
   <button onclick="zhMemStart('${l.id}')"><span class="ue">🎴</span>詞語翻牌<span class="small">字和注音配對</span></button>
   <button onclick="zhGo('read',{id:'${l.id}',i:0})"><span class="ue">🎤</span>朗讀練習<span class="small">${l.ws&&l.ws.length?`${l.ws.length} 個詞語、句子`:"聽一聽、大聲唸"}</span></button>
   ${l.custom?`<button onclick="plockRun(()=>zhGo('custom',{edit:'${l.id}'}))"><span class="ue">⚙️</span>編輯課程</button>`
@@ -9542,8 +9542,15 @@ function zhMakeQ(item,planSpec){
    explain:`「${escapeHtml(c.c)}」的正確注音是 ${zhRead(c.r)}`
   };
  }
- // 2. ✍️ 國字練習寫（單字田字格＋手寫批改）
+ // 2. ✍️ 國字練習寫 → 優先出整組「圈詞／語詞」一起寫（貼近學校圈詞練習！若該字沒詞才退回單字）
  if(forcedType==="write"){
+  const targetW=forcedWord||zhPickWordFor(c);
+  if(targetW&&/^[\u3400-\u9fff]{2,4}$/.test(targetW)){
+   return {
+    qtype:"hwWord",tag:"✍️ 圈詞／語詞練習寫",word:targetW,charObj:c,
+    showGhost:true,say:targetW,key:c.c
+   };
+  }
   const wHint=c.w&&c.w.length?c.w[0]:"";
   return {
    qtype:"write",tag:"✍️ 國字練習寫",charObj:c,ch:c.c,r:c.r,wHint,
@@ -9662,14 +9669,14 @@ function zhNext(){
   return;
  }
  if(q.qtype==="hwWord"){
-  const chs=[...q.word],rd=zyReadings(q.word);
+  const chs=[...q.word],rd=zyReadings(q.word),gh=!!q.showGhost;
   box.innerHTML=`${head}${tagHtml}
   <div class="zh-card nozy">
    <div style="margin-bottom:6px"><span class="hw-word hear">${chs.map((ch,k)=>zhRead(zhCharReading(ch,q.word)||rd[k]||"")).join("")}</span> <button onclick="sayZh(zhQ.q.say)">🔊 聽詞語</button></div>
-   <div class="small">聽聲音、看注音，把這個詞語寫出來！（可點「👀 偷看」顯示淡字描寫）</div>
-   <div class="hw-row nozy" style="margin:8px 0">${chs.map((ch,k)=>`<div class="hw-cell"><div class="zh-grid hw" id="zhQHwG${k}"><span class="zh-ghost zh-q-gh" style="opacity:0">${escapeHtml(ch)}</span><span class="hw-model" id="zhQModel${k}"></span><canvas id="zhQHwC${k}" width="360" height="360"></canvas></div><div class="hw-res" id="zhQHwR${k}"><button onclick="zhQHwClear(${k})">🧽 擦掉</button></div></div>`).join("")}</div>
+   <div class="small">${gh?"看著注音與淡字，把整組詞語寫出來！（可點「🙈 不看淡字」自己挑戰）":"聽聲音、看注音，把整組圈詞寫出來！（可點「👀 偷看淡字」描寫）"}</div>
+   <div class="hw-row nozy" style="margin:8px 0">${chs.map((ch,k)=>`<div class="hw-cell"><div class="zh-grid hw" id="zhQHwG${k}"><span class="zh-ghost zh-q-gh" style="opacity:${gh?".22":"0"}">${escapeHtml(ch)}</span><span class="hw-model" id="zhQModel${k}"></span><canvas id="zhQHwC${k}" width="360" height="360"></canvas></div><div class="hw-res" id="zhQHwR${k}"><button onclick="zhQHwClear(${k})">🧽 擦掉</button></div></div>`).join("")}</div>
    <div>
-    <button onclick="zhQToggleGhost(this)">👀 偷看淡字</button>
+    <button onclick="zhQToggleGhost(this)">${gh?"🙈 不看淡字":"👀 偷看淡字"}</button>
     <button id="zhQHwGo" class="hw-check" onclick="zhQHwCheck()">✅ 寫好了，批改</button>
     <button style="background:var(--btn2);color:var(--btn2-text)" onclick="zhQHwSkipPass()">⭐ 我寫好了</button>
    </div>
