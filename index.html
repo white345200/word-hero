@@ -1532,7 +1532,7 @@ html.kid main>footer{order:99}
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
 <div id="updBar">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v31</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v32</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -6963,6 +6963,7 @@ function mathDueUnits(){ // 間隔複習:今天到期的單元
 }
 function examMaUnits(){return MATH_UNITS.filter(u=>exam.ma.includes(u.id));}
 function mathPlan(us,n,wt){const plan=[];while(us.length&&plan.length<n)plan.push(...wSample(us,wt||(()=>1),n-plan.length));return shuffle(plan);}
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
 let mathMixFlag=localStorage.getItem("wh_maMix")!=="0";
 function setMathMix(on){mathMixFlag=!!on;safeSet("wh_maMix",mathMixFlag?"1":"0");}
 function mathGenCatchErr(g){
