@@ -1512,7 +1512,7 @@ html.kid main>footer{order:99}
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
 <div id="updBar">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v28</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v29</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -7045,8 +7045,8 @@ function maRushRenderBest(){
  el.textContent=best?`🏆 ${best}`:"(不扣血，拼速度破紀錄！)";
  const chk=document.getElementById("mathMixChk");if(chk)chk.checked=mathMixFlag;
 }
-function maRushGen(mode){
- const g=childGrade()||1;
+function maRushGen(mode,grade){
+ const g=Number(grade)||childGrade()||1;
  let m=mode;
  if(m==="auto")m=g===1?"add":g===2?(Math.random()<.55?"add":"mul"):"mix";
  let a,b,op,ans;
@@ -10098,51 +10098,55 @@ ${enSec}${zhSec}${maSec}${ansSec}
 
 /* ==================== 🏰 跨科「三科破盾大魔王」 ==================== */
 let bossSt=null;
-function bossGenQ(subj){
- const g=childGrade()||1;
+function bossGenQ(subj,grade){
+ const g=Math.max(1,Math.min(6,Number(grade)||childGrade()||1));
  if(subj==="en"){
-  const pool=playWords().length>=4?playWords():words;
+  const exact=words.filter(w=>(w.grade||1)===g);
+  const upTo=words.filter(w=>(w.grade||1)<=g);
+  const pool=exact.length>=4?exact:upTo.length>=4?upTo:words;
   const w=pick(pool);
   const others=shuffle(pool.filter(x=>x.en.toLowerCase()!==w.en.toLowerCase())).slice(0,3);
   const en2zh=Math.random()<.55;
   if(en2zh){
-   return {subj,tag:"🔤 破英文盾",html:`<div style="font-size:34px;font-weight:bold">${emojiFor(w.en)} ${escapeHtml(w.en)}</div><div class="small">選出正確的中文意思</div>`,opts:shuffle([w,...others]).map(x=>({v:x.zh,l:escapeHtml(x.zh)})),ans:w.zh,sayEn:w.en};
+   return {subj,tag:`🔤 破英文盾（${GRADE_NM[g]}年級）`,html:`<div style="font-size:34px;font-weight:bold">${emojiFor(w.en)} ${escapeHtml(w.en)}</div><div class="small">選出正確的中文意思</div>`,opts:shuffle([w,...others]).map(x=>({v:x.zh,l:escapeHtml(x.zh)})),ans:w.zh,sayEn:w.en};
   }
-  return {subj,tag:"🔤 破英文盾",html:`<div style="font-size:32px;font-weight:bold">${emojiFor(w.en)} ${escapeHtml(w.zh)}</div><div class="small">選出正確的英文單字</div>`,opts:shuffle([w,...others]).map(x=>({v:x.en,l:escapeHtml(x.en)})),ans:w.en,sayEn:w.en};
+  return {subj,tag:`🔤 破英文盾（${GRADE_NM[g]}年級）`,html:`<div style="font-size:32px;font-weight:bold">${emojiFor(w.en)} ${escapeHtml(w.zh)}</div><div class="small">選出正確的英文單字</div>`,opts:shuffle([w,...others]).map(x=>({v:x.en,l:escapeHtml(x.en)})),ans:w.en,sayEn:w.en};
  }
  if(subj==="zh"){
-  const useTypo=Math.random()<.35;
+  const useTypo=g>=2&&Math.random()<.35;
   if(useTypo){
    const r=pick(ZH_TYPO);
    const sent=r[0].replace(r[1],`<span style="color:var(--ng-text);text-decoration:underline;font-weight:bold">${escapeHtml(r[1])}</span>`);
    const opts=shuffle([r[2],...r[3].filter(x=>x!==r[2])]).slice(0,4).map(x=>({v:x,l:`<span style="font-size:24px">${escapeHtml(x)}</span>`}));
-   return {subj,tag:"📕 破國語盾（改錯字）",html:`<div style="font-size:24px;margin:6px 0">${sent}</div><div class="small">畫底線的錯字要改成哪一個？</div>`,opts,ans:r[2],explain:r[4],sayZh:r[0].replace(r[1],r[2])};
+   return {subj,tag:`📕 破國語盾（${GRADE_NM[g]}年級・改錯字）`,html:`<div style="font-size:24px;margin:6px 0">${sent}</div><div class="small">畫底線的錯字要改成哪一個？</div>`,opts,ans:r[2],explain:r[4],sayZh:r[0].replace(r[1],r[2])};
   }
-  const bk=zhCurBook();
-  const cs=zhLessons().filter(l=>l.b===bk||l.b===Math.max(1,bk-1)).flatMap(l=>l.chars).filter(c=>c.r);
-  const c=pick(cs.length>=4?cs:zhAllChars().filter(x=>x.r));
-  const dcs=shuffle((cs.length>=4?cs:zhAllChars()).filter(x=>x.c!==c.c&&x.r!==c.r)).slice(0,3);
+  const b1=(g-1)*2+1,b2=g*2;
+  const cs=zhLessons().filter(l=>l.b===b1||l.b===b2).flatMap(l=>l.chars).filter(c=>c.r);
+  const pool=cs.length>=4?cs:zhAllChars().filter(x=>x.r);
+  const c=pick(pool);
+  const dcs=shuffle(pool.filter(x=>x.c!==c.c&&x.r!==c.r)).slice(0,3);
   if(Math.random()<.5){
-   return {subj,tag:"📕 破國語盾（看注音選字）",html:`<div class="zh-read-big">${zhRead(c.r)}</div><div class="small">選出正確的國字</div>`,opts:shuffle([c,...dcs]).map(x=>({v:x.c,l:`<span style="font-size:26px">${escapeHtml(x.c)}</span>`})),ans:c.c,sayZh:c.w[0]||c.c};
+   return {subj,tag:`📕 破國語盾（${GRADE_NM[g]}年級・看注音選字）`,html:`<div class="zh-read-big">${zhRead(c.r)}</div><div class="small">選出正確的國字</div>`,opts:shuffle([c,...dcs]).map(x=>({v:x.c,l:`<span style="font-size:26px">${escapeHtml(x.c)}</span>`})),ans:c.c,sayZh:c.w[0]||c.c};
   }
   const w=c.w&&c.w.length?pick(c.w):c.c;
-  return {subj,tag:"📕 破國語盾（語詞填空）",html:`<div class="zh-wordq">${zhWordRuby(w,c.c)}</div><div class="small">空格裡要填哪一個字？</div>`,opts:shuffle([c,...dcs]).map(x=>({v:x.c,l:`<span style="font-size:26px">${escapeHtml(x.c)}</span>`})),ans:c.c,sayZh:w};
+  return {subj,tag:`📕 破國語盾（${GRADE_NM[g]}年級・語詞填空）`,html:`<div class="zh-wordq">${zhWordRuby(w,c.c)}</div><div class="small">空格裡要填哪一個字？</div>`,opts:shuffle([c,...dcs]).map(x=>({v:x.c,l:`<span style="font-size:26px">${escapeHtml(x.c)}</span>`})),ans:c.c,sayZh:w};
  }
  // math
  const r=Math.random();
  if(r<.4){
   const q=mathGenCatchErr(g);
-  return {subj,tag:"🔢 破數學盾（抓錯）",html:q.html,opts:q.opts.map(v=>({v,l:q.labels[v]})),ans:q.ans,explain:q.explain};
+  return {subj,tag:`🔢 破數學盾（${GRADE_NM[g]}年級・抓錯）`,html:q.html,opts:q.opts.map(v=>({v,l:q.labels[v]})),ans:q.ans,explain:q.explain};
  }
  if(r<.75){
   const q=mathGenCompare(g);
-  return {subj,tag:"🔢 破數學盾（比大小）",html:q.html,opts:q.opts.map(v=>({v,l:q.labels[v]})),ans:q.ans,explain:q.explain};
+  return {subj,tag:`🔢 破數學盾（${GRADE_NM[g]}年級・比大小）`,html:q.html,opts:q.opts.map(v=>({v,l:q.labels[v]})),ans:q.ans,explain:q.explain};
  }
- const mq=maRushGen("auto");
- return {subj,tag:"🔢 破數學盾（心算）",html:`<div style="font-size:34px;font-weight:bold;margin:8px 0">${mq.q}</div>`,opts:mq.opts.map(v=>({v:String(v),l:String(v)})),ans:String(mq.ans)};
+ const mq=maRushGen("auto",g);
+ return {subj,tag:`🔢 破數學盾（${GRADE_NM[g]}年級・心算）`,html:`<div style="font-size:34px;font-weight:bold;margin:8px 0">${mq.q}</div>`,opts:mq.opts.map(v=>({v:String(v),l:String(v)})),ans:String(mq.ans)};
 }
-function bossOpen(){
- bossSt={shields:[{id:"en",nm:"🔤 英文盾",hp:3,max:3},{id:"zh",nm:"📕 國語盾",hp:3,max:3},{id:"ma",nm:"🔢 數學盾",hp:3,max:3}],cur:0,ok:0,combo:0,q:null,answered:false};
+function bossOpen(grade){
+ const g=Math.max(1,Math.min(6,Number(grade)||childGrade()||1));
+ bossSt={grade:g,shields:[{id:"en",nm:"🔤 英文盾",hp:3,max:3},{id:"zh",nm:"📕 國語盾",hp:3,max:3},{id:"ma",nm:"🔢 數學盾",hp:3,max:3}],cur:0,ok:0,combo:0,q:null,answered:false};
  document.getElementById("bossArena").classList.add("show");
  bossNext();
 }
@@ -10156,14 +10160,16 @@ function bossRender(hit,fbHtml){
  const totMax=bossSt.shields.reduce((a,s)=>a+s.max,0);
  const totLeft=bossSt.shields.reduce((a,s)=>a+s.hp,0);
  const pct=Math.round(totLeft*100/totMax);
+ const gBar=`<div class="wl-grades" style="justify-content:center;margin:6px 0">${[1,2,3,4,5,6].map(g=>`<button class="${g===bossSt.grade?"on":""}" onclick="bossOpen(${g})">${g===childGrade()?"⭐":""}${GRADE_NM[g]}年級</button>`).join("")}</div>`;
  const shHtml=`<div class="boss-shields">${bossSt.shields.map((s,idx)=>`<div class="boss-sh ${s.hp<=0?"broken":idx===bossSt.cur?"now":""}">${s.nm}<br>${s.hp<=0?"💥 已擊破":"🛡️".repeat(s.hp)}</div>`).join("")}</div>`;
  if(totLeft<=0){
   box.innerHTML=`<div class="boss-wrap"><div class="panel" style="text-align:center">
-   <h2>🏆 三科破盾大勝利！</h2>
+   <h2>🏆 ${GRADE_NM[bossSt.grade]}年級・三科破盾大勝利！</h2>
    <div style="font-size:56px">🐲💥🎉</div>
    <p>你成功擊破 <b>英文盾・國語盾・數學盾</b>，打敗了 <b>${BOSS_MON.nm}</b>！</p>
    <p><b>🎁 獲得大寶箱：+30 🪙 ＋ 雙倍掉落獎勵！</b></p>
-   <button onclick="bossOpen()">🔄 再戰大魔王</button>
+   ${gBar}
+   <button onclick="bossOpen(${bossSt.grade})">🔄 再戰 ${GRADE_NM[bossSt.grade]}年級魔王</button>
    <button style="background:var(--btn2);color:var(--btn2-text)" onclick="bossClose()">🏠 回首頁</button>
   </div></div>`;
   return;
@@ -10174,6 +10180,7 @@ function bossRender(hit,fbHtml){
    <h2 style="margin:0">🏰 三科破盾大魔王</h2>
    <button style="background:var(--btn2);color:var(--btn2-text);padding:6px 10px" onclick="bossClose()">✖️ 離開</button>
   </div>
+  ${gBar}
   ${battleStageHTML(BOSS_MON,pct,bossSt.combo,!!hit)}
   ${shHtml}
   <div style="text-align:center"><span class="zh-qtag">${q.tag}</span></div>
@@ -10189,7 +10196,7 @@ function bossNext(){
  const idx=bossSt.shields.findIndex(s=>s.hp>0);
  if(idx<0){bossWin();return;}
  bossSt.cur=idx;bossSt.answered=false;
- bossSt.q=bossGenQ(bossSt.shields[idx].id);
+ bossSt.q=bossGenQ(bossSt.shields[idx].id,bossSt.grade);
  bossRender(false,"");
  if(bossSt.q.sayEn)setTimeout(()=>{if(bossSt&&bossSt.q)sayEn(bossSt.q.sayEn);},250);
 }
