@@ -677,6 +677,38 @@ button.go-next::before{content:"👉 "}
 .zh-qtag{display:inline-block;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:bold;background:var(--card2);color:var(--accent);border:1px solid var(--border);margin-bottom:8px}
 .zh-tf{grid-template-columns:1fr 1fr!important}
 .zh-tf button{font-size:24px;padding:18px 10px}
+/* ⚔️ 三科打怪舞台・天平・改錯字・三科魔王 */
+.btl-stage{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:10px 12px;margin:8px 0;text-align:center}
+.btl-top{display:flex;align-items:center;justify-content:space-around;gap:8px;margin-bottom:6px}
+.btl-hero,.btl-mon{font-size:38px;line-height:1.1;transition:transform .2s}
+.btl-mon.hit{animation:btlShake .35s}
+@keyframes btlShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px) rotate(-6deg)}75%{transform:translateX(8px) rotate(6deg)}}
+.btl-vs{font-size:13px;font-weight:bold;color:var(--accent)}
+.btl-hp-row{display:flex;align-items:center;gap:8px;font-size:13px}
+.btl-bar{flex:1;height:12px;background:var(--track);border-radius:99px;overflow:hidden}
+.btl-bar>div{height:100%;background:linear-gradient(90deg,#f26a76,#ff9f68);transition:width .35s}
+.btl-combo{display:inline-block;background:var(--btn);color:var(--btn-text);border-radius:99px;padding:2px 9px;font-size:12px;font-weight:bold}
+.btl-items{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0}
+.btl-items button{margin:0;padding:6px 10px;font-size:13px;background:var(--btn2);color:var(--btn2-text)}
+.scale-box{display:flex;align-items:center;justify-content:center;gap:12px;font-size:26px;font-weight:bold;margin:8px 0;flex-wrap:wrap}
+.scale-pan{background:var(--card);border:2px solid var(--border);border-radius:12px;padding:10px 16px;min-width:96px}
+.scale-mid{font-size:30px;color:var(--accent)}
+.typo-sent{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:10px 0}
+.typo-ch{font-size:26px;padding:6px 10px;border-radius:10px;background:var(--card);color:var(--text);border:2px solid var(--border);margin:0;min-width:44px}
+.typo-ch.pick{border-color:var(--accent);background:var(--btn);color:var(--btn-text)}
+.typo-ch.bad{background:var(--ng);border-color:var(--ng-text)}
+.typo-ch.ok{background:var(--ok);border-color:var(--ok-text)}
+.boss-btn{width:100%;margin:8px 0;padding:12px 14px;border-radius:14px;background:linear-gradient(120deg,#7044a5,#d9534f);color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 3px 10px var(--shadow)}
+#bossArena{position:fixed;inset:0;z-index:960;background:var(--bg);overflow:auto;padding:14px;display:none}
+#bossArena.show{display:block}
+.boss-wrap{max-width:680px;margin:0 auto}
+.boss-shields{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.boss-sh{flex:1;min-width:110px;padding:8px 10px;border-radius:12px;border:2px solid var(--border);background:var(--card);text-align:center;font-size:14px;font-weight:bold}
+.boss-sh.now{border-color:var(--btn);box-shadow:0 0 0 3px rgba(217,164,65,.28)}
+.boss-sh.broken{opacity:.5;text-decoration:line-through;background:var(--ok)}
+.mrush-box{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:12px;margin:10px 0}
+.mrush-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mrush-row select{width:auto;margin:0;padding:7px 10px}
 .ocr-chips button{margin:0;padding:6px 10px;font-size:16px;background:var(--card2);color:var(--muted);border:2px dashed var(--border);border-radius:10px;text-decoration:line-through}
 .ocr-chips button.on{background:var(--card);color:var(--text);border:2px solid var(--btn);text-decoration:none}
 .ocr-chips button small{font-weight:normal;opacity:.7}
@@ -1110,6 +1142,7 @@ html.kid main>footer{order:99}
 <h2>🗺️ 冒險地圖</h2>
 <div class="levels" id="levels"></div>
 <p class="small">每關答對五題即可通關,解鎖下一關。</p>
+<button class="boss-btn" onclick="bossOpen()">🏰 挑戰「三科破盾大魔王」（英文＋國語＋數學 混戰！）</button>
 </section>
 
 <!-- 建造工作室 -->
@@ -1398,10 +1431,19 @@ html.kid main>footer{order:99}
 <p class="small">1~6 年級單元名稱參考翰林版課本順序(一~四年級依均一「類翰林版」目錄、五~六年級依翰林 114 學年度),題目由程式自動出題,和課本題目不同。每回 10 題,答對一樣有金幣、零件、拼圖和寵物經驗。⭐ 是孩子設定的年級。</p>
 <div id="mathSetup">
 <div id="mathToday"></div>
+<div class="mrush-box nozy">
+ <b>⏱️ 數學心算限時挑戰</b> <span class="small" id="maRushBest"></span>
+ <div class="mrush-row" style="margin-top:6px">
+  <select id="maRushDur"><option value="30">30 秒</option><option value="60" selected>60 秒</option><option value="120">120 秒</option></select>
+  <select id="maRushMode"><option value="auto" selected>依年級自動出題</option><option value="add">加減心算</option><option value="mul">九九乘法</option><option value="mix">加減乘除混合</option></select>
+  <button onclick="maRushStart()">▶️ 開始限時挑戰</button>
+ </div>
+</div>
 <div class="wl-grades" id="mathGrades"></div>
 <h3 id="mathSem1H">📗 一年級上學期</h3><div class="unit-grid" id="mathUnits1"></div>
 <h3 id="mathSem2H">📘 一年級下學期</h3><div class="unit-grid" id="mathUnits2"></div>
-<h3>✍️ 作答方式</h3>
+<h3>✍️ 作答方式與變化題型</h3>
+<label class="chk nozy" style="margin-bottom:6px"><input type="checkbox" id="mathMixChk" onchange="setMathMix(this.checked)"> 🎲 混合趣味題型（穿插 🕵️ 幫怪獸抓錯是非題 ＋ ⚖️ 天平比大小）</label>
 <div class="hw-modes">
 <button id="mathAnsChoice" onclick="setMathAns('choice')">🔘 選擇題</button>
 <button id="mathAnsKey" onclick="setMathAns('key')">🔢 自己填數字</button>
@@ -1415,12 +1457,17 @@ html.kid main>footer{order:99}
 <div class="stat">📝 題目<b id="mathProg">1/10</b></div>
 <div class="stat">✅ 答對<b id="mathOk">0</b></div>
 </div>
+<div id="mathBattle" class="nozy"></div>
 <div id="mathSrcTag" class="rv-tag hidden"></div>
 <div id="mathQ" class="math-q"></div>
 <div style="text-align:center"><button onclick="mathSpeak()">🔊 讀題給我聽</button> <button id="mtBtn" class="hidden" onclick="mtToggle()">🚂 小火車幫忙算</button></div>
 <div id="mathTool" class="hidden"></div>
 <div id="mathA" class="math-a"></div>
-<div style="text-align:center"><button class="pet-help" onclick="petHelp('ma')">🐾 寵物幫忙</button></div>
+<div class="btl-items nozy">
+ <button class="pet-help" onclick="petHelp('ma')">🐾 寵物幫忙</button>
+ <button onclick="battleUseItem('ma','hint')">🔍 提示(-1)</button>
+ <button onclick="battleUseItem('ma','skip')">⏭️ 跳題(-1)</button>
+</div>
 <div id="mathKey" class="hidden">
 <div class="keydisp" id="mathKeyDisp"></div>
 <div class="keypad">
@@ -1437,6 +1484,7 @@ html.kid main>footer{order:99}
 </div>
 </div>
 <div id="mathResult" class="hidden"></div>
+<div id="mathRushPlay" class="hidden nozy"></div>
 </section>
 
 <!-- 國語 -->
@@ -1462,8 +1510,9 @@ html.kid main>footer{order:99}
 <div id="modal" onclick="if(event.target===this&&!brk.showing)closeModal()"><div id="modalBox"></div></div>
 <div id="msgBox" role="dialog" aria-modal="true" onclick="if(event.target===this)msgClose(null)"><div id="msgCard"><div id="msgIcon"></div><div id="msgTitle"></div><div id="msgBody"></div><input id="msgInput" type="text" class="nozy" maxlength="60" autocomplete="off"><div id="msgBtns"></div></div></div>
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
+<div id="bossArena" class="nozy"></div>
 <div id="updBar">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v27</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v28</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -2808,6 +2857,7 @@ function kidRenderHome(){
  const sickBar=bars.slice(0,2).map(t=>`<button class="kh-sick" onclick="kidGo('toys')">${t}</button>`).join("");
  const html=card+sickBar+`<div class="kh-sub">${steps.length?"想多玩一點:":"想玩什麼?"}</div>
   <div class="kh-row"><button onclick="kidGo('en')"><span class="e">⚔️</span>英文冒險</button><button onclick="kidGo('zh')"><span class="e">✍️</span>國語練習</button><button onclick="kidGo('ma')"><span class="e">🧮</span>數學冒險</button><button class="kh-adv" onclick="kidGo('en');setTimeout(eclsShow,50)"><span class="e">🚀</span>英文班</button></div>
+  <button class="boss-btn" onclick="bossOpen()">🏰 挑戰「三科破盾大魔王」<small style="opacity:.9">(英＋國＋數混戰)</small></button>
   ${prizeHomeHTML()}
   <button class="kh-toys" onclick="kidGo('toys')">🎁 我的寶物<small>寵物・${prizeOn()?"獎勵兌換・":""}零件工作室・拼圖・衣櫥・商店・成就</small></button>
   <button class="kh-parent nozy" onclick="kidGo('parent')">👨‍👩‍👧 家長專區 ${plock.on?"🔒":""}</button>`;
@@ -4432,14 +4482,99 @@ function showDrop(text){
  dropTimer=setTimeout(()=>n.classList.remove("show"),2600);
 }
 
-/* ==================== 怪獸圖鑑 ==================== */
+/* ==================== 怪獸圖鑑（三科通用＋大魔王） ==================== */
+const MA_MONSTERS=[
+ {id:"m1",em:"🟢",nm:"計算史萊姆"},
+ {id:"m2",em:"🦇",nm:"時鐘蝙蝠"},
+ {id:"m3",em:"🔥",nm:"乘法火龍"},
+ {id:"m4",em:"🗿",nm:"分數巨像"},
+ {id:"m5",em:"👑",nm:"幾何大魔王"}
+];
+const ZH_MONSTERS=[
+ {id:"z1",em:"👻",nm:"注音幽靈"},
+ {id:"z2",em:"👺",nm:"聲調哥布林"},
+ {id:"z3",em:"🦊",nm:"錯字小妖"},
+ {id:"z4",em:"🪨",nm:"生字石巨人"},
+ {id:"z5",em:"🐉",nm:"文豪巨龍"}
+];
+const BOSS_MON={id:"b1",em:"🐲",nm:"三科知識大魔王"};
+function pickSubjectMon(subj,grade){
+ const list=subj==="ma"?MA_MONSTERS:ZH_MONSTERS;
+ const g=Math.max(1,Math.min(5,Number(grade)||childGrade()||1));
+ return list[g-1]||list[0];
+}
+function battleRecordWin(monId){
+ if(!monId)return;
+ if(!bestiary[monId])bestiary[monId]={count:0,first:today(),last:today()};
+ bestiary[monId].count++;bestiary[monId].last=today();
+}
+function battleStageHTML(mon,hpPct,combo,hit){
+ if(!mon)return "";
+ const fig=(typeof heroFig==="function"?heroFig():"🧒")+(pet&&pet.type&&typeof petEmoji==="function"?petEmoji():"");
+ const pct=Math.max(0,Math.min(100,Math.round(hpPct)));
+ return `<div class="btl-stage">
+  <div class="btl-top">
+   <div><div class="btl-hero">${fig}</div><div class="small">小勇者</div></div>
+   <div class="btl-vs">⚔️ VS ⚔️${combo>=2?`<div style="margin-top:4px"><span class="btl-combo">🔥 ${combo} 連擊</span></div>`:""}</div>
+   <div><div class="btl-mon${hit?" hit":""}">${mon.em}</div><div class="small"><b>${escapeHtml(mon.nm)}</b></div></div>
+  </div>
+  <div class="btl-hp-row"><span>怪獸血量</span><div class="btl-bar"><div style="width:${pct}%"></div></div><span>${pct}%</span></div>
+ </div>`;
+}
+function battleUseItem(subj,itemId){
+ if((inventory[itemId]||0)<=0)return niceAlert("道具不夠喔！可以去「🛒 道具商店」用金幣買。",{icon:"🎒"});
+ if(subj==="ma"){
+  if(!mathState||mathState.answered)return;
+  if(itemId==="skip"){
+   inventory.skip--;save();showDrop("⏭️ 使用跳題道具！");mathNextQ();return;
+  }
+  if(itemId==="hint"){
+   const btns=[...document.querySelectorAll("#mathA button:not(:disabled)")];
+   const wrongs=btns.filter(b=>mathState.q.opts&&mathState.q.opts[Number(b.dataset.i)]!==mathState.q.ans);
+   if(wrongs.length>=2){
+    inventory.hint--;save();
+    shuffle(wrongs).slice(0,Math.min(2,wrongs.length-1)).forEach(b=>{b.disabled=true;b.style.opacity=".25";});
+    showDrop("🔍 提示道具幫你刪掉錯誤選項了！");
+   }else{
+    inventory.hint--;save();
+    showDrop("🔍 提示：這題答案是「"+(mathState.q.labels?.[mathState.q.ans]||mathState.q.ans)+"」喔！");
+   }
+  }
+ }else if(subj==="zh"){
+  if(!zhQ||zhQ.answered)return;
+  if(itemId==="skip"){
+   inventory.skip--;save();showDrop("⏭️ 使用跳題道具！");zhNext();return;
+  }
+  if(itemId==="hint"){
+   const q=zhQ.q;
+   if(q.qtype==="choice"){
+    const btns=[...document.querySelectorAll(".zh-a button:not(:disabled)")];
+    const wrongs=btns.filter(b=>q.opts[Number(b.dataset.i)].v!==q.ans);
+    if(wrongs.length>=2){
+     inventory.hint--;save();
+     shuffle(wrongs).slice(0,Math.min(2,wrongs.length-1)).forEach(b=>{b.disabled=true;b.style.opacity=".25";});
+     showDrop("🔍 提示道具幫你刪掉錯誤選項了！");return;
+    }
+   }
+   inventory.hint--;save();
+   if(q.qtype==="write"||q.qtype==="hwWord"){document.querySelectorAll("#zhBox .zh-ghost").forEach(g=>g.style.opacity=".28");showDrop("🔍 已顯示淡字提示！");}
+   else if(q.qtype==="typo"){showDrop(`🔍 提示：錯字是第 ${q.wrongIdx+1} 個字「${q.wrongChar}」，要改成「${q.rightChar}」！`);}
+   else if(q.qtype==="tf"){showDrop(`🔍 提示：這題答案是「${q.ans==="T"?"⭕ 對":"❌ 不對"}」！`);}
+   else{showDrop("🔍 提示：再聽一次發音想想看！");if(q.say)sayZh(q.say);}
+  }
+ }
+}
 function renderBestiary(){
  const box=document.getElementById("bestiary");
- box.innerHTML=names.map((n,i)=>{
-  const d=bestiary[i+1];
-  const locked=!d;
-  return `<div class="beast ${locked?'locked':''}"><div class="em">${locked?'❓':monsterEmoji[i]}</div><div class="nm">${locked?'???':n}</div><div class="ct">${locked?'尚未挑戰':'擊敗 '+d.count+' 次'}</div>${d?`<div class="ct">首敗:${d.first}</div>`:""}</div>`;
- }).join("");
+ const card=(id,em,nm,tag)=>{
+  const d=bestiary[id],locked=!d;
+  return `<div class="beast ${locked?'locked':''}"><div class="em">${locked?'❓':em}</div><div class="nm">${locked?'???':nm}</div><div class="ct">${tag}・${locked?'尚未挑戰':'擊敗 '+d.count+' 次'}</div>${d?`<div class="ct">首敗:${d.first}</div>`:""}</div>`;
+ };
+ box.innerHTML=
+  names.map((n,i)=>card(i+1,monsterEmoji[i],n,"英文")).join("")+
+  MA_MONSTERS.map(m=>card(m.id,m.em,m.nm,"數學")).join("")+
+  ZH_MONSTERS.map(m=>card(m.id,m.em,m.nm,"國語")).join("")+
+  card(BOSS_MON.id,BOSS_MON.em,BOSS_MON.nm,"三科魔王");
 }
 
 /* ==================== 成就徽章 ==================== */
@@ -6689,6 +6824,71 @@ function mathDueUnits(){ // 間隔複習:今天到期的單元
 }
 function examMaUnits(){return MATH_UNITS.filter(u=>exam.ma.includes(u.id));}
 function mathPlan(us,n,wt){const plan=[];while(us.length&&plan.length<n)plan.push(...wSample(us,wt||(()=>1),n-plan.length));return shuffle(plan);}
+let mathMixFlag=localStorage.getItem("wh_maMix")!=="0";
+function setMathMix(on){mathMixFlag=!!on;safeSet("wh_maMix",mathMixFlag?"1":"0");}
+function mathGenCatchErr(g){
+ g=Number(g)||childGrade()||1;
+ let a,b,op,real,shown,trap="";
+ if(g===1){
+  op=Math.random()<.55?"+":"-";
+  if(op==="+"){a=rand(4,14);b=rand(3,12);real=a+b;}
+  else{a=rand(10,20);b=rand(2,a-1);real=a-b;}
+ }else if(g===2){
+  const t=Math.random();
+  if(t<.4){op="+";a=rand(15,68);b=rand(14,35);real=a+b;}
+  else if(t<.75){op="-";a=rand(35,95);b=rand(12,a-8);real=a-b;}
+  else{op="×";a=rand(2,9);b=rand(2,9);real=a*b;}
+ }else{
+  const t=Math.random();
+  if(t<.35){op="+";a=rand(28,180);b=rand(17,95);real=a+b;}
+  else if(t<.65){op="-";a=rand(55,220);b=rand(18,a-12);real=a-b;}
+  else{op="×";a=rand(3,12);b=rand(3,9);real=a*b;}
+ }
+ const isRight=Math.random()<.5;
+ if(isRight){shown=real;}
+ else{
+  const offs=op==="×"?[a,-a,b,-b,1,-1]:[10,-10,1,-1,2,-2];
+  const delta=pick(offs.filter(d=>real+d>0&&real+d!==real))||1;
+  shown=real+delta;
+  if(Math.abs(delta)===10)trap="（十位進位或借位錯了！）";
+  else if(op==="×")trap="（乘法表再背一次看看！）";
+ }
+ return {
+  kind:"tf",
+  html:`<div style="margin-bottom:6px"><span class="zh-qtag">🕵️ 幫怪獸抓錯（是非題）</span></div><div style="font-size:32px;font-weight:bold;margin:8px 0">${a} ${op} ${b} ＝ ${shown}</div><div>小怪獸算得<b>對不對</b>？</div>`,
+  say:`${a}${op==="+"?"加":op==="-"?"減":"乘以"}${b}等於${shown}，這樣算對不對？`,
+  opts:["T","F"],
+  labels:{T:"⭕ 算對了",F:"❌ 算錯了"},
+  ans:isRight?"T":"F",
+  explain:`正確答案是 ${a} ${op} ${b} ＝ ${real}${isRight?"，小怪獸算對了！":" "+trap}`
+ };
+}
+function mathGenCompare(g){
+ g=Number(g)||childGrade()||1;
+ const mk=()=>{
+  if(g===1){const a=rand(3,12),b=rand(2,9);return Math.random()<.6?{t:`${a} + ${b}`,v:a+b}:{t:`${a+b} - ${b}`,v:a};}
+  if(g===2){const r=Math.random();if(r<.45){const a=rand(12,45),b=rand(8,29);return {t:`${a} + ${b}`,v:a+b};}if(r<.75){const a=rand(2,9),b=rand(2,9);return {t:`${a} × ${b}`,v:a*b};}const a=rand(30,75),b=rand(8,25);return {t:`${a} - ${b}`,v:a-b};}
+  const r=Math.random();if(r<.4){const a=rand(3,12),b=rand(3,9);return {t:`${a} × ${b}`,v:a*b};}if(r<.7){const a=rand(25,95),b=rand(15,65);return {t:`${a} + ${b}`,v:a+b};}const a=rand(50,140),b=rand(15,48);return {t:`${a} - ${b}`,v:a-b};
+ };
+ const L=mk();
+ let R=Math.random()<.5?mk():{t:String(Math.max(1,L.v+pick([-5,-2,-1,0,0,1,2,5]))),v:0};
+ if(!R.v)R.v=Number(R.t);
+ const ans=L.v>R.v?">":L.v<R.v?"<":"=";
+ return {
+  kind:"cmp",
+  html:`<div style="margin-bottom:6px"><span class="zh-qtag">⚖️ 天平比大小</span></div><div class="scale-box"><div class="scale-pan">${L.t}</div><div class="scale-mid">⚖️</div><div class="scale-pan">${R.t}</div></div><div>左邊和右邊哪一邊比較大？</div>`,
+  say:`比大小，${L.t.replace("+","加").replace("-","減").replace("×","乘以")}，和，${R.t.replace("+","加").replace("-","減").replace("×","乘以")}，哪一邊比較大？`,
+  opts:[">","=","<"],
+  labels:{">":"左邊大 ( > )","=":"一樣大 ( = )","<":"右邊大 ( < )"},
+  ans,
+  explain:`左邊是 ${L.v}，右邊是 ${R.v}，所以是 ${L.v} ${ans} ${R.v}！`
+ };
+}
+function mathRenderBattle(hit){
+ const el=document.getElementById("mathBattle");if(!el||!mathState)return;
+ const pct=Math.max(0,Math.round((mathState.total-mathState.ok)*100/mathState.total));
+ el.innerHTML=battleStageHTML(mathState.mon,pct,mathState.combo||0,!!hit);
+}
 function mathStart(id,opt){
  opt=opt||{};
  let unit=MATH_UNITS.find(u=>u.id===id),plan=null;
@@ -6696,18 +6896,32 @@ function mathStart(id,opt){
   unit={id:"due",em:"📅",nm:"今天的複習",g:0,dyn:true};plan=mathPlan(du,10);}
  else if(id==="exam"){const us=examMaUnits();if(!us.length){showDrop("還沒有設定考試範圍");return;}
   unit={id:"exam",em:"📝",nm:exam.name+"複習",g:0,dyn:true};
-  plan=mathPlan(us,10,u=>{const p=exam.prog.m[u.id]||[0,0],t=p[0]+p[1];return 1+(t?0:2)+(t?p[1]/t*4:0);});} // 沒練過的、錯比較多的多出幾題
+  plan=mathPlan(us,10,u=>{const p=exam.prog.m[u.id]||[0,0],t=p[0]+p[1];return 1+(t?0:2)+(t?p[1]/t*4:0);});}
  else if(id==="wrong"){const w=wbMaUnits(10);if(!w.length){showDrop("🎉 錯題本是空的!");return;}
   unit={id:"wrong",em:"📒",nm:"錯題本再挑戰",g:0,dyn:true};plan=shuffle(w);}
- else if(unit&&opt.mix&&!/^mix/.test(id)){const wb=wbMaUnits(2,true),du=mathDueUnits().filter(u=>u.id!==id).slice(0,3-wb.length); // 每日任務:先帶錯題本,再帶到期的舊單元
+ else if(unit&&opt.mix&&!/^mix/.test(id)){const wb=wbMaUnits(2,true),du=mathDueUnits().filter(u=>u.id!==id).slice(0,3-wb.length);
   if(du.length||wb.length)plan=shuffle([...Array(10-du.length-wb.length).fill(unit),...du,...wb]);}
  if(!unit)return;
- mathState={unit,plan,per:{},src:unit,i:0,ok:0,total:plan?Math.min(10,plan.length):10,q:null,answered:false,typed:""};
+ // 若開啟「混合趣味題型」，在一般單元 10 題中自然穿插 2 題抓錯是非＋2 題天平比大小
+ if(mathMixFlag&&id!=="wrong"){
+  const basePlan=plan?plan.slice():Array(10).fill(unit);
+  const g=unit.g||childGrade()||1;
+  if(basePlan.length>=8){
+   const uTf={id:unit.id,em:"🕵️",nm:"幫怪獸抓錯",g,gen:()=>mathGenCatchErr(g)};
+   const uCmp={id:unit.id,em:"⚖️",nm:"天平比大小",g,gen:()=>mathGenCompare(g)};
+   basePlan[2]=uTf;basePlan[5]=uCmp;basePlan[7]=uTf;basePlan[9]=uCmp;
+   plan=basePlan;
+  }
+ }
+ const mon=pickSubjectMon("ma",unit.g||childGrade());
+ mathState={unit,plan,per:{},src:unit,i:0,ok:0,combo:0,mon,total:plan?Math.min(10,plan.length):10,q:null,answered:false,typed:""};
  document.getElementById("mathSetup").classList.add("hidden");
  document.getElementById("mathResult").classList.add("hidden");
+ document.getElementById("mathRushPlay").classList.add("hidden");
  document.getElementById("mathPlay").classList.remove("hidden");
  document.getElementById("mathUnitName").textContent=unit.em+" "+(!unit.dyn&&(unit.g>1||mathGrade)?GRADE_NM[unit.g]+"年 ":"")+unit.nm;
  document.getElementById("mathOk").textContent=0;
+ mathRenderBattle(false);
  mathNextQ();
  document.getElementById("sec-math").scrollIntoView({behavior:"smooth"});
 }
@@ -6766,14 +6980,20 @@ function mathAnswer(v,btn){
  if(!ok)wbMaAdd(q,uid);
  if(ok){
   stats.daily[d].correct++;stats.totalCorrect++;stats.mathAcc[uid].c++;
-  mathState.ok++;score+=10;coins+=5;dailyTask.done++;cnt.maOk++;
+  mathState.ok++;mathState.combo=(mathState.combo||0)+1;bestCombo=Math.max(bestCombo,mathState.combo);
+  const cBonus=mathState.combo>=3?Math.min(5,mathState.combo-2):0;
+  score+=10+cBonus;coins+=5+cBonus;dailyTask.done++;cnt.maOk++;
   if(btn)btn.style.background="var(--ok)";
-  document.getElementById("mathFb").innerHTML=`<span class="okt">🎉 答對了!+10 分</span>`;
+  const ex=q.explain?`（${escapeHtml(q.explain)}）`:"";
+  document.getElementById("mathFb").innerHTML=`<span class="okt">🎉 命中 ${escapeHtml(mathState.mon.nm)}！+${10+cBonus} 分${cBonus?` 🔥連擊+${cBonus}🪙`:""}</span>${ex}`;
+  mathRenderBattle(true);
   tryDrop();petOnCorrect();
  }else{
-  stats.daily[d].wrong++;stats.totalWrong++;stats.mathAcc[uid].w++;petOnWrong();
+  stats.daily[d].wrong++;stats.totalWrong++;stats.mathAcc[uid].w++;mathState.combo=0;petOnWrong();
   if(btn)btn.style.background="var(--ng)";
-  document.getElementById("mathFb").innerHTML=`<span class="ngt">💪 再想想!${q.widget?(q.widget.type==="pay"?`你放了 ${escapeHtml(v)} 元。可以這樣付:`:"要撥成這樣:"):"正確答案是:"}<b>${q.labels?.[q.ans]||escapeHtml(q.ans)}</b></span>`;
+  const ex=q.explain?`<div class="small" style="margin-top:4px">💡 ${escapeHtml(q.explain)}</div>`:"";
+  document.getElementById("mathFb").innerHTML=`<span class="ngt">💪 再想想!${q.widget?(q.widget.type==="pay"?`你放了 ${escapeHtml(v)} 元。可以這樣付:`:"要撥成這樣:"):"正確答案是:"}<b>${q.labels?.[q.ans]||escapeHtml(q.ans)}</b></span>${ex}`;
+  mathRenderBattle(false);
   document.querySelectorAll("#mathA button").forEach(b=>{if(q.opts[Number(b.dataset.i)]===q.ans)b.style.outline="3px solid var(--ok-text)";});
   try{const ex=mathExplain(q,v);if(ex){document.getElementById("mathFb").insertAdjacentHTML("beforeend",ex);if(mtFor(q)&&!document.getElementById("mtBtn").classList.contains("hidden")){const t=document.getElementById("mathTool");if(t.classList.contains("hidden"))mtToggle();}}}catch(e){}
  }
@@ -6796,11 +7016,12 @@ function mathEnd(){
  saveMathSr();
  const again=unit.id!=="due"||mathDueUnits().length>0;
  const bonus=st*5;coins+=bonus;
- if(st>=1)sfx("win");
+ if(st>=1){sfx("win");if(mathState.mon)battleRecordWin(mathState.mon.id);}
  checkBadges();save();
  document.getElementById("mathPlay").classList.add("hidden");
  const r=document.getElementById("mathResult");r.classList.remove("hidden");
  r.innerHTML=`<div class="hero-card"><h3>${unit.em} ${unit.nm} 完成!</h3>
+ ${st>=1&&mathState.mon?`<div class="small">⚔️ 成功打敗 <b>${mathState.mon.em} ${escapeHtml(mathState.mon.nm)}</b>（已收錄進怪獸圖鑑！）</div>`:""}
  <div style="font-size:40px">${stars(st)}</div>
  <p>答對 <b>${ok}</b> / ${total} 題${bonus?`,星星獎勵 +${bonus} 🪙`:""}</p>
  ${st>prev?`<p class="tip"><b>🏆 新紀錄!</b></p>`:""}
@@ -6811,10 +7032,90 @@ function mathEnd(){
  mathState=null;kidAfter("ma");if(unit.id==="exam")examRenderCfg();
 }
 function mathQuit(){
- mathState=null;
- ["mathPlay","mathResult"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+ mathState=null;maRushStop();
+ ["mathPlay","mathResult","mathRushPlay"].forEach(id=>document.getElementById(id).classList.add("hidden"));
  document.getElementById("mathSetup").classList.remove("hidden");
- renderMathUnits();
+ renderMathUnits();maRushRenderBest();
+}
+/* ==================== ⏱️ 數學心算限時挑戰 ==================== */
+let maRush=null,maRushRec=(()=>{try{return JSON.parse(localStorage.getItem("wh_mathRush")||"{}")||{};}catch(e){return {};}})();
+function maRushRenderBest(){
+ const el=document.getElementById("maRushBest");if(!el)return;
+ const best=Object.entries(maRushRec).map(([k,v])=>`${k}秒最高 ${v} 題`).join("・");
+ el.textContent=best?`🏆 ${best}`:"(不扣血，拼速度破紀錄！)";
+ const chk=document.getElementById("mathMixChk");if(chk)chk.checked=mathMixFlag;
+}
+function maRushGen(mode){
+ const g=childGrade()||1;
+ let m=mode;
+ if(m==="auto")m=g===1?"add":g===2?(Math.random()<.55?"add":"mul"):"mix";
+ let a,b,op,ans;
+ if(m==="mul"||(m==="mix"&&Math.random()<.45)){
+  op="×";a=rand(2,9);b=rand(2,9);ans=a*b;
+ }else if(m==="mix"&&Math.random()<.3){
+  op="÷";b=rand(2,9);ans=rand(2,9);a=b*ans;
+ }else if(Math.random()<.55){
+  op="+";a=g===1?rand(1,12):rand(8,55);b=g===1?rand(1,10):rand(5,39);ans=a+b;
+ }else{
+  op="-";a=g===1?rand(5,20):rand(20,95);b=rand(2,a-1);ans=a-b;
+ }
+ const s=new Set([ans]);
+ while(s.size<4){const d=pick([-10,-3,-2,-1,1,2,3,10]);if(ans+d>=0)s.add(ans+d);}
+ return {q:`${a} ${op} ${b} ＝ ？`,ans,opts:shuffle([...s])};
+}
+function maRushStop(){if(maRush&&maRush.tm)clearInterval(maRush.tm);maRush=null;}
+function maRushStart(){
+ maRushStop();
+ const dur=Number(document.getElementById("maRushDur").value)||60;
+ const mode=document.getElementById("maRushMode").value||"auto";
+ maRush={dur,left:dur,mode,ok:0,ng:0,cur:null,tm:null};
+ document.getElementById("mathSetup").classList.add("hidden");
+ document.getElementById("mathPlay").classList.add("hidden");
+ document.getElementById("mathResult").classList.add("hidden");
+ document.getElementById("mathRushPlay").classList.remove("hidden");
+ maRushNext();
+ maRush.tm=setInterval(()=>{
+  if(!maRush)return;
+  maRush.left--;
+  const t=document.getElementById("maRushTm");if(t)t.textContent=maRush.left;
+  if(maRush.left<=0)maRushEnd();
+ },1000);
+}
+function maRushNext(){
+ if(!maRush)return;
+ maRush.cur=maRushGen(maRush.mode);
+ const box=document.getElementById("mathRushPlay");
+ box.innerHTML=`<div class="stats">
+  <div class="stat">⏱️ 剩餘<b id="maRushTm">${maRush.left}</b></div>
+  <div class="stat">✅ 答對<b>${maRush.ok}</b></div>
+  <div class="stat">❌ 答錯<b>${maRush.ng}</b></div>
+ </div>
+ <div class="math-q" style="font-size:36px;font-weight:bold;padding:18px 8px">${maRush.cur.q}</div>
+ <div class="math-a">${maRush.cur.opts.map(v=>`<button onclick="maRushPick(${v})">${v}</button>`).join("")}</div>
+ <div style="text-align:center;margin-top:8px"><button onclick="maRushEnd()">⏹️ 結束挑戰</button></div>`;
+}
+function maRushPick(v){
+ if(!maRush||!maRush.cur)return;
+ if(v===maRush.cur.ans){maRush.ok++;sfx("ok",maRush.ok);}
+ else{maRush.ng++;sfx("ng");}
+ maRushNext();
+}
+function maRushEnd(){
+ if(!maRush)return;
+ const {dur,ok,ng}=maRush;maRushStop();
+ const gain=ok*2,prev=maRushRec[dur]||0,rec=ok>prev;
+ if(rec){maRushRec[dur]=ok;safeSet("wh_mathRush",JSON.stringify(maRushRec));}
+ coins+=gain;score+=ok*5;
+ if(ok>=5)sfx("win");
+ save();
+ document.getElementById("mathRushPlay").innerHTML=`<div class="hero-card">
+  <h3>⏱️ ${dur} 秒心算挑戰結束！</h3>
+  <div style="font-size:40px">${rec?"🏆":"🎉"}</div>
+  <p>答對 <b>${ok}</b> 題｜答錯 ${ng} 題｜獲得 <b>+${gain} 🪙</b></p>
+  ${rec?`<p class="tip"><b>🔥 刷新 ${dur} 秒最高紀錄！</b></p>`:`<p class="small">最高紀錄：${prev} 題</p>`}
+  <button onclick="maRushStart()">🔄 再挑戰一次</button>
+  <button onclick="mathQuit()">📚 回數學選單</button>
+ </div>`;
 }
 function renderMathReport(){
  const box=document.getElementById("mathAcc");if(!box)return;
@@ -7755,6 +8056,7 @@ function zhHome(box){
  <div class="unit-grid"><button onclick="ordOpen('zh')"><span class="ue">🧩</span>句子重組<span class="us">${stars(zhData.ordRec||0)}</span><span class="small">一次 6 句</span></button></div>
  <h3>🎲 更多題型 <span class="small">(讀國語常常考的)</span></h3>
  <div class="unit-grid">
+  <button onclick="zhStart('typo')"><span class="ue">🔍</span>改錯字偵探<span class="us">${stars(zhData.rec.typo||0)}</span><span class="small">找出句子裡的錯字</span></button>
   <button onclick="zhStart('shape')"><span class="ue">👀</span>形近字<span class="us">${stars(zhData.rec.shape||0)}</span><span class="small">長得像的字</span></button>
   <button onclick="zhStart('homo')"><span class="ue">👂</span>同音字<span class="us">${stars(zhData.rec.homo||0)}</span><span class="small">聲音一樣的字</span></button>
   <button onclick="zhStart('punc')"><span class="ue">❗</span>標點符號<span class="us">${stars(zhData.rec.punc||0)}</span><span class="small">,。?!、</span></button>
@@ -8858,15 +9160,69 @@ function zhPickItems(src,n){ // 弱的字比較常出現
  for(let k=0;k<n&&w.length;k++){const tot=w.reduce((a,b)=>a+Math.max(.3,b.wt),0);let r=Math.random()*tot,j=0;for(;j<w.length-1;j++){r-=Math.max(.3,w[j].wt);if(r<=0)break;}out.push(w[j].c);if(w.length>n/2)w.splice(j,1);}
  return out;
 }
+/* ==================== 🔍 國語改錯字小偵探題庫 ==================== */
+const ZH_TYPO=[
+ ["今天的天氣非常晴狼。","狼","朗",["朗","浪","娘"],"「晴朗」是日字旁，跟太陽有關！"],
+ ["我以經寫完功課了。","以","已",["已","己","乙"],"「已經」的「已」要出頭一半喔！"],
+ ["媽媽買了一雙新鞋字。","字","子",["子","仔","籽"],"「鞋子」的「子」沒有屋頂！"],
+ ["我們明天在見吧！","在","再",["再","載","載"],"表示「又一次」要用「再見」喔！"],
+ ["你因該要早點睡覺。","因","應",["應","音","英"],"「應該」的「應」是广字頭！"],
+ ["放學後我要先寫工課。","工","功",["功","公","攻"],"「功課」的「功」右邊有個「力」！"],
+ ["請大家回到自己的作位。","作","座",["座","坐","做"],"「座位」是「广」字頭的座！"],
+ ["妹妹最喜歡吃草梅。","梅","莓",["莓","美","每"],"「草莓」是草字頭的莓！"],
+ ["這本書非常直得一看。","直","值",["值","植","職"],"「值得」的「值」有人字旁！"],
+ ["老師稱讚他很努力用工。","工","功",["功","公","攻"],"「用功」的「功」要用力讀書！"],
+ ["公園裡開滿了美力的花。","力","麗",["麗","利","立"],"「美麗」是這個麗！"],
+ ["小狗開心的搖著尾吧。","吧","巴",["巴","爸","把"],"「尾巴」沒有口字旁！"],
+ ["今天下大雨，記的帶傘。","的","得",["得","地","德"],"「記得」是雙人旁的得！"],
+ ["哥哥在操場上打藍球。","藍","籃",["籃","蘭","攔"],"「籃球」的「籃」是竹字頭！"],
+ ["我們一起去海邊撿倍殼。","倍","貝",["貝","備","背"],"「貝殼」沒有人字旁！"],
+ ["奶奶煮的湯真好和。","和","喝",["喝","合","河"],"用嘴巴「喝」湯，是口字旁！"],
+ ["太陽從東邊慢慢生起來。","生","升",["升","聲","身"],"「升起」是往上升的升！"],
+ ["小鳥在樹枝上快熱唱歌。","熱","樂",["樂","落","勒"],"「快樂」是音樂的樂！"],
+ ["他把玩具收得很整齊乾靜。","靜","淨",["淨","鏡","敬"],"「乾淨」是兩點水的淨！"],
+ ["請不要在圖書館大聲說話吵鬧，要保持安淨。","淨","靜",["靜","鏡","競"],"「安靜」是青字旁的靜！"],
+ ["謝謝你幫我這個大忘。","忘","忙",["忙","盲","芒"],"「幫忙」是豎心旁的忙！"],
+ ["這隻長景鹿的脖子好長。","景","頸",["頸","井","警"],"「長頸鹿」的「頸」是頁字旁！"],
+ ["大家一起合做完成拼圖。","做","作",["作","坐","座"],"「合作」是人字旁的作！"],
+ ["我最喜歡看星空的亮晶晶星心。","心","星",["星","新","辛"],"天上閃亮的是「星星」！"]
+];
+function zhMakeTypoQ(row){
+ const [sent,wrongChar,rightChar,cands,hint]=row;
+ const chars=[...sent];
+ const wrongIdx=chars.indexOf(wrongChar);
+ const opts=shuffle([rightChar,...cands.filter(x=>x!==rightChar)]).slice(0,4);
+ return {
+  qtype:"typo",tag:"🔍 改錯字小偵探",
+  sent,chars,wrongIdx,wrongChar,rightChar,opts,hint,step:0,
+  say:sent.replace(wrongChar,rightChar),key:null
+ };
+}
+function zhMakeBossOrdQ(){
+ const pool=ordZhPool();
+ const s=pool.length?pick(pool):{t:["我們","一起","打敗","大怪獸"],say:"我們一起打敗大怪獸"};
+ let p=shuffle(s.t.map((_,k)=>k)),g=0;
+ while(s.t.length>1&&p.map(k=>s.t[k]).join("")===s.t.join("")&&g++<20)p=shuffle(p);
+ return {
+  qtype:"bossOrd",tag:"💥 壓軸終結技：句子重組",
+  t:s.t,say:s.say,pool:p,placed:[],key:null
+ };
+}
+function zhRenderBattle(hit){
+ const el=document.getElementById("zhBattle");if(!el||!zhQ||!zhQ.mon)return;
+ const pct=Math.max(0,Math.round((zhQ.items.length-zhQ.ok)*100/Math.max(1,zhQ.items.length)));
+ el.innerHTML=battleStageHTML(zhQ.mon,pct,zhQ.combo||0,!!hit);
+}
 function zhStart(id,opt){
  opt=opt||{};
  let items,kind=id,title,len=10,mixDue=[];
  const all=zhLessons().filter(l=>l.custom||l.b===zhCurBook()).flatMap(l=>l.chars).filter(c=>c.r);
  if(id==="bpmf"){items=shuffle(ZH_BPMF.slice()).slice(0,10);title="👂 聽音找注音";}
  else if(id==="tone"){items=zhPickItems(all.filter(c=>zhLevel(c.c)>0).length>=10?all.filter(c=>zhLevel(c.c)>0):all,10);title="🎵 聲調練習";}
+ else if(id==="typo"){items=shuffle(ZH_TYPO.slice()).slice(0,10).map(r=>({t:"typo",row:r}));title="🔍 改錯字小偵探";len=items.length;}
  else if(id==="weak"){const wk=zhAllChars().filter(c=>c.r&&zhLevel(c.c)===1);items=zhPickItems(wk.length>=4?wk:all,10);title="🔁 弱點複習";kind="weak";}
  else if(id==="due"){const du=zhDueChars();if(!du.length){showDrop("🎉 今天沒有要複習的字");return;}items=du.slice(0,10);title="📅 今天的複習";
-  if(items.length<5){const more=zhAllChars().filter(c=>c.r&&zhData.stats[c.c]&&!items.some(x=>x.c===c.c));items.push(...zhPickItems(more,Math.min(more.length,5-items.length)));} // 到期的字太少:補幾個練過的字
+  if(items.length<5){const more=zhAllChars().filter(c=>c.r&&zhData.stats[c.c]&&!items.some(x=>x.c===c.c));items.push(...zhPickItems(more,Math.min(more.length,5-items.length)));}
   len=Math.max(5,items.length);}
  else if(id==="exam"){items=examZhItems(10);if(!items.length){showDrop("還沒有設定考試範圍");return;}title="📝 "+exam.name+"複習";}
  else if(id==="shape"||id==="homo"||id==="punc"){items=zhExtraItems(id);title={shape:"👀 形近字",homo:"👂 同音字",punc:"❗ 標點符號"}[id];}
@@ -8875,21 +9231,22 @@ function zhStart(id,opt){
  else if(id==="wrong"){const w=wbZhChars();if(!w.length){showDrop("🎉 錯題本是空的!");return;}items=shuffle(w).slice(0,10);title="📒 錯題本再挑戰";len=Math.max(5,items.length);}
  else{const l=zhLesson(id);if(!l)return;items=zhPickItems(l.chars.filter(c=>c.r),10);title=l.em+" "+l.title;
   if(opt.mix){const wb=wbZhChars(true).filter(c=>!l.chars.some(x=>x.c===c.c)).slice(0,2);
-   mixDue=[...wb,...zhDueChars().filter(c=>!l.chars.some(x=>x.c===c.c)&&!wb.some(x=>x.c===c.c))].slice(0,3);}} // 每日任務:順便複習幾個到期的舊字
+   mixDue=[...wb,...zhDueChars().filter(c=>!l.chars.some(x=>x.c===c.c)&&!wb.some(x=>x.c===c.c))].slice(0,3);}}
  {const L=items.length;for(let k=0;L&&items.length<len;k++)items.push(items[k%L]);}
  if(mixDue.length&&items.length>=10){items.splice(10-mixDue.length,mixDue.length,...mixDue);shuffle(items);}
- const canComp=!["bpmf","tone","shape","homo","punc"].includes(kind)&&!String(id).startsWith("tx:");
+ const canComp=!["bpmf","tone","shape","homo","punc","typo"].includes(kind)&&!String(id).startsWith("tx:");
  const useComp=canComp&&(opt.composite!==undefined?!!opt.composite:!!zhLesson(id));
  const lessonRef=zhLesson(id)||null;
  const txWs=lessonRef?zhTxWords(lessonRef.id):[];
  const readPool=lessonRef?[...new Set([...txWs,...zhReadItems(lessonRef)])]:[];
  let qPlan=null;
  if(useComp){
-  // 基礎題型（依本課生字，不硬性鎖死 10 題）：選擇×3、是非×2、國字練習寫×2、圈詞朗誦×2
   const baseChars=items.slice(0,Math.min(items.length,9));
   const baseTypes=["choice","tf","write","read","choice","tf","read","write","choice"].slice(0,baseChars.length);
   const deck=baseChars.map((it,idx)=>({it,qtype:baseTypes[idx]}));
-  // 圈詞全部納入「詞語手寫」：有課文圈詞就全部出；沒圈詞則從本課詞語挑最多 3 個來手寫
+  // 加入 1 題改錯字小偵探
+  deck.push({it:{t:"typo",row:pick(ZH_TYPO)},qtype:"typo"});
+  // 圈詞全部納入「詞語手寫」
   const hwCandidates=txWs.filter(w=>/^[\u3400-\u9fff]{1,4}$/.test(w));
   const fallbackWs=lessonRef?shuffle(zhWqItems(lessonRef).filter(w=>/^[\u3400-\u9fff]{2,4}$/.test(w))).slice(0,3):[];
   const hwWords=hwCandidates.length?hwCandidates:fallbackWs;
@@ -8898,14 +9255,15 @@ function zhStart(id,opt){
    const matched=(lessonRef&&lessonRef.chars.find(c=>w.includes(c.c)))||charMap.get([...w][0])||baseChars[idx%baseChars.length];
    deck.push({it:matched,qtype:"hwWord",word:w});
   });
-  // 第 1 題保留選擇題暖身，其餘把圈詞手寫和其他題型自然穿插洗牌（不會連續一直寫）
   const first=deck.shift();
   const rest=shuffle(deck);
-  const finalDeck=[first,...rest];
+  // 最後一題加入「壓軸終結技：句子重組」！
+  const finalDeck=[first,...rest,{it:{t:"bossOrd"},qtype:"bossOrd"}];
   items=finalDeck.map(x=>x.it);
   qPlan=finalDeck.map(x=>({qtype:x.qtype,word:x.word||null}));
  }
- zhQ={id,kind,title,items,i:0,ok:0,q:null,answered:false,first:true,composite:useComp,qPlan,lessonRef,readPool,usedWords:new Set()};
+ const mon=kind==="typo"?ZH_MONSTERS[2]:pickSubjectMon("zh",lessonRef?Math.ceil((lessonRef.b||2)/2):childGrade());
+ zhQ={id,kind,title,items,i:0,ok:0,combo:0,mon,q:null,answered:false,first:true,composite:useComp,qPlan,lessonRef,readPool,usedWords:new Set()};
  zhView={page:"quiz"};
  zhNext();
  document.getElementById("sec-zh").scrollIntoView({behavior:"smooth"});
@@ -8927,6 +9285,8 @@ function zhPickWordFor(c){
 function zhMakeQ(item,planSpec){
  const forcedType=planSpec&&typeof planSpec==="object"?planSpec.qtype:planSpec;
  const forcedWord=planSpec&&typeof planSpec==="object"?planSpec.word:null;
+ if(item&&item.t==="typo")return zhMakeTypoQ(item.row);
+ if(item&&item.t==="bossOrd")return zhMakeBossOrdQ();
  if(item&&item.t&&item.x)return zhExtraQ(item);
  const pool=zhPoolFor(item&&item.c?item:null);
  if(Array.isArray(item)){
@@ -9010,13 +9370,21 @@ function zhCommitAnswer(ok,key,fbHtml,autoOk){
  const fb=document.getElementById("zhFb");
  if(ok){
   zhQ.answered=true;
-  if(zhQ.first){zhQ.ok++;cnt.zhOk++;stats.daily[d].correct++;stats.totalCorrect++;score+=10;coins+=5;dailyTask.done++;tryDrop();petOnCorrect();if(fb)fb.innerHTML=fbHtml||`<span class="okt">🎉 答對了!+10 分</span>`;}
-  else if(fb)fb.innerHTML=fbHtml||`<span class="okt">👍 完成了!這次記住囉~</span>`;
+  if(zhQ.first){
+   zhQ.ok++;zhQ.combo=(zhQ.combo||0)+1;bestCombo=Math.max(bestCombo,zhQ.combo);
+   const cBonus=zhQ.combo>=3?Math.min(5,zhQ.combo-2):0;
+   cnt.zhOk++;stats.daily[d].correct++;stats.totalCorrect++;score+=10+cBonus;coins+=5+cBonus;dailyTask.done++;
+   tryDrop();petOnCorrect();zhRenderBattle(true);
+   if(fb)fb.innerHTML=(fbHtml||`<span class="okt">🎉 命中 ${escapeHtml(zhQ.mon?zhQ.mon.nm:"怪獸")}！+${10+cBonus} 分</span>`)+(cBonus?` <span class="btl-combo">🔥連擊+${cBonus}🪙</span>`:"");
+  }else{
+   zhRenderBattle(true);
+   if(fb)fb.innerHTML=fbHtml||`<span class="okt">👍 完成了!這次記住囉~</span>`;
+  }
   const nx=document.getElementById("zhNextBtn");
   if(nx){nx.textContent=zhQ.i>=zhQ.items.length?"看結果 🏁":"下一題 ➜";nx.classList.remove("hidden");goNextShow(nx);if(autoOk!==false&&zhQ.first)autoNext(nx,true);}
  }else{
   if(zhQ.first){stats.daily[d].wrong++;stats.totalWrong++;}
-  zhQ.first=false;petOnWrong();
+  zhQ.first=false;zhQ.combo=0;petOnWrong();zhRenderBattle(false);
   if(fb&&fbHtml)fb.innerHTML=fbHtml;
  }
  saveZh();save();
@@ -9027,9 +9395,33 @@ function zhNext(){
  if(zhQ.i>=zhQ.items.length)return zhEnd();
  const forced=zhQ.qPlan?zhQ.qPlan[zhQ.i]:null;
  const q=zhMakeQ(zhQ.items[zhQ.i],forced);zhQ.q=q;zhQ.answered=false;zhQ.first=true;zhQ.i++;
- const head=`<div class="stats"><div class="stat">📖<b>${escapeHtml(zhQ.title)}</b></div><div class="stat">📝 題目<b>${zhQ.i}/${zhQ.items.length}</b></div><div class="stat">✅ 答對<b>${zhQ.ok}</b></div></div>`;
+ const head=`<div class="stats"><div class="stat">📖<b>${escapeHtml(zhQ.title)}</b></div><div class="stat">📝 題目<b>${zhQ.i}/${zhQ.items.length}</b></div><div class="stat">✅ 答對<b>${zhQ.ok}</b></div></div><div id="zhBattle" class="nozy"></div>`;
  const tagHtml=q.tag?`<div style="text-align:center"><span class="zh-qtag nozy">${q.tag}</span></div>`:"";
- const foot=`<div id="zhFb" class="math-fb"></div><div style="text-align:center"><button id="zhNextBtn" class="hidden go-next" onclick="zhNext()">下一題 ➜</button> <button onclick="zhQuit()">⏹️ 回國語首頁</button></div>`;
+ const itemBar=`<div class="btl-items nozy"><button class="pet-help" onclick="petHelp('zh')">🐾 寵物幫忙</button><button onclick="battleUseItem('zh','hint')">🔍 提示(-1)</button><button onclick="battleUseItem('zh','skip')">⏭️ 跳題(-1)</button></div>`;
+ const foot=`${itemBar}<div id="zhFb" class="math-fb"></div><div style="text-align:center"><button id="zhNextBtn" class="hidden go-next" onclick="zhNext()">下一題 ➜</button> <button onclick="zhQuit()">⏹️ 回國語首頁</button></div>`;
+ if(q.qtype==="typo"){
+  box.innerHTML=`${head}${tagHtml}
+  <div class="zh-card nozy">
+   <div class="small" id="typoStepMsg">🕵️ 第一步：點出句子裡<b>寫錯的那一個字</b>！</div>
+   <div class="typo-sent" id="typoSent">${q.chars.map((ch,idx)=>`<button type="button" class="typo-ch" onclick="zhTypoTap(${idx},this)">${escapeHtml(ch)}</button>`).join("")}</div>
+   <div id="typoFix" class="hidden"><div class="small" style="margin:6px 0">✨ 第二步：要改成哪一個才正確？</div><div class="math-a zh-a">${q.opts.map(c=>`<button onclick="zhTypoFix('${escapeHtml(c)}',this)"><span class="zh-opt">${escapeHtml(c)}</span></button>`).join("")}</div></div>
+   <div style="margin-top:6px"><button onclick="sayZh(zhQ.q.say)">🔊 聽正確句子</button></div>
+  </div>${foot}`;
+  zhRenderBattle(false);
+  return;
+ }
+ if(q.qtype==="bossOrd"){
+  box.innerHTML=`${head}${tagHtml}
+  <div class="zh-card nozy">
+   <div class="small">💥 把詞語按順序點成一句通順的話，發出終結技打敗 <b>${escapeHtml(zhQ.mon?zhQ.mon.nm:"怪獸")}</b>！</div>
+   <div style="margin:6px 0"><button onclick="sayZh(zhQ.q.say)">🔊 聽句子提示</button></div>
+   <div class="ord-line" id="zhBossLine"></div>
+   <div class="ord-pool" id="zhBossPool"></div>
+  </div>${foot}`;
+  zhRenderBattle(false);zhBossOrdDraw();
+  setTimeout(()=>{if(zhQ&&zhQ.q===q)sayZh(q.say);},300);
+  return;
+ }
  if(q.qtype==="write"){
   const wHint=q.wHint?`<span class="zh-ww">${zhWordRuby(q.wHint,q.ch)}</span>`:"";
   box.innerHTML=`${head}${tagHtml}
@@ -9045,6 +9437,7 @@ function zhNext(){
    </div>
   </div>${foot}`;
   hwInitCanvas(document.getElementById("zhQHwC0"));
+  zhRenderBattle(false);
   setTimeout(()=>{if(zhQ&&zhQ.q===q)sayZh(q.say);},250);
   return;
  }
@@ -9062,6 +9455,7 @@ function zhNext(){
    </div>
   </div>${foot}`;
   chs.forEach((_,k)=>hwInitCanvas(document.getElementById("zhQHwC"+k)));
+  zhRenderBattle(false);
   setTimeout(()=>{if(zhQ&&zhQ.q===q)sayZh(q.say);},250);
   return;
  }
@@ -9078,6 +9472,7 @@ function zhNext(){
    </div>
    <div style="margin-top:8px"><button style="background:var(--btn2);color:var(--btn2-text)" onclick="zhQReadSelf()">✅ 我唸好了</button></div>
   </div>${foot}`;
+  zhRenderBattle(false);
   setTimeout(()=>{if(zhQ&&zhQ.q===q)sayZh(q.text,.85);},250);
   return;
  }
@@ -9086,10 +9481,61 @@ function zhNext(){
  <div class="math-q nozy">${q.html}</div>
  ${q.say?`<div style="text-align:center"><button onclick="sayZh(zhQ.q.say)">🔊 再聽一次</button></div>`:""}
  <div class="math-a nozy zh-a${tfCls}" style="${q.cols?`grid-template-columns:repeat(${q.cols},1fr)`:""}">${q.opts.map((o,i)=>`<button data-i="${i}" onclick="zhPick(this)">${o.label}</button>`).join("")}</div>
- <div style="text-align:center"><button class="pet-help" onclick="petHelp('zh')">🐾 寵物幫忙</button></div>
  ${foot}`;
+ zhRenderBattle(false);
  if(q.say)setTimeout(()=>sayZh(q.say),250);
  else if(readOn()){const d=[...box.querySelectorAll(".math-q > div")].pop();let t="";if(d){const c=d.cloneNode(true);c.querySelectorAll("rt,rp,.zr").forEach(e=>e.remove());t=c.textContent.replace(/🔊/g,"").trim();}if(t)setTimeout(()=>{if(zhQ&&zhQ.q===q)sayZh(t,.9);},300);}
+}
+function zhTypoTap(idx,btn){
+ if(!zhQ||zhQ.answered||zhQ.q.qtype!=="typo"||zhQ.q.step!==0)return;
+ const q=zhQ.q;
+ if(idx===q.wrongIdx){
+  q.step=1;sfx("ok",1);
+  btn.classList.add("bad");
+  document.getElementById("typoStepMsg").innerHTML=`🎯 抓到了！「<b>${escapeHtml(q.wrongChar)}</b>」寫錯了！請選正確的字：`;
+  document.getElementById("typoFix").classList.remove("hidden");
+ }else{
+  btn.disabled=true;btn.style.opacity=".4";
+  zhCommitAnswer(false,null,`<span class="ngt">🤔 「${escapeHtml(q.chars[idx])}」沒有錯喔，再找找看哪個字怪怪的！</span>`);
+ }
+}
+function zhTypoFix(ch,btn){
+ if(!zhQ||zhQ.answered||zhQ.q.qtype!=="typo")return;
+ const q=zhQ.q;
+ if(ch===q.rightChar){
+  btn.style.background="var(--ok)";
+  const sentBtns=document.querySelectorAll("#typoSent .typo-ch");
+  if(sentBtns[q.wrongIdx]){sentBtns[q.wrongIdx].textContent=q.rightChar;sentBtns[q.wrongIdx].classList.remove("bad");sentBtns[q.wrongIdx].classList.add("ok");}
+  zhCommitAnswer(true,null,`<span class="okt">🎉 破案成功！</span> ${escapeHtml(q.hint)}`,true);
+  sayZh(q.say);
+ }else{
+  btn.style.background="var(--ng)";btn.disabled=true;
+  zhCommitAnswer(false,null,`<span class="ngt">🤔 再想想看！「${escapeHtml(q.wrongChar)}」要改成哪個字？</span>`);
+ }
+}
+function zhBossOrdDraw(){
+ if(!zhQ||zhQ.q.qtype!=="bossOrd")return;
+ const q=zhQ.q,ln=document.getElementById("zhBossLine"),pl=document.getElementById("zhBossPool");
+ if(!ln||!pl)return;
+ ln.innerHTML=q.placed.map((k,j)=>`<button class="ord-t" ${zhQ.answered?"disabled":""} onclick="zhBossOrdTap('p',${j})">${escapeHtml(q.t[k])}</button>`).join("")+q.pool.map(()=>`<span class="ord-slot"></span>`).join("");
+ pl.innerHTML=q.pool.map((k,j)=>`<button class="ord-t" ${zhQ.answered?"disabled":""} onclick="zhBossOrdTap('q',${j})">${escapeHtml(q.t[k])}</button>`).join("");
+}
+function zhBossOrdTap(where,j){
+ if(!zhQ||zhQ.answered||zhQ.q.qtype!=="bossOrd")return;
+ const q=zhQ.q;
+ if(where==="q"){q.placed.push(q.pool.splice(j,1)[0]);}
+ else{q.pool.push(q.placed.splice(j,1)[0]);}
+ zhBossOrdDraw();
+ if(!q.pool.length){
+  const got=q.placed.map(k=>q.t[k]).join(""),goal=q.t.join("");
+  if(got===goal){
+   zhBossOrdDraw();
+   zhCommitAnswer(true,null,`<span class="okt">💥 終結技命中！句子完美組合：「${escapeHtml(goal)}」</span>`,true);
+   sayZh(q.say);
+  }else{
+   zhCommitAnswer(false,null,`<span class="ngt">🤔 順序差一點點喔！點上面的詞語可以拿下來重排。</span>`);
+  }
+ }
 }
 function zhQToggleGhost(btn){
  const gs=document.querySelectorAll("#zhBox .zh-ghost");
@@ -9195,8 +9641,9 @@ function zhEnd(){
  const st=rt>=.9?3:rt>=.7?2:rt>=.5?1:0,prev=norec?3:(zhData.rec[id]||0);
  if(st>prev)zhData.rec[id]=st;
  const again=id!=="due"||zhDueChars().length>0;
- const bonus=st*5;coins+=bonus;if(st>=1)sfx("win");saveZh();checkBadges();save();
+ const bonus=st*5;coins+=bonus;if(st>=1){sfx("win");if(zhQ.mon)battleRecordWin(zhQ.mon.id);}saveZh();checkBadges();save();
  document.getElementById("zhBox").innerHTML=`<div class="hero-card"><h3>${escapeHtml(title)} 完成!</h3>
+ ${st>=1&&zhQ.mon?`<div class="small">⚔️ 成功打敗 <b>${zhQ.mon.em} ${escapeHtml(zhQ.mon.nm)}</b>（已收錄進怪獸圖鑑！）</div>`:""}
  <div style="font-size:40px">${stars(st)}</div>
  <p>第一次就答對 <b>${ok}</b> / ${total} 題${bonus?`,星星獎勵 +${bonus} 🪙`:""}</p>
  ${st>prev?`<p class="tip"><b>🏆 新紀錄!</b></p>`:""}
@@ -9649,8 +10096,137 @@ ${enSec}${zhSec}${maSec}${ansSec}
  w.document.write(html);w.document.close();
 }
 
+/* ==================== 🏰 跨科「三科破盾大魔王」 ==================== */
+let bossSt=null;
+function bossGenQ(subj){
+ const g=childGrade()||1;
+ if(subj==="en"){
+  const pool=playWords().length>=4?playWords():words;
+  const w=pick(pool);
+  const others=shuffle(pool.filter(x=>x.en.toLowerCase()!==w.en.toLowerCase())).slice(0,3);
+  const en2zh=Math.random()<.55;
+  if(en2zh){
+   return {subj,tag:"🔤 破英文盾",html:`<div style="font-size:34px;font-weight:bold">${emojiFor(w.en)} ${escapeHtml(w.en)}</div><div class="small">選出正確的中文意思</div>`,opts:shuffle([w,...others]).map(x=>({v:x.zh,l:escapeHtml(x.zh)})),ans:w.zh,sayEn:w.en};
+  }
+  return {subj,tag:"🔤 破英文盾",html:`<div style="font-size:32px;font-weight:bold">${emojiFor(w.en)} ${escapeHtml(w.zh)}</div><div class="small">選出正確的英文單字</div>`,opts:shuffle([w,...others]).map(x=>({v:x.en,l:escapeHtml(x.en)})),ans:w.en,sayEn:w.en};
+ }
+ if(subj==="zh"){
+  const useTypo=Math.random()<.35;
+  if(useTypo){
+   const r=pick(ZH_TYPO);
+   const sent=r[0].replace(r[1],`<span style="color:var(--ng-text);text-decoration:underline;font-weight:bold">${escapeHtml(r[1])}</span>`);
+   const opts=shuffle([r[2],...r[3].filter(x=>x!==r[2])]).slice(0,4).map(x=>({v:x,l:`<span style="font-size:24px">${escapeHtml(x)}</span>`}));
+   return {subj,tag:"📕 破國語盾（改錯字）",html:`<div style="font-size:24px;margin:6px 0">${sent}</div><div class="small">畫底線的錯字要改成哪一個？</div>`,opts,ans:r[2],explain:r[4],sayZh:r[0].replace(r[1],r[2])};
+  }
+  const bk=zhCurBook();
+  const cs=zhLessons().filter(l=>l.b===bk||l.b===Math.max(1,bk-1)).flatMap(l=>l.chars).filter(c=>c.r);
+  const c=pick(cs.length>=4?cs:zhAllChars().filter(x=>x.r));
+  const dcs=shuffle((cs.length>=4?cs:zhAllChars()).filter(x=>x.c!==c.c&&x.r!==c.r)).slice(0,3);
+  if(Math.random()<.5){
+   return {subj,tag:"📕 破國語盾（看注音選字）",html:`<div class="zh-read-big">${zhRead(c.r)}</div><div class="small">選出正確的國字</div>`,opts:shuffle([c,...dcs]).map(x=>({v:x.c,l:`<span style="font-size:26px">${escapeHtml(x.c)}</span>`})),ans:c.c,sayZh:c.w[0]||c.c};
+  }
+  const w=c.w&&c.w.length?pick(c.w):c.c;
+  return {subj,tag:"📕 破國語盾（語詞填空）",html:`<div class="zh-wordq">${zhWordRuby(w,c.c)}</div><div class="small">空格裡要填哪一個字？</div>`,opts:shuffle([c,...dcs]).map(x=>({v:x.c,l:`<span style="font-size:26px">${escapeHtml(x.c)}</span>`})),ans:c.c,sayZh:w};
+ }
+ // math
+ const r=Math.random();
+ if(r<.4){
+  const q=mathGenCatchErr(g);
+  return {subj,tag:"🔢 破數學盾（抓錯）",html:q.html,opts:q.opts.map(v=>({v,l:q.labels[v]})),ans:q.ans,explain:q.explain};
+ }
+ if(r<.75){
+  const q=mathGenCompare(g);
+  return {subj,tag:"🔢 破數學盾（比大小）",html:q.html,opts:q.opts.map(v=>({v,l:q.labels[v]})),ans:q.ans,explain:q.explain};
+ }
+ const mq=maRushGen("auto");
+ return {subj,tag:"🔢 破數學盾（心算）",html:`<div style="font-size:34px;font-weight:bold;margin:8px 0">${mq.q}</div>`,opts:mq.opts.map(v=>({v:String(v),l:String(v)})),ans:String(mq.ans)};
+}
+function bossOpen(){
+ bossSt={shields:[{id:"en",nm:"🔤 英文盾",hp:3,max:3},{id:"zh",nm:"📕 國語盾",hp:3,max:3},{id:"ma",nm:"🔢 數學盾",hp:3,max:3}],cur:0,ok:0,combo:0,q:null,answered:false};
+ document.getElementById("bossArena").classList.add("show");
+ bossNext();
+}
+function bossClose(){
+ bossSt=null;
+ document.getElementById("bossArena").classList.remove("show");
+ try{speechSynthesis.cancel();}catch(e){}
+}
+function bossRender(hit,fbHtml){
+ const box=document.getElementById("bossArena");if(!box||!bossSt)return;
+ const totMax=bossSt.shields.reduce((a,s)=>a+s.max,0);
+ const totLeft=bossSt.shields.reduce((a,s)=>a+s.hp,0);
+ const pct=Math.round(totLeft*100/totMax);
+ const shHtml=`<div class="boss-shields">${bossSt.shields.map((s,idx)=>`<div class="boss-sh ${s.hp<=0?"broken":idx===bossSt.cur?"now":""}">${s.nm}<br>${s.hp<=0?"💥 已擊破":"🛡️".repeat(s.hp)}</div>`).join("")}</div>`;
+ if(totLeft<=0){
+  box.innerHTML=`<div class="boss-wrap"><div class="panel" style="text-align:center">
+   <h2>🏆 三科破盾大勝利！</h2>
+   <div style="font-size:56px">🐲💥🎉</div>
+   <p>你成功擊破 <b>英文盾・國語盾・數學盾</b>，打敗了 <b>${BOSS_MON.nm}</b>！</p>
+   <p><b>🎁 獲得大寶箱：+30 🪙 ＋ 雙倍掉落獎勵！</b></p>
+   <button onclick="bossOpen()">🔄 再戰大魔王</button>
+   <button style="background:var(--btn2);color:var(--btn2-text)" onclick="bossClose()">🏠 回首頁</button>
+  </div></div>`;
+  return;
+ }
+ const q=bossSt.q;
+ box.innerHTML=`<div class="boss-wrap"><div class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+   <h2 style="margin:0">🏰 三科破盾大魔王</h2>
+   <button style="background:var(--btn2);color:var(--btn2-text);padding:6px 10px" onclick="bossClose()">✖️ 離開</button>
+  </div>
+  ${battleStageHTML(BOSS_MON,pct,bossSt.combo,!!hit)}
+  ${shHtml}
+  <div style="text-align:center"><span class="zh-qtag">${q.tag}</span></div>
+  <div class="math-q">${q.html}</div>
+  ${q.sayEn?`<div style="text-align:center"><button onclick="sayEn('${escapeHtml(q.sayEn).replace(/'/g,"\\'")}')">🔊 聽英文</button></div>`:""}
+  <div class="math-a">${q.opts.map((o,i)=>`<button data-i="${i}" ${bossSt.answered?"disabled":""} onclick="bossPick(${i},this)">${o.l}</button>`).join("")}</div>
+  <div id="bossFb" class="math-fb">${fbHtml||""}</div>
+  <div style="text-align:center"><button id="bossNextBtn" class="${bossSt.answered?"":"hidden"} go-next" onclick="bossNext()">下一招 ➜</button></div>
+ </div></div>`;
+}
+function bossNext(){
+ if(!bossSt)return;
+ const idx=bossSt.shields.findIndex(s=>s.hp>0);
+ if(idx<0){bossWin();return;}
+ bossSt.cur=idx;bossSt.answered=false;
+ bossSt.q=bossGenQ(bossSt.shields[idx].id);
+ bossRender(false,"");
+ if(bossSt.q.sayEn)setTimeout(()=>{if(bossSt&&bossSt.q)sayEn(bossSt.q.sayEn);},250);
+}
+function bossPick(i,btn){
+ if(!bossSt||bossSt.answered)return;
+ const q=bossSt.q,ok=q.opts[i].v===q.ans;
+ if(ok){
+  bossSt.answered=true;bossSt.ok++;bossSt.combo++;bestCombo=Math.max(bestCombo,bossSt.combo);
+  const sh=bossSt.shields[bossSt.cur];
+  sh.hp=Math.max(0,sh.hp-1);
+  score+=15;coins+=6;
+  const broke=sh.hp===0;
+  if(broke)sfx("win");else sfx("ok",bossSt.combo);
+  const ex=q.explain?`（${escapeHtml(q.explain)}）`:"";
+  const msg=broke?`<span class="okt">💥 ${sh.nm} 被你擊破了！太神啦！</span>${ex}`:`<span class="okt">⚔️ 命中護盾！+6 🪙</span>${ex}`;
+  if(bossSt.shields.every(s=>s.hp<=0)){bossWin();return;}
+  save();bossRender(true,msg);
+  if(q.sayZh)sayZh(q.sayZh);
+ }else{
+  bossSt.combo=0;sfx("ng");
+  if(btn){btn.disabled=true;btn.style.background="var(--ng)";}
+  const fb=document.getElementById("bossFb");
+  if(fb)fb.innerHTML=`<span class="ngt">🛡️ 攻擊被護盾擋住了！再選一次試試看~</span>`;
+ }
+}
+function bossWin(){
+ coins+=30;score+=50;
+ battleRecordWin(BOSS_MON.id);
+ sfx("win");
+ tryDrop();setTimeout(tryDrop,400);
+ checkBadges();save();
+ bossRender(true,"");
+}
+
 render();
 sfxApply();
+maRushRenderBest();
 applyGentle();
 ["wordGrade","todayGrade"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=String(childGrade());});
 renderZh();
