@@ -1541,7 +1541,7 @@ html.kid main>footer{order:99}
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
 <div id="updBar">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v35</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v36</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -3676,10 +3676,26 @@ function renderPhonics(){
 
 /* 字母拼排 */
 let spellWord=null,spellPicked=[];
+function isCustomWord(w){
+ return !!(w&&w.en&&typeof DEFAULT_EN!=="undefined"&&!DEFAULT_EN.has(w.en.toLowerCase()));
+}
+function pickWeightedWord(list){
+ if(!list||!list.length)return null;
+ // 家長／美語班新增的單字權重 4~5 倍（還沒熟的 5 倍、熟了仍維持 3 倍）；錯題本 2.5 倍；預設單字 1 倍
+ const wts=list.map(w=>{
+  let wt=1;
+  if(isCustomWord(w))wt=(w.correctCount||0)<3?5:3;
+  if(review[w.en.toLowerCase()]>0)wt+=2;
+  return wt;
+ });
+ let r=Math.random()*wts.reduce((a,b)=>a+b,0);
+ for(let i=0;i<list.length;i++){r-=wts[i];if(r<=0)return list[i];}
+ return list[list.length-1];
+}
 function spellNew(){
  const pool=filterWords().filter(w=>/^[a-zA-Z ]+$/.test(w.en)&&w.en.length<=10);
  if(!pool.length){document.getElementById("spellFb").textContent="請先調整單字卡篩選,挑有單字的範圍";return;}
- spellWord=pool[Math.floor(Math.random()*pool.length)];
+ spellWord=pickWeightedWord(pool);
  spellPicked=[];
  document.getElementById("spellEmoji").textContent=emojiFor(spellWord.en);
  document.getElementById("spellZh").textContent=spellWord.zh;
@@ -3763,7 +3779,7 @@ function updateRushTimer(){
 function rushNext(){
  if(!rushState)return;
  rushState.answered=false;
- const cur=rushState.pool[Math.floor(Math.random()*rushState.pool.length)];
+ const cur=pickWeightedWord(rushState.pool);
  rushState.cur=cur;
  const mode=rushState.mode;
  if(mode==="listen"){
@@ -4993,10 +5009,10 @@ function nextQuestion(){
  document.getElementById("combo").textContent=combo;
  let pool=todayActive()?todayWords():playWords().filter(w=>w.level===level);
  if(pool.length===0){document.getElementById("question").textContent="本關還沒有單字!請老師先新增。";return;}
- // 優先選錯題
+ // 優先選錯題與家長／美語班新增單字
  let wrong=pool.filter(w=>review[w.en.toLowerCase()]>0||memDue(w));
- if(wrong.length&&Math.random()<0.4)current=wrong[Math.floor(Math.random()*wrong.length)];
- else current=pool[Math.floor(Math.random()*pool.length)];
+ if(wrong.length&&Math.random()<0.4)current=pickWeightedWord(wrong);
+ else current=pickWeightedWord(pool);
  let mode=document.getElementById("mode").value;
  if(mode==="en"){document.getElementById("question").textContent="請選出:"+current.en+" 的中文意思";choices("zh");}
  else if(mode==="zh"){document.getElementById("question").textContent="「"+current.zh+"」的英文是?";choices("en");}
@@ -8555,7 +8571,7 @@ function ordOpen(kind,src){
  if(kind==="en"&&!src)src="story";
  const pool=kind==="en"?ordEnPool(src):ordZhPool();
  if(!pool.length){showDrop("還沒有句子可以練習");return;}
- const mine=shuffle(pool.filter(x=>x.mine)).slice(0,3),rest=shuffle(pool.filter(x=>!x.mine));
+ const mine=shuffle(pool.filter(x=>x.mine)).slice(0,4),rest=shuffle(pool.filter(x=>!x.mine));
  ord={kind,src,list:shuffle([...mine,...rest.slice(0,6-mine.length)]),i:0,ok:0,first:0,cur:null,end:false};
  ordSet();
  if(kind==="en"){if(zhView.page==="ord"){zhView={page:"home"};renderZh();}ordDraw();eordShow();}else{eordRender();zhGo("ord");setTimeout(ordSay,400);}
@@ -10328,16 +10344,40 @@ let bossSt=null;
 function bossGenQ(subj,grade){
  const g=Math.max(1,Math.min(6,Number(grade)||childGrade()||1));
  if(subj==="en"){
+  // 1. 若家長有新增「英文班自訂句子」，45% 機率優先考自訂句子（看句選中文或句子挖空）！
+  const customSents=(est&&Array.isArray(est.custom))?est.custom.flatMap(c=>c.lines||[]).filter(l=>l&&l[0]):[];
+  if(customSents.length&&Math.random()<0.45){
+   const ln=pick(customSents),enSent=ln[0],zhSent=(ln[1]||"").trim();
+   // 有中文翻譯且句子庫足夠時，出「看英文句選中文」；否則出「英文句挖空選字」
+   const otherZh=shuffle([...customSents.map(x=>x[1]),...EN_SENT.flat().map(v=>v.slice(v.lastIndexOf("|")+1))].filter(z=>z&&z.trim()&&z.trim()!==zhSent)).slice(0,3);
+   if(zhSent&&otherZh.length>=3&&Math.random()<0.6){
+    return {subj,tag:`🔤 破英文盾（⭐英文班句子）`,html:`<div style="font-size:24px;font-weight:bold;line-height:1.4">${escapeHtml(enSent)}</div><div class="small">選出這句英文的意思</div>`,opts:shuffle([zhSent,...otherZh]).map(z=>({v:z,l:escapeHtml(z)})),ans:zhSent,sayEn:enSent};
+   }
+   const toks=enSent.match(/[A-Za-z][A-Za-z']*/g)||[];
+   const cands=toks.filter(t=>t.length>=3);
+   if(cands.length){
+    const ansW=pick(cands);
+    const blanked=enSent.replace(new RegExp("\\b"+ansW.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b"),"______");
+    const decoys=shuffle(words.map(w=>w.en).filter(e=>/^[A-Za-z']+$/.test(e)&&e.toLowerCase()!==ansW.toLowerCase())).slice(0,3);
+    if(decoys.length>=3){
+     return {subj,tag:`🔤 破英文盾（⭐英文班句子填空）`,html:`<div style="font-size:24px;font-weight:bold;line-height:1.4">${escapeHtml(blanked)}</div>${zhSent?`<div class="small" style="margin-top:4px">中文提示：${escapeHtml(zhSent)}</div>`:""}<div class="small">空格裡要填哪一個字？</div>`,opts:shuffle([ansW,...decoys]).map(v=>({v,l:escapeHtml(v)})),ans:ansW,sayEn:enSent};
+    }
+   }
+  }
+  // 2. 英文單字：把家長新增單字納入並給予高權重優先抽題！
   const exact=words.filter(w=>(w.grade||1)===g);
   const upTo=words.filter(w=>(w.grade||1)<=g);
-  const pool=exact.length>=4?exact:upTo.length>=4?upTo:words;
-  const w=pick(pool);
+  const basePool=exact.length>=4?exact:upTo.length>=4?upTo:words;
+  const customWs=words.filter(isCustomWord);
+  const pool=[...basePool,...customWs.filter(cw=>!basePool.includes(cw))];
+  const w=pickWeightedWord(pool);
   const others=shuffle(pool.filter(x=>x.en.toLowerCase()!==w.en.toLowerCase())).slice(0,3);
   const en2zh=Math.random()<.55;
+  const tagNote=isCustomWord(w)?"⭐美語班新字":GRADE_NM[g]+"年級";
   if(en2zh){
-   return {subj,tag:`🔤 破英文盾（${GRADE_NM[g]}年級）`,html:`<div style="font-size:34px;font-weight:bold">${emojiFor(w.en)} ${escapeHtml(w.en)}</div><div class="small">選出正確的中文意思</div>`,opts:shuffle([w,...others]).map(x=>({v:x.zh,l:escapeHtml(x.zh)})),ans:w.zh,sayEn:w.en};
+   return {subj,tag:`🔤 破英文盾（${tagNote}）`,html:`<div style="font-size:34px;font-weight:bold">${emojiFor(w.en)} ${escapeHtml(w.en)}</div><div class="small">選出正確的中文意思</div>`,opts:shuffle([w,...others]).map(x=>({v:x.zh,l:escapeHtml(x.zh)})),ans:w.zh,sayEn:w.en};
   }
-  return {subj,tag:`🔤 破英文盾（${GRADE_NM[g]}年級）`,html:`<div style="font-size:32px;font-weight:bold">${emojiFor(w.en)} ${escapeHtml(w.zh)}</div><div class="small">選出正確的英文單字</div>`,opts:shuffle([w,...others]).map(x=>({v:x.en,l:escapeHtml(x.en)})),ans:w.en,sayEn:w.en};
+  return {subj,tag:`🔤 破英文盾（${tagNote}）`,html:`<div style="font-size:32px;font-weight:bold">${emojiFor(w.en)} ${escapeHtml(w.zh)}</div><div class="small">選出正確的英文單字</div>`,opts:shuffle([w,...others]).map(x=>({v:x.en,l:escapeHtml(x.en)})),ans:w.en,sayEn:w.en};
  }
  if(subj==="zh"){
   const useTypo=g>=2&&Math.random()<.35;
