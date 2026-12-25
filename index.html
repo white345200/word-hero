@@ -679,12 +679,26 @@ button.go-next::before{content:"👉 "}
 .zh-tf{grid-template-columns:1fr 1fr!important}
 .zh-tf button{font-size:24px;padding:18px 10px}
 /* ⚔️ 三科打怪舞台・天平・改錯字・三科魔王 */
-.btl-stage{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:10px 12px;margin:8px 0;text-align:center}
-.btl-top{display:flex;align-items:center;justify-content:space-around;gap:8px;margin-bottom:6px}
-.btl-hero,.btl-mon{font-size:38px;line-height:1.1;transition:transform .2s}
-.btl-mon.hit{animation:btlShake .35s}
-@keyframes btlShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px) rotate(-6deg)}75%{transform:translateX(8px) rotate(6deg)}}
-.btl-vs{font-size:13px;font-weight:bold;color:var(--accent)}
+.btl-stage{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:10px 12px;margin:8px 0;text-align:center;overflow:hidden}
+.btl-top{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:6px;padding:4px 10px;position:relative;min-height:96px}
+.btl-side{position:relative;display:flex;flex-direction:column;align-items:center;min-width:96px}
+.btl-hero-wrap{display:flex;align-items:flex-end;justify-content:center;gap:2px;position:relative;z-index:2}
+.btl-hero-wrap .pdoll-svg.mini{width:76px;height:88px;margin:0}
+.btl-pet{font-size:28px;line-height:1;margin-bottom:6px}
+.btl-hero-wrap.dash{animation:heroDash .58s cubic-bezier(.25,.9,.35,1.15)}
+@keyframes heroDash{0%{transform:translateX(0) scale(1)}35%{transform:translateX(min(130px,28vw)) scale(1.08) rotate(6deg)}55%{transform:translateX(min(140px,30vw)) scale(1.1) rotate(-4deg)}100%{transform:translateX(0) scale(1)}}
+.btl-mon-wrap{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.btl-mon{font-size:52px;line-height:1.1;transition:transform .2s}
+.btl-mon.hit{animation:monHurt .58s ease-out}
+@keyframes monHurt{0%,30%{transform:translateX(0) scale(1);filter:none}42%{transform:translateX(14px) rotate(12deg) scale(.92);filter:brightness(1.5) drop-shadow(0 0 10px #ff4d4f)}62%{transform:translateX(-10px) rotate(-8deg)}80%{transform:translateX(6px)}100%{transform:translateX(0);filter:none}}
+.btl-mon.atk{animation:monAtk .45s ease-out}
+@keyframes monAtk{0%,100%{transform:translateX(0)}40%{transform:translateX(-28px) scale(1.12)}}
+.btl-fx{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:34px;pointer-events:none;opacity:0;animation:slashPop .55s ease-out forwards}
+@keyframes slashPop{0%,28%{opacity:0;transform:translateX(-50%) scale(.4) rotate(-25deg)}45%{opacity:1;transform:translateX(-50%) scale(1.35) rotate(12deg)}100%{opacity:0;transform:translateX(-50%) scale(1.6) rotate(25deg)}}
+.btl-dmg{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:18px;font-weight:900;color:#e63946;text-shadow:0 1px 0 #fff,0 -1px 0 #fff,1px 0 0 #fff,-1px 0 0 #fff;white-space:nowrap;pointer-events:none;opacity:0;animation:dmgFloat .85s ease-out forwards}
+.btl-dmg.crit{color:#ff8800;font-size:20px}
+@keyframes dmgFloat{0%,25%{opacity:0;transform:translate(-50%,10px) scale(.7)}42%{opacity:1;transform:translate(-50%,-8px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-36px) scale(.95)}}
+.btl-vs{font-size:13px;font-weight:bold;color:var(--accent);align-self:center}
 .btl-hp-row{display:flex;align-items:center;gap:8px;font-size:13px}
 .btl-bar{flex:1;height:12px;background:var(--track);border-radius:99px;overflow:hidden}
 .btl-bar>div{height:100%;background:linear-gradient(90deg,#f26a76,#ff9f68);transition:width .35s}
@@ -1482,9 +1496,8 @@ html.kid main>footer{order:99}
 <div class="stat">⚔️ 本關進度<b id="progress">0/5</b></div>
 <div class="stat">🔥 連勝<b id="combo">0</b></div>
 </div>
-<div class="vs-row"><span class="hero-fig" id="heroFigGame" style="font-size:44px"></span><small>VS</small><span id="monFig"></span></div>
-<p>怪獸生命值</p>
-<div class="bar"><div id="monsterBar"></div></div>
+<div id="enBattle" class="nozy"></div>
+<div class="hidden"><span id="heroFigGame"></span><span id="monFig"></span><div id="monsterBar"></div></div>
 <div id="question">準備好開始冒險了嗎?</div>
 <div id="spHint" class="sp-hint hidden"></div>
 <div id="answers"></div>
@@ -1624,7 +1637,7 @@ html.kid main>footer{order:99}
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
 <div id="updBar" class="nozy">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v47</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v48</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -5149,15 +5162,29 @@ function battleRecordWin(monId){
  if(!bestiary[monId])bestiary[monId]={count:0,first:today(),last:today()};
  bestiary[monId].count++;bestiary[monId].last=today();
 }
-function battleStageHTML(mon,hpPct,combo,hit){
+function battleStageHTML(mon,hpPct,combo,hit,dmg){
  if(!mon)return "";
- const fig=(typeof heroFig==="function"?heroFig():"🧒")+(pet&&pet.type&&typeof petEmoji==="function"?petEmoji():"");
+ const petEm=(pet&&pet.type&&typeof petEmoji==="function")?`<span class="btl-pet">${petEmoji()}</span>`:"";
+ const heroSvg=typeof heroPaperDollSVG==="function"?heroPaperDollSVG(true):`<span style="font-size:42px">${typeof heroFig==="function"?heroFig():"🧒"}</span>`;
  const pct=Math.max(0,Math.min(100,Math.round(hpPct)));
+ const isHit=hit===true,isMiss=hit==="miss";
+ const dmgNum=dmg||(combo>=3?30:20);
+ const crit=combo>=3;
+ const prof=curProf()||{name:"小勇者"};
  return `<div class="btl-stage">
   <div class="btl-top">
-   <div><div class="btl-hero">${fig}</div><div class="small">小勇者</div></div>
+   <div class="btl-side">
+    <div class="btl-hero-wrap${isHit?" dash":""}">${heroSvg}${petEm}</div>
+    <div class="small"><b>${escapeHtml(prof.name||"小勇者")}</b></div>
+   </div>
    <div class="btl-vs">⚔️ VS ⚔️${combo>=2?`<div style="margin-top:4px"><span class="btl-combo">🔥 ${combo} 連擊</span></div>`:""}</div>
-   <div><div class="btl-mon${hit?" hit":""}">${mon.em}</div><div class="small"><b>${escapeHtml(mon.nm)}</b></div></div>
+   <div class="btl-side">
+    <div class="btl-mon-wrap">
+     ${isHit?`<span class="btl-fx">${crit?"💥":"⚔️"}</span><span class="btl-dmg${crit?" crit":""}">${crit?"💥 爆擊 ":""}-${dmgNum} HP</span>`:""}
+     <div class="btl-mon${isHit?" hit":isMiss?" atk":""}">${mon.em}</div>
+    </div>
+    <div class="small"><b>${escapeHtml(mon.nm)}</b></div>
+   </div>
   </div>
   <div class="btl-hp-row"><span>怪獸血量</span><div class="btl-bar"><div style="width:${pct}%"></div></div><span>${pct}%</span></div>
  </div>`;
@@ -5472,7 +5499,13 @@ function renderReport(){
 
 /* ==================== 冒險遊戲 ==================== */
 function chooseLevel(n){if(n>unlocked)return;level=n;round=0;hp=3;combo=0;render();startGame();document.getElementById('sec-game').scrollIntoView({behavior:'smooth'});}
-function startGame(){autoNextCancel();round=0;hp=3;combo=0;const mf=document.getElementById("monFig");if(mf)mf.textContent=monsterEmoji[level-1];document.getElementById("monster").textContent=names[level-1];document.getElementById("combo").textContent=combo;nextQuestion();}
+function enRenderBattle(hit){
+ const el=document.getElementById("enBattle");if(!el)return;
+ const mon={em:monsterEmoji[level-1]||"👾",nm:names[level-1]||"怪獸"};
+ const pct=Math.max(0,100-round*20);
+ el.innerHTML=battleStageHTML(mon,pct,combo||0,hit,combo>=3?25:20);
+}
+function startGame(){autoNextCancel();round=0;hp=3;combo=0;const mf=document.getElementById("monFig");if(mf)mf.textContent=monsterEmoji[level-1];document.getElementById("monster").textContent=names[level-1];document.getElementById("combo").textContent=combo;enRenderBattle(false);nextQuestion();}
 function nextQuestion(){
  autoNextCancel();
  answered=false;qMissed=false;spH={q:spH.q+1,shown:0,used:0,peek:false};
@@ -5553,10 +5586,11 @@ function finish(ok,btn){
   dailyTask.done++;
   document.getElementById("feedback").textContent=`🎉 答對! +${10+comboBonus}分! (連勝 ${combo})`;
   if(btn)btn.style.background="var(--ok)";
+  enRenderBattle(true);
   tryDrop();petOnCorrect();
  }else{
   if(!qMissed)review[reviewKey]=(review[reviewKey]||0)+1;
-  combo=0;petOnWrong();
+  combo=0;petOnWrong();enRenderBattle("miss");
   if(gentleOn()&&btn){ // 溫和模式:不扣血,去掉錯的選項再試一次
    qMissed=true;answered=false;btn.disabled=true;btn.style.opacity=.35;
    document.getElementById("feedback").textContent="🤔 差一點!再想想看~(不扣血)";
@@ -7710,7 +7744,7 @@ function mathGenCompare(g){
 function mathRenderBattle(hit){
  const el=document.getElementById("mathBattle");if(!el||!mathState)return;
  const pct=Math.max(0,Math.round((mathState.total-mathState.ok)*100/mathState.total));
- el.innerHTML=battleStageHTML(mathState.mon,pct,mathState.combo||0,!!hit);
+ el.innerHTML=battleStageHTML(mathState.mon,pct,mathState.combo||0,hit,Math.round(100/mathState.total));
  const us=document.getElementById("maUltSlot");if(us)us.innerHTML=petUltBtnHTML("ma");
 }
 function mathStart(id,opt){
@@ -7819,7 +7853,7 @@ function mathAnswer(v,btn){
   if(btn)btn.style.background="var(--ng)";
   const ex=q.explain?`<div class="small" style="margin-top:4px">💡 ${escapeHtml(q.explain)}</div>`:"";
   document.getElementById("mathFb").innerHTML=`<span class="ngt">💪 再想想!${q.widget?(q.widget.type==="pay"?`你放了 ${escapeHtml(v)} 元。可以這樣付:`:"要撥成這樣:"):"正確答案是:"}<b>${q.labels?.[q.ans]||escapeHtml(q.ans)}</b></span>${ex}`;
-  mathRenderBattle(false);
+  mathRenderBattle("miss");
   document.querySelectorAll("#mathA button").forEach(b=>{if(q.opts[Number(b.dataset.i)]===q.ans)b.style.outline="3px solid var(--ok-text)";});
   try{const ex=mathExplain(q,v);if(ex){document.getElementById("mathFb").insertAdjacentHTML("beforeend",ex);if(mtFor(q)&&!document.getElementById("mtBtn").classList.contains("hidden")){const t=document.getElementById("mathTool");if(t.classList.contains("hidden"))mtToggle();}}}catch(e){}
  }
@@ -10084,7 +10118,7 @@ function setZhLen(v){zhLenCfg=Math.max(10,Math.min(30,Number(v)||12));safeSet("w
 function zhRenderBattle(hit){
  const el=document.getElementById("zhBattle");if(!el||!zhQ||!zhQ.mon)return;
  const pct=Math.max(0,Math.round((zhQ.items.length-zhQ.ok)*100/Math.max(1,zhQ.items.length)));
- el.innerHTML=battleStageHTML(zhQ.mon,pct,zhQ.combo||0,!!hit);
+ el.innerHTML=battleStageHTML(zhQ.mon,pct,zhQ.combo||0,hit,Math.round(100/Math.max(1,zhQ.items.length)));
 }
 function zhStart(id,opt){
  opt=opt||{};
@@ -10309,7 +10343,7 @@ function zhCommitAnswer(ok,key,fbHtml,autoOk){
   if(nx){nx.textContent=zhQ.i>=zhQ.items.length?"看結果 🏁":"下一題 ➜";nx.classList.remove("hidden");goNextShow(nx);if(autoOk!==false&&zhQ.first)autoNext(nx,true);}
  }else{
   if(zhQ.first){stats.daily[d].wrong++;stats.totalWrong++;}
-  zhQ.first=false;zhQ.combo=0;petOnWrong();zhRenderBattle(false);
+  zhQ.first=false;zhQ.combo=0;petOnWrong();zhRenderBattle("miss");
   if(fb&&fbHtml)fb.innerHTML=fbHtml;
  }
  saveZh();save();
@@ -11381,7 +11415,8 @@ function equipHiddenBeast(){
  const k=equipFullSetKey();
  return k?EQUIP_SETS[k].beast:null;
 }
-function heroPaperDollSVG(){
+function heroPaperDollSVG(mini){
+ const uid=mini?("m"+Math.floor(Math.random()*99999)):"main";
  const wOf=sl=>{const id=(equipData.worn||{})[sl];return id?EQUIP_DB.find(x=>x.id===id):null;};
  const hd=wOf("head"),nk=wOf("neck"),ar=wOf("armor"),pt=wOf("pants"),wp=wOf("weapon"),wr=wOf("wrist"),rg=wOf("ring"),cp=wOf("cape");
  const fullK=equipFullSetKey(),setInfo=fullK?EQUIP_SETS[fullK]:null;
@@ -11425,12 +11460,12 @@ function heroPaperDollSVG(){
  let headSvg="";
  if(hd){
   if(hd.style==="crown"){
-   headSvg=`<g><polygon points="82,36 87,12 100,26 110,7 120,26 133,12 138,36" fill="url(#pdGold)" stroke="#7a4f00" stroke-width="2" stroke-linejoin="round"/>
+   headSvg=`<g><polygon points="82,36 87,12 100,26 110,7 120,26 133,12 138,36" fill="url(#pdGold_${uid})" stroke="#7a4f00" stroke-width="2" stroke-linejoin="round"/>
     <circle cx="110" cy="23" r="4" fill="#ff4d6d" stroke="#fff" stroke-width="1"/><circle cx="93" cy="28" r="2.6" fill="#00e5ff"/><circle cx="127" cy="28" r="2.6" fill="#00e5ff"/></g>`;
   }else if(hd.style==="helm"){
    headSvg=`<g><path d="M110,8 C126,6 134,18 128,30 C120,24 114,22 110,24 Z" fill="#ff9f1c" stroke="#7a2000" stroke-width="1.6"/>
     <path d="M70,62 C70,22 90,16 110,16 C130,16 150,22 150,62 C138,48 126,44 110,44 C94,44 82,48 70,62 Z" fill="${hd.col}" stroke="#2b1e16" stroke-width="2.2"/>
-    <path d="M105,18 L115,18 L113,44 L107,44 Z" fill="url(#pdGold)"/></g>`;
+    <path d="M105,18 L115,18 L113,44 L107,44 Z" fill="url(#pdGold_${uid})"/></g>`;
   }else if(hd.style==="hood"){
    headSvg=`<g><path d="M68,66 C68,20 88,14 110,14 C132,14 152,20 152,66 C142,46 128,40 110,40 C92,40 78,46 68,66 Z" fill="${hd.col}" stroke="#1b4332" stroke-width="2.2"/>
     <path d="M134,26 Q150,16 156,28 Q144,34 134,26 Z" fill="#a8e6cf" stroke="#1b4332" stroke-width="1.5"/></g>`;
@@ -11452,8 +11487,8 @@ function heroPaperDollSVG(){
  const armorDeco=`
   <path d="M94,112 L110,124 L126,112" fill="none" stroke="#fff" stroke-width="2.5" opacity=".75"/>
   <rect x="84" y="150" width="52" height="9" rx="4" fill="#4a311a" stroke="#2b1e16" stroke-width="1.6"/>
-  <rect x="103" y="148" width="14" height="13" rx="3" fill="url(#pdGold)" stroke="#6b4a00" stroke-width="1.5"/>
-  ${ar&&(ar.style==="plate"||ar.style==="robe")?`<polygon points="110,126 119,136 110,145 101,136" fill="url(#pdGold)" stroke="#6b4a00" stroke-width="1.4"/>`:""}
+  <rect x="103" y="148" width="14" height="13" rx="3" fill="url(#pdGold_${uid})" stroke="#6b4a00" stroke-width="1.5"/>
+  ${ar&&(ar.style==="plate"||ar.style==="robe")?`<polygon points="110,126 119,136 110,145 101,136" fill="url(#pdGold_${uid})" stroke="#6b4a00" stroke-width="1.4"/>`:""}
   ${ar&&ar.style==="leather"?`<line x1="88" y1="115" x2="128" y2="152" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/>`:""}
  `;
 
@@ -11478,28 +11513,28 @@ function heroPaperDollSVG(){
     <path d="M0,-44 Q28,0 0,44" fill="none" stroke="#a8e6cf" stroke-width="2" stroke-linecap="round"/>
     <line x1="0" y1="-42" x2="0" y2="42" stroke="#f5f5f5" stroke-width="1.6"/>
     <line x1="-14" y1="0" x2="26" y2="0" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"/>
-    <polygon points="24,-5 35,0 24,5" fill="url(#pdGold)" stroke="#6b4a00" stroke-width="1"/>
+    <polygon points="24,-5 35,0 24,5" fill="url(#pdGold_${uid})" stroke="#6b4a00" stroke-width="1"/>
    </g>`;
   }else if(wp.style==="staff"){
    weapSvg=`<g transform="translate(162,132) rotate(10)">
     <line x1="0" y1="-64" x2="0" y2="62" stroke="#6a3de8" stroke-width="6" stroke-linecap="round"/>
     <line x1="-1.5" y1="-64" x2="-1.5" y2="62" stroke="#b388ff" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="0" cy="-70" r="14" fill="url(#pdGold)" stroke="#fff" stroke-width="2"/>
+    <circle cx="0" cy="-70" r="14" fill="url(#pdGold_${uid})" stroke="#fff" stroke-width="2"/>
     <polygon points="0,-82 4,-73 13,-70 4,-67 0,-58 -4,-67 -13,-70 -4,-73" fill="#fff"/>
    </g>`;
   }else if(wp.style==="greatsword"){
    weapSvg=`<g transform="translate(162,144) rotate(14)">
     <polygon points="0,-96 10,-78 8,-14 -8,-14 -10,-78" fill="${wp.col}" stroke="#ffd76b" stroke-width="2.2" stroke-linejoin="round"/>
     <line x1="0" y1="-84" x2="0" y2="-18" stroke="#ffb703" stroke-width="2.5"/>
-    <rect x="-16" y="-15" width="32" height="8" rx="3" fill="url(#pdGold)" stroke="#6b4a00" stroke-width="1.5"/>
+    <rect x="-16" y="-15" width="32" height="8" rx="3" fill="url(#pdGold_${uid})" stroke="#6b4a00" stroke-width="1.5"/>
     <rect x="-4.5" y="-7" width="9" height="20" rx="3" fill="#4a311a" stroke="#2b1e16" stroke-width="1.5"/>
-    <circle cx="0" cy="15" r="5" fill="url(#pdGold)" stroke="#6b4a00" stroke-width="1.4"/>
+    <circle cx="0" cy="15" r="5" fill="url(#pdGold_${uid})" stroke="#6b4a00" stroke-width="1.4"/>
    </g>`;
   }else{
    weapSvg=`<g transform="translate(160,148) rotate(15)">
     <polygon points="0,-72 7,-58 6,-12 -6,-12 -7,-58" fill="${wp.col}" stroke="#2b1e16" stroke-width="2" stroke-linejoin="round"/>
     <line x1="0" y1="-62" x2="0" y2="-15" stroke="#fff" stroke-width="1.8" opacity=".5"/>
-    <rect x="-13" y="-13" width="26" height="6" rx="3" fill="url(#pdGold)" stroke="#6b4a00" stroke-width="1.4"/>
+    <rect x="-13" y="-13" width="26" height="6" rx="3" fill="url(#pdGold_${uid})" stroke="#6b4a00" stroke-width="1.4"/>
     <rect x="-4" y="-7" width="8" height="17" rx="3" fill="#5c3a21" stroke="#2b1e16" stroke-width="1.4"/>
    </g>`;
   }
@@ -11512,12 +11547,12 @@ function heroPaperDollSVG(){
   <text x="36" y="198" text-anchor="middle" font-size="36">${setInfo.beast.em}</text>
  </g>`:"";
 
- return `<svg class="pdoll-svg" viewBox="0 0 220 240" aria-label="勇者全身裝備圖">
+ return `<svg class="pdoll-svg${mini?" mini":""}" viewBox="0 0 220 240" aria-label="勇者全身裝備圖">
   <defs>
-   <radialGradient id="pdSkin" cx="45%" cy="35%" r="60%">
+   <radialGradient id="pdSkin_${uid}" cx="45%" cy="35%" r="60%">
     <stop offset="0%" stop-color="#ffe6cc"/><stop offset="100%" stop-color="#f7c99b"/>
    </radialGradient>
-   <linearGradient id="pdGold" x1="0" y1="0" x2="1" y2="1">
+   <linearGradient id="pdGold_${uid}" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#f5bd48"/><stop offset="100%" stop-color="#c98a1c"/>
    </linearGradient>
   </defs>
@@ -11537,8 +11572,8 @@ function heroPaperDollSVG(){
    <!-- 左手臂與右手臂（自然斜角連在肩膀上） -->
    <path d="M84,116 Q68,128 64,154 L76,157 Q82,138 90,128 Z" fill="${shirtCol}" stroke="#2b1e16" stroke-width="2.2" stroke-linejoin="round"/>
    <path d="M136,116 Q152,128 156,154 L144,157 Q138,138 130,128 Z" fill="${shirtCol}" stroke="#2b1e16" stroke-width="2.2" stroke-linejoin="round"/>
-   <circle cx="69" cy="158" r="9" fill="url(#pdSkin)" stroke="#2b1e16" stroke-width="2"/>
-   <circle cx="151" cy="158" r="9" fill="url(#pdSkin)" stroke="#2b1e16" stroke-width="2"/>
+   <circle cx="69" cy="158" r="9" fill="url(#pdSkin_${uid})" stroke="#2b1e16" stroke-width="2"/>
+   <circle cx="151" cy="158" r="9" fill="url(#pdSkin_${uid})" stroke="#2b1e16" stroke-width="2"/>
 
    <!-- 身體上衣（微梯形勇者外袍＋肩甲） -->
    <path d="M86,112 Q110,106 134,112 L140,162 Q110,169 80,162 Z" fill="${shirtCol}" stroke="#2b1e16" stroke-width="2.4" stroke-linejoin="round"/>
@@ -11548,10 +11583,10 @@ function heroPaperDollSVG(){
    ${armorDeco}${wristSvg}${ringSvg}${neckSvg}
 
    <!-- 脖子與可愛 Q 版大頭 -->
-   <rect x="103" y="98" width="14" height="16" rx="5" fill="url(#pdSkin)" stroke="#2b1e16" stroke-width="2"/>
-   <circle cx="74" cy="74" r="7" fill="url(#pdSkin)" stroke="#2b1e16" stroke-width="2"/>
-   <circle cx="146" cy="74" r="7" fill="url(#pdSkin)" stroke="#2b1e16" stroke-width="2"/>
-   <ellipse cx="110" cy="70" rx="38" ry="35" fill="url(#pdSkin)" stroke="#2b1e16" stroke-width="2.4"/>
+   <rect x="103" y="98" width="14" height="16" rx="5" fill="url(#pdSkin_${uid})" stroke="#2b1e16" stroke-width="2"/>
+   <circle cx="74" cy="74" r="7" fill="url(#pdSkin_${uid})" stroke="#2b1e16" stroke-width="2"/>
+   <circle cx="146" cy="74" r="7" fill="url(#pdSkin_${uid})" stroke="#2b1e16" stroke-width="2"/>
+   <ellipse cx="110" cy="70" rx="38" ry="35" fill="url(#pdSkin_${uid})" stroke="#2b1e16" stroke-width="2.4"/>
    ${frontHairSvg}${headSvg}
 
    <!-- 閃亮動漫大眼＋腮紅＋自信笑容 -->
@@ -11706,6 +11741,7 @@ render=function(){
  _origRender();
  try{renderChest();}catch(e){}
  try{renderEquipUI();}catch(e){}
+ try{enRenderBattle(false);}catch(e){}
  const eu=document.getElementById("enUltSlot");if(eu)eu.innerHTML=petUltBtnHTML("en");
 };
 
