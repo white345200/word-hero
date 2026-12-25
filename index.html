@@ -1640,7 +1640,7 @@ html.kid main>footer{order:99}
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
 <div id="updBar" class="nozy">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v52</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v53</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -7018,7 +7018,7 @@ function fracHtml(t){return String(t).replace(/(\d+)又(\d+)\/(\d+)/g,(m,w,n,d)=
 function fr(n,d){const g=gcd(n,d);n/=g;d/=g;return d===1?String(n):`${n}/${d}`;}           // 最簡分數(假分數)
 function frMixed(n,d){const g=gcd(n,d);n/=g;d/=g;if(d===1)return String(n);const w=Math.floor(n/d),r=n%d;return w?`${w}又${r}/${d}`:`${r}/${d}`;}
 function saySym(t){return String(t).replace(/<[^>]+>/g," ").replace(/(\d+)又(\d+)\/(\d+)/g,"$1又$3分之$2").replace(/(\d+)\/(\d+)/g,"$2分之$1")
- .replace(/×/g," 乘以 ").replace(/÷/g," 除以 ").replace(/−/g," 減 ").replace(/\+/g," 加 ").replace(/=/g," 等於 ").replace(/[?？□]/g," 多少 ").replace(/ : /g," 比 ").replace(/(\d+(?:\.\d+)?)%/g,"百分之$1").replace(/°/g," 度 ").replace(/\s+/g," ");}
+ .replace(/×/g," 乘以 ").replace(/÷/g," 除以 ").replace(/−/g," 減 ").replace(/\+/g," 加 ").replace(/=/g," 等於 ").replace(/□/g," 多少 ").replace(/(等於|加|減|乘以|除以)\s*[?？]/g,"$1 多少 ").replace(/[?？]\s*(加|減|乘以|除以|等於)/g," 多少 $1").replace(/ : /g," 比 ").replace(/(\d+(?:\.\d+)?)%/g,"百分之$1").replace(/°/g," 度 ").replace(/\s+/g," ");}
 const comma=n=>Number(n).toLocaleString("en-US");
 function nOpts(a){ // 數字答案的干擾選項(整數或小數)
  a=+a;const dp=(fmtN(a).split(".")[1]||"").length,st=10**-dp;
