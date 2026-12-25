@@ -686,7 +686,7 @@ button.go-next::before{content:"👉 "}
 .btl-hero-wrap .pdoll-svg.mini{width:76px;height:88px;margin:0}
 .btl-pet{font-size:28px;line-height:1;margin-bottom:6px}
 .btl-hero-wrap.dash{animation:heroDash .58s cubic-bezier(.25,.9,.35,1.15)}
-@keyframes heroDash{0%{transform:translateX(0) scale(1)}35%{transform:translateX(min(130px,28vw)) scale(1.08) rotate(6deg)}55%{transform:translateX(min(140px,30vw)) scale(1.1) rotate(-4deg)}100%{transform:translateX(0) scale(1)}}
+@keyframes heroDash{0%{transform:translateX(0) scale(1)}32%{transform:translateX(min(260px,42vw)) scale(1.1) rotate(8deg)}52%{transform:translateX(min(275px,44vw)) scale(1.12) rotate(-5deg)}100%{transform:translateX(0) scale(1)}}
 .btl-mon-wrap{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
 .btl-mon{font-size:52px;line-height:1.1;transition:transform .2s}
 .btl-mon.hit{animation:monHurt .58s ease-out}
@@ -1637,7 +1637,7 @@ html.kid main>footer{order:99}
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
 <div id="updBar" class="nozy">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v49</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v50</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -5499,8 +5499,11 @@ function renderReport(){
 
 /* ==================== 冒險遊戲 ==================== */
 function chooseLevel(n){if(n>unlocked)return;level=n;round=0;hp=3;combo=0;render();startGame();document.getElementById('sec-game').scrollIntoView({behavior:'smooth'});}
+let _enAnimUntil=0;
 function enRenderBattle(hit){
  const el=document.getElementById("enBattle");if(!el)return;
+ if(!hit&&Date.now()<_enAnimUntil)return;
+ if(hit)_enAnimUntil=Date.now()+900;
  const mon={em:monsterEmoji[level-1]||"👾",nm:names[level-1]||"怪獸"};
  const pct=Math.max(0,100-round*20);
  el.innerHTML=battleStageHTML(mon,pct,combo||0,hit,combo>=3?25:20);
