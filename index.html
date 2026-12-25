@@ -756,6 +756,11 @@ button.go-next::before{content:"👉 "}
 .puz-tile.rdy::after{content:"✨";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(8px,1.8vw,16px)}
 .puz-board.done .puz-tile{box-shadow:none}
 @keyframes puzGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
+/* ✋ 寵物園子自由拖曳擺放 */
+.garden [data-gk]{cursor:grab;touch-action:none;user-select:none}
+.garden [data-gk].dragging{cursor:grabbing;z-index:50!important;transform:scale(1.16)!important;animation:none!important;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.g-drag-bar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 8px;font-size:12px;color:var(--muted)}
+.g-drag-bar button{margin:0;padding:4px 8px;font-size:12px;background:var(--btn2);color:var(--btn2-text)}
 .pdoll-beast{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:99px;background:linear-gradient(120deg,#ffe07d,#ff9f43);color:#3a2a08;font-size:12px;font-weight:bold}
 .eq-t0{border-color:var(--border)!important}
 .eq-t1{border-color:#3498db!important;box-shadow:inset 0 0 0 1px rgba(52,152,219,.25)}
@@ -1614,7 +1619,7 @@ html.kid main>footer{order:99}
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
 <div id="updBar" class="nozy">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v45</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v46</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -4316,23 +4321,68 @@ function petGardenItems(){ // 園子裡會出現的東西:買的佈置 + 工作�
  PUZZLES.forEach(z=>{if(puzzleDone.includes(z.id))out.push({k:"z:"+z.id,em:[...z.nm][0],nm:z.nm.replace(/^\S+\s*/,"")+"紀念",sky:false,big:false,src:"拼圖獎勵"});});
  return out;
 }
+function petPosStyle(k,defCss){
+ const p=pets.pos&&pets.pos[k];
+ return p?`left:${p.x}%;top:${p.y}%;right:auto;bottom:auto`:defCss;
+}
+function petResetPos(){
+ pets.pos={};petGardenHtml="";save();showDrop("🔄 園子擺設已恢復預設位置！");
+}
+function petGardenBindDrag(){
+ const g=document.querySelector("#petGarden .garden");if(!g||g._dragBound)return;
+ g._dragBound=true;
+ g.addEventListener("pointerdown",e=>{
+  const el=e.target.closest("[data-gk]");if(!el||!g.contains(el))return;
+  const k=el.dataset.gk,rect=g.getBoundingClientRect(),er=el.getBoundingClientRect();
+  const sx=e.clientX,sy=e.clientY,offX=e.clientX-er.left,offY=e.clientY-er.top;
+  let moved=false;
+  try{el.setPointerCapture(e.pointerId);}catch(_){}
+  const onMove=ev=>{
+   if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<6)return;
+   if(!moved){moved=true;el.classList.add("dragging");}
+   ev.preventDefault();
+   const nx=Math.max(0,Math.min(92,((ev.clientX-offX-rect.left)/rect.width)*100));
+   const ny=Math.max(0,Math.min(82,((ev.clientY-offY-rect.top)/rect.height)*100));
+   el.style.left=nx.toFixed(1)+"%";el.style.top=ny.toFixed(1)+"%";
+   el.style.right="auto";el.style.bottom="auto";
+  };
+  const onUp=()=>{
+   el.removeEventListener("pointermove",onMove);
+   el.removeEventListener("pointerup",onUp);
+   el.removeEventListener("pointercancel",onUp);
+   if(moved){
+    el.classList.remove("dragging");
+    pets.pos=pets.pos||{};
+    pets.pos[k]={x:parseFloat(el.style.left)||0,y:parseFloat(el.style.top)||0};
+    el.dataset.dragged="1";
+    setTimeout(()=>{delete el.dataset.dragged;},80);
+    petGardenHtml="";save();
+   }
+  };
+  el.addEventListener("pointermove",onMove);
+  el.addEventListener("pointerup",onUp);
+  el.addEventListener("pointercancel",onUp);
+ });
+}
 function petGardenHTML(){
  const night=petNight(),items=petGardenItems().filter(x=>!pets.hide.includes(x.k));
  const sky=items.filter(x=>x.sky),big=items.filter(x=>!x.sky&&x.big),small=items.filter(x=>!x.sky&&!x.big);
  const h=PET_HOUSES[pets.house]||PET_HOUSES[0];
  let html=`<div class="garden ${night?"night":""}">`;
- sky.forEach((x,i)=>{html+=`<span class="g-it" style="left:${6+i*(88/Math.max(sky.length,1))}%;top:${6+(i%2)*14}%;font-size:${x.em==="🌈"?54:36}px">${x.em}</span>`;});
- if(night)html+=`<span class="g-it" style="right:5%;top:5%;font-size:34px">🌙</span>`;
- if(h.em)html+=`<span class="g-it g-house" style="left:2%;bottom:40%;font-size:${48+pets.house*9}px">${h.em}</span>`;
- big.forEach((x,i)=>{html+=`<span class="g-it" style="left:${24+i*(72/Math.max(big.length,1))}%;bottom:${40+(i%2)*3}%;font-size:${big.length>7?34:46}px">${x.em}</span>`;});
- small.forEach((x,i)=>{html+=`<span class="g-it" style="left:${3+i*(92/Math.max(small.length,1))}%;bottom:${27+(i%2)*4}%;font-size:24px">${x.em}</span>`;});
+ sky.forEach((x,i)=>{html+=`<span class="g-it" data-gk="${escapeHtml(x.k)}" style="${petPosStyle(x.k,`left:${6+i*(88/Math.max(sky.length,1))}%;top:${6+(i%2)*14}%`)};font-size:${x.em==="🌈"?54:36}px" title="${escapeHtml(x.nm)}（可拖曳）">${x.em}</span>`;});
+ if(night)html+=`<span class="g-it" data-gk="moon" style="${petPosStyle("moon","right:5%;top:5%")};font-size:34px" title="月亮（可拖曳）">🌙</span>`;
+ if(h.em)html+=`<span class="g-it g-house" data-gk="house" style="${petPosStyle("house","left:2%;bottom:40%")};font-size:${48+pets.house*9}px" title="${escapeHtml(h.nm)}（可拖曳）">${h.em}</span>`;
+ big.forEach((x,i)=>{html+=`<span class="g-it" data-gk="${escapeHtml(x.k)}" style="${petPosStyle(x.k,`left:${24+i*(72/Math.max(big.length,1))}%;bottom:${40+(i%2)*3}%`)};font-size:${big.length>7?34:46}px" title="${escapeHtml(x.nm)}（可拖曳）">${x.em}</span>`;});
+ small.forEach((x,i)=>{html+=`<span class="g-it" data-gk="${escapeHtml(x.k)}" style="${petPosStyle(x.k,`left:${3+i*(92/Math.max(small.length,1))}%;bottom:${27+(i%2)*4}%`)};font-size:24px" title="${escapeHtml(x.nm)}（可拖曳）">${x.em}</span>`;});
  const n=pets.list.length,sz=n>10?34:n>6?40:48,cur=petCur();
  pets.list.forEach((p,i)=>{
   const left=4+i*(88/Math.max(n,1))+(n<4?12:0),bottom=4+(i%2)*10,sleep=night||(p.hunger||0)<1;
-  html+=`<button class="gp ${cur&&cur.id===p.id?"sel":""} ${sleep?"zz":""} ${p.sick?"sick":""}" data-id="${p.id}" style="left:${left}%;bottom:${bottom}%;--sz:${sz+petStageOf(p)*6}px;--d:${5+(i*1.7)%4}s;--dl:-${(i*1.3)%5}s;--dx:${18+(i*11)%26}px" onclick="petSelect('${p.id}')" title="${escapeHtml(p.name)}">${petFig(p)}${p.id===pets.act?`<span class="gp-flag">⚔️</span>`:""}${sleep?`<span class="gp-z">💤</span>`:""}${p.sick?`<span class="gp-sick">🤒</span>`:""}</button>`;
+  html+=`<button class="gp ${cur&&cur.id===p.id?"sel":""} ${sleep?"zz":""} ${p.sick?"sick":""}" data-id="${p.id}" data-gk="p:${p.id}" style="${petPosStyle("p:"+p.id,`left:${left}%;bottom:${bottom}%`)};--sz:${sz+petStageOf(p)*6}px;--d:${5+(i*1.7)%4}s;--dl:-${(i*1.3)%5}s;--dx:${18+(i*11)%26}px" onclick="if(!this.dataset.dragged)petSelect('${p.id}')" title="${escapeHtml(p.name)}（可拖曳移動）">${petFig(p)}${p.id===pets.act?`<span class="gp-flag">⚔️</span>`:""}${sleep?`<span class="gp-z">💤</span>`:""}${p.sick?`<span class="gp-sick">🤒</span>`:""}</button>`;
  });
- if(pets.egg){const e=pets.egg,rd=eggReady();html+=`<button class="g-egg ${rd?"rd":""}" style="font-size:${30+Math.round(16*Math.min(1,e.heat/e.need))}px" onclick="eggPoke()" title="寵物蛋">${rd?"🐣":"🥚"}</button>`;}
+ if(pets.egg){const e=pets.egg,rd=eggReady();html+=`<button class="g-egg ${rd?"rd":""}" data-gk="egg" style="${petPosStyle("egg","")};font-size:${30+Math.round(16*Math.min(1,e.heat/e.need))}px" onclick="if(!this.dataset.dragged)eggPoke()" title="寵物蛋（可拖曳）">${rd?"🐣":"🥚"}</button>`;}
  html+=`<div id="gBubble" class="g-bub hidden"></div><div id="gFx" class="g-fx"></div></div>`;
+ const hasPos=pets.pos&&Object.keys(pets.pos).length>0;
+ html+=`<div class="g-drag-bar nozy"><span>✋ 園子裡的寵物、房子、佈置、月亮與蛋都可以直接<b>按住拖曳</b>擺放到喜歡的位置！</span>${hasPos?`<button type="button" onclick="petResetPos()">🔄 恢復預設位置</button>`:""}</div>`;
  return html;
 }
 function renderPet(){
@@ -4347,7 +4397,7 @@ function renderPet(){
   box.innerHTML=`<div id="petGarden"></div><div class="tabbar pet-tabs nozy" id="petTabs"></div><div id="petPanel"></div>`;petGardenHtml=petPanelHtml="";
  }
  const g=petGardenHTML();
- if(g!==petGardenHtml){petGardenHtml=g;document.getElementById("petGarden").innerHTML=g;}
+ if(g!==petGardenHtml){petGardenHtml=g;document.getElementById("petGarden").innerHTML=g;petGardenBindDrag();}
  document.getElementById("petTabs").innerHTML=[["garden","🐾 照顧"],["walk","🚶 散步"],["diary","📔 日記"],["shop","🛒 寵物店"],["gear","🎀 裝備"],["home","🏠 房子和佈置"]].map(([k,t])=>`<button class="${petTab===k?"active":""}" onclick="petSetTab('${k}')">${t}</button>`).join("");
  document.documentElement.classList.toggle("has-pet",pets.list.length>0);
  eggEnsure();
