@@ -775,6 +775,11 @@ button.go-next::before{content:"👉 "}
 .syl-s0{color:var(--text)}
 .syl-s1{color:var(--accent)}
 .syl-dot{color:var(--btn);margin:0 2px;font-weight:bold}
+.ph-hl{color:#c0392b;text-decoration:underline;text-decoration-color:rgba(192,57,43,.45);text-underline-offset:3px}
+[data-theme="night"] .ph-hl{color:#ffd76b;text-decoration-color:rgba(255,215,107,.5)}
+.ph-guide{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:4px;padding:3px 10px;border-radius:99px;background:var(--card2);border:1px solid var(--border);font-size:13px;font-weight:normal;line-height:1.3}
+.ph-guide .ph-sp{color:var(--accent);font-weight:bold;letter-spacing:.4px}
+.ph-guide .ph-kk{color:var(--muted);font-family:"Lucida Sans Unicode","Arial Unicode MS",Arial,sans-serif;font-size:12px}
 .ph-game{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:12px;margin:8px 0 14px;text-align:center}
 .ph-tiles{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}
 .ph-tile{display:inline-block;padding:8px 14px;border-radius:10px;background:var(--panel);border:2px solid var(--btn);font-size:26px;font-weight:bold}
@@ -1154,7 +1159,7 @@ html.kid main>footer{order:99}
 <div class="speedrow"><span>🐢 語速</span>
 <input id="speed" type="range" min="0.5" max="1.3" step="0.1" value="0.9" oninput="document.getElementById('speedVal').textContent=this.value">
 <span>🐇 <b id="speedVal">0.9</b></span>
-<button type="button" class="syl-btn nozy" onclick="toggleSyl()" style="margin-left:auto;padding:5px 10px;font-size:13px">🔤 音節:關</button></div>
+<button type="button" class="syl-btn nozy" onclick="toggleSyl()" style="margin-left:auto;padding:5px 10px;font-size:13px">🗣️ 發音提示:關</button></div>
 <div class="cardcount" id="cardCount">0 / 0</div>
 <div class="flashcard" id="flashcard" onclick="flipCard()">
 <div class="flashcard-inner">
@@ -1470,7 +1475,7 @@ html.kid main>footer{order:99}
 <option value="hand">E. 手寫英文填答</option>
 </select>
 <div class="diff-row" id="diffRow"></div>
-<div style="text-align:center;margin:4px 0"><button type="button" class="syl-btn nozy" onclick="toggleSyl()" style="padding:5px 12px;font-size:13px;background:var(--btn2);color:var(--btn2-text)">🔤 音節切分:關</button></div>
+<div style="text-align:center;margin:4px 0"><button type="button" class="syl-btn nozy" onclick="toggleSyl()" style="padding:5px 12px;font-size:13px;background:var(--btn2);color:var(--btn2-text)">🗣️ 發音提示:關</button></div>
 <div id="game">
 <div class="stats">
 <div class="stat">👾 怪獸<b id="monster">森林史萊姆</b></div>
@@ -1619,7 +1624,7 @@ html.kid main>footer{order:99}
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
 <div id="updBar" class="nozy">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v46</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v47</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -3695,71 +3700,113 @@ function lcGoLevel(n){
 }
 function rebuildDeck(){lcCatFill();deck=filterWords();deckIdx=0;showCard();lcLvNote();}
 function shuffleDeck(){for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}deckIdx=0;showCard();}
-/* ==================== 🔤 英文音節切分 (Syllable Breakdown) ==================== */
+/* ==================== 🗣️ 英文發音輔助（自然發音標色 ＋ 重音拼讀 ＋ KK音標） ==================== */
 let sylOn=localStorage.getItem("wh_syl")==="1";
-const SYL_DICT={
- apple:"ap·ple",banana:"ba·na·na",orange:"or·ange",elephant:"el·e·phant",computer:"com·pu·ter",
- umbrella:"um·brel·la",watermelon:"wa·ter·mel·on",butterfly:"but·ter·fly",beautiful:"beau·ti·ful",
- family:"fam·i·ly",library:"li·brar·y",chocolate:"choc·o·late",different:"dif·fer·ent",
- interesting:"in·ter·est·ing",yesterday:"yes·ter·day",tomorrow:"to·mor·row",classroom:"class·room",
- teacher:"teach·er",student:"stu·dent",morning:"morn·ing",afternoon:"af·ter·noon",evening:"eve·ning",
- kitchen:"kitch·en",bedroom:"bed·room",homework:"home·work",basketball:"bas·ket·ball",
- strawberry:"straw·ber·ry",hamburger:"ham·bur·ger",hospital:"hos·pi·tal",supermarket:"su·per·mar·ket",
- animal:"an·i·mal",monkey:"mon·key",rabbit:"rab·bit",tiger:"ti·ger",pencil:"pen·cil",eraser:"e·ras·er",
- ruler:"ru·ler",paper:"pa·per",window:"win·dow",table:"ta·ble",water:"wa·ter",mother:"moth·er",
- father:"fa·ther",sister:"sis·ter",brother:"broth·er",grandma:"grand·ma",grandpa:"grand·pa",
- happy:"hap·py",sunny:"sun·ny",rainy:"rain·y",cloudy:"cloud·y",windy:"wind·y",yellow:"yel·low",
- purple:"pur·ple",seven:"sev·en",eleven:"e·lev·en",twelve:"twelve",thirteen:"thir·teen",
- fourteen:"four·teen",fifteen:"fif·teen",twenty:"twen·ty",thirty:"thir·ty",hundred:"hun·dred",
- hello:"hel·lo",goodbye:"good·bye",sorry:"sor·ry",welcome:"wel·come",birthday:"birth·day",
- holiday:"hol·i·day",weekend:"week·end",monday:"Mon·day",tuesday:"Tues·day",wednesday:"Wednes·day",
- thursday:"Thurs·day",friday:"Fri·day",saturday:"Sat·ur·day",sunday:"Sun·day",
- doctor:"doc·tor",police:"po·lice",driver:"dri·ver",singer:"sing·er",farmer:"farm·er",
- bicycle:"bi·cy·cle",scooter:"scoo·ter",airplane:"air·plane",station:"sta·tion",museum:"mu·se·um",
- restaurant:"res·tau·rant",vegetable:"veg·e·ta·ble",pineapple:"pine·ap·ple",sandwich:"sand·wich",
- noodles:"noo·dles",chicken:"chick·en",coffee:"cof·fee",pizza:"piz·za",cookie:"cook·ie",
- sweater:"sweat·er",jacket:"jack·et",glasses:"glass·es",sneakers:"sneak·ers",trousers:"trou·sers",
- baseball:"base·ball",football:"foot·ball",swimming:"swim·ming",drawing:"draw·ing",singing:"sing·ing",
- dancing:"danc·ing",reading:"read·ing",writing:"writ·ing",running:"run·ning",jumping:"jump·ing"
+const PHON_DICT={
+ // 常見國小英文單字：[重音拼讀, KK音標]
+ apple:["AP-ul","/ˈæp.əl/"],banana:["buh-NA-nuh","/bəˈnæn.ə/"],orange:["OR-inj","/ˈɔr.ɪndʒ/"],
+ grape:["GRAYP","/ɡrep/"],pear:["PAIR","/pɛr/"],peach:["PEECH","/pitʃ/"],mango:["MANG-goh","/ˈmæŋ.ɡo/"],
+ watermelon:["WAW-ter-mel-un","/ˈwɔ.tɚˌmɛl.ən/"],strawberry:["STRAW-ber-ee","/ˈstrɔˌbɛr.i/"],pineapple:["PYN-ap-ul","/ˈpaɪnˌæp.əl/"],
+ egg:["EG","/ɛɡ/"],milk:["MILK","/mɪlk/"],water:["WAW-ter","/ˈwɔ.tɚ/"],bread:["BRED","/brɛd/"],rice:["RYS","/raɪs/"],
+ cake:["KAYK","/kek/"],pizza:["PEET-suh","/ˈpit.sə/"],cookie:["KUK-ee","/ˈkʊk.i/"],chicken:["CHIK-in","/ˈtʃɪk.ɪn/"],
+ sandwich:["SAND-wich","/ˈsænd.wɪtʃ/"],hamburger:["HAM-ber-ger","/ˈhæmˌbɝ.ɡɚ/"],noodles:["NOO-dulz","/ˈnu.dəlz/"],
+ juice:["JOOS","/dʒus/"],tea:["TEE","/ti/"],coffee:["KAW-fee","/ˈkɔ.fi/"],candy:["KAN-dee","/ˈkæn.di/"],
+ cat:["KAT","/kæt/"],dog:["DAWG","/dɔɡ/"],bird:["BERD","/bɝd/"],fish:["FISH","/fɪʃ/"],rabbit:["RAB-it","/ˈræb.ɪt/"],
+ duck:["DUK","/dʌk/"],pig:["PIG","/pɪɡ/"],cow:["KOW","/kaʊ/"],monkey:["MUNG-kee","/ˈmʌŋ.ki/"],
+ elephant:["EL-uh-funt","/ˈɛl.ə.fənt/"],tiger:["TY-ger","/ˈtaɪ.ɡɚ/"],lion:["LY-un","/ˈlaɪ.ən/"],
+ bear:["BAIR","/bɛr/"],panda:["PAN-duh","/ˈpæn.də/"],zebra:["ZEE-bruh","/ˈzi.brə/"],giraffe:["juh-RAF","/dʒəˈræf/"],
+ frog:["FRAWG","/frɔɡ/"],turtle:["TER-tul","/ˈtɝ.təl/"],butterfly:["BUT-er-fly","/ˈbʌt.ɚˌflaɪ/"],horse:["HORS","/hɔrs/"],
+ sheep:["SHEEP","/ʃip/"],goat:["GOHT","/ɡot/"],snake:["SNAYK","/snek/"],mouse:["MOWS","/maʊs/"],
+ book:["BUK","/bʊk/"],pencil:["PEN-sul","/ˈpɛn.səl/"],pen:["PEN","/pɛn/"],eraser:["ih-RAY-ser","/ɪˈre.sɚ/"],
+ ruler:["ROO-ler","/ˈru.lɚ/"],bag:["BAG","/bæɡ/"],school:["SKOOL","/skul/"],classroom:["KLAS-room","/ˈklæsˌrum/"],
+ desk:["DESK","/dɛsk/"],chair:["CHAIR","/tʃɛr/"],door:["DOR","/dɔr/"],window:["WIN-doh","/ˈwɪn.do/"],
+ paper:["PAY-per","/ˈpe.pɚ/"],box:["BOKS","/bɑks/"],computer:["kum-PYOO-ter","/kəmˈpju.tɚ/"],phone:["FOHN","/fon/"],
+ clock:["KLOK","/klɑk/"],table:["TAY-bul","/ˈte.bəl/"],homework:["HOHM-werk","/ˈhomˌwɝk/"],
+ mom:["MOM","/mɑm/"],dad:["DAD","/dæd/"],mother:["MUH-ther","/ˈmʌð.ɚ/"],father:["FAH-ther","/ˈfɑ.ðɚ/"],
+ sister:["SIS-ter","/ˈsɪs.tɚ/"],brother:["BRUH-ther","/ˈbrʌð.ɚ/"],family:["FAM-uh-lee","/ˈfæm.ə.li/"],
+ friend:["FREND","/frɛnd/"],boy:["BOY","/bɔɪ/"],girl:["GERL","/ɡɝl/"],teacher:["TEE-cher","/ˈti.tʃɚ/"],
+ student:["STOO-dunt","/ˈstu.dənt/"],baby:["BAY-bee","/ˈbe.bi/"],grandma:["GRAND-mah","/ˈɡrænd.mɑ/"],grandpa:["GRAND-pah","/ˈɡrænd.pɑ/"],
+ doctor:["DOK-ter","/ˈdɑk.tɚ/"],nurse:["NERS","/nɝs/"],police:["puh-LEES","/pəˈlis/"],driver:["DRY-ver","/ˈdraɪ.vɚ/"],
+ singer:["SING-er","/ˈsɪŋ.ɚ/"],farmer:["FAR-mer","/ˈfɑr.mɚ/"],cook:["KUK","/kʊk/"],
+ red:["RED","/rɛd/"],blue:["BLOO","/blu/"],yellow:["YEL-oh","/ˈjɛl.o/"],green:["GREEN","/ɡrin/"],
+ black:["BLAK","/blæk/"],white:["WYT","/waɪt/"],pink:["PINGK","/pɪŋk/"],purple:["PER-pul","/ˈpɝ.pəl/"],brown:["BROWN","/braʊn/"],
+ one:["WUN","/wʌn/"],two:["TOO","/tu/"],three:["THREE","/θri/"],four:["FOR","/fɔr/"],five:["FYV","/faɪv/"],
+ six:["SIKS","/sɪks/"],seven:["SEV-un","/ˈsɛv.ən/"],eight:["AYT","/et/"],nine:["NYN","/naɪn/"],ten:["TEN","/tɛn/"],
+ eleven:["ih-LEV-un","/ɪˈlɛv.ən/"],twelve:["TWELV","/twɛlv/"],thirteen:["ther-TEEN","/ˈθɝˈtin/"],
+ twenty:["TWEN-tee","/ˈtwɛn.ti/"],hundred:["HUN-drid","/ˈhʌn.drəd/"],
+ head:["HED","/hɛd/"],eye:["EYE","/aɪ/"],ear:["EER","/ɪr/"],nose:["NOHZ","/noz/"],mouth:["MOWTH","/maʊθ/"],
+ hand:["HAND","/hænd/"],foot:["FUT","/fʊt/"],leg:["LEG","/lɛɡ/"],arm:["ARM","/ɑrm/"],hair:["HAIR","/hɛr/"],face:["FAYS","/fes/"],
+ run:["RUN","/rʌn/"],walk:["WAWK","/wɔk/"],jump:["JUMP","/dʒʌmp/"],sit:["SIT","/sɪt/"],stand:["STAND","/stænd/"],
+ eat:["EET","/it/"],drink:["DRINGK","/drɪŋk/"],play:["PLAY","/ple/"],read:["REED","/rid/"],write:["RYT","/raɪt/"],
+ sing:["SING","/sɪŋ/"],dance:["DANS","/dæns/"],sleep:["SLEEP","/slip/"],swim:["SWIM","/swɪm/"],draw:["DRAW","/drɔ/"],
+ like:["LYK","/laɪk/"],love:["LUV","/lʌv/"],see:["SEE","/si/"],look:["LUK","/lʊk/"],open:["OH-pun","/ˈo.pən/"],close:["KLOHZ","/kloz/"],
+ sun:["SUN","/sʌn/"],moon:["MOON","/mun/"],star:["STAR","/stɑr/"],rain:["RAYN","/ren/"],wind:["WIND","/wɪnd/"],
+ cloud:["KLOWD","/klaʊd/"],snow:["SNOH","/sno/"],hot:["HOT","/hɑt/"],cold:["KOHLD","/kold/"],warm:["WORM","/wɔrm/"],
+ sunny:["SUN-ee","/ˈsʌn.i/"],rainy:["RAY-nee","/ˈre.ni/"],cloudy:["KLOW-dee","/ˈklaʊ.di/"],windy:["WIN-dee","/ˈwɪn.di/"],
+ umbrella:["um-BREL-uh","/ʌmˈbrɛl.ə/"],flower:["FLOW-er","/ˈflaʊ.ɚ/"],tree:["TREE","/tri/"],park:["PARK","/pɑrk/"],
+ zoo:["ZOO","/zu/"],library:["LY-brer-ee","/ˈlaɪˌbrɛr.i/"],hospital:["HOS-pi-tul","/ˈhɑs.pɪ.təl/"],
+ supermarket:["SOO-per-mar-kit","/ˈsu.pɚˌmɑr.kɪt/"],station:["STAY-shun","/ˈste.ʃən/"],home:["HOHM","/hom/"],
+ house:["HOWS","/haʊs/"],kitchen:["KICH-in","/ˈkɪtʃ.ɪn/"],bedroom:["BED-room","/ˈbɛdˌrum/"],
+ bus:["BUS","/bʌs/"],car:["KAR","/kɑr/"],bike:["BYK","/baɪk/"],bicycle:["BY-si-kul","/ˈbaɪ.sɪ.kəl/"],
+ train:["TRAYN","/tren/"],airplane:["AIR-playn","/ˈɛrˌplen/"],boat:["BOHT","/bot/"],ship:["SHIP","/ʃɪp/"],
+ hello:["huh-LOH","/həˈlo/"],goodbye:["gud-BY","/ˌɡʊdˈbaɪ/"],please:["PLEEZ","/pliz/"],sorry:["SOR-ee","/ˈsɑr.i/"],
+ welcome:["WEL-kum","/ˈwɛl.kəm/"],thank:["THANK","/θæŋk/"],yes:["YES","/jɛs/"],no:["NOH","/no/"],
+ happy:["HAP-ee","/ˈhæp.i/"],sad:["SAD","/sæd/"],angry:["ANG-gree","/ˈæŋ.ɡri/"],tired:["TY-erd","/taɪrd/"],
+ hungry:["HUNG-gree","/ˈhʌŋ.ɡri/"],good:["GUD","/ɡʊd/"],big:["BIG","/bɪɡ/"],small:["SMAWL","/smɔl/"],
+ tall:["TAWL","/tɔl/"],short:["SHORT","/ʃɔrt/"],long:["LAWNG","/lɔŋ/"],new:["NOO","/nu/"],old:["OHLD","/old/"],
+ beautiful:["BYOO-ti-ful","/ˈbju.tə.fəl/"],cute:["KYOOT","/kjut/"],funny:["FUN-ee","/ˈfʌn.i/"],
+ morning:["MOR-ning","/ˈmɔr.nɪŋ/"],afternoon:["af-ter-NOON","/ˌæf.tɚˈnun/"],evening:["EEV-ning","/ˈiv.nɪŋ/"],
+ night:["NYT","/naɪt/"],today:["tuh-DAY","/təˈde/"],yesterday:["YES-ter-day","/ˈjɛs.tɚ.de/"],tomorrow:["tuh-MOR-oh","/təˈmɑr.o/"],
+ birthday:["BERTH-day","/ˈbɝθ.de/"],holiday:["HOL-i-day","/ˈhɑl.ə.de/"],weekend:["WEEK-end","/ˈwikˌɛnd/"],
+ monday:["MUN-day","/ˈmʌn.de/"],tuesday:["TOOZ-day","/ˈtuz.de/"],wednesday:["WENZ-day","/ˈwɛnz.de/"],
+ thursday:["THERZ-day","/ˈθɝz.de/"],friday:["FRY-day","/ˈfraɪ.de/"],saturday:["SAT-er-day","/ˈsæt.ɚ.de/"],sunday:["SUN-day","/ˈsʌn.de/"],
+ baseball:["BAYS-bawl","/ˈbesˌbɔl/"],basketball:["BAS-kit-bawl","/ˈbæs.kɪtˌbɔl/"],football:["FUT-bawl","/ˈfʊtˌbɔl/"],
+ hat:["HAT","/hæt/"],cap:["KAP","/kæp/"],shirt:["SHERT","/ʃɝt/"],jacket:["JAK-it","/ˈdʒæk.ɪt/"],
+ shoes:["SHOOZ","/ʃuz/"],socks:["SOKS","/sɑks/"],glasses:["GLAS-iz","/ˈɡlæs.ɪz/"],sweater:["SWET-er","/ˈswɛt.ɚ/"]
 };
-function splitWordSyl(w){
- const low=w.toLowerCase();
- if(SYL_DICT[low])return SYL_DICT[low].split("·");
- if(w.length<=3||!/[aeiouy]/i.test(w))return [w];
- // 簡易自然發音音節切分規則（母音群之間切分）
- const parts=[];
- let cur="",i=0;
- const isV=c=>/[aeiouy]/i.test(c);
- while(i<w.length){
-  cur+=w[i];
-  if(isV(w[i])){
-   while(i+1<w.length&&isV(w[i+1])){i++;cur+=w[i];}
-   // 看後面還有幾個子音才到下一個母音
-   let cLen=0;while(i+1+cLen<w.length&&!isV(w[i+1+cLen]))cLen++;
-   const hasNextV=(i+1+cLen<w.length);
-   const rem=w.slice(i+1);
-   if(hasNextV&&!(rem.toLowerCase()==="e"||/^[bcdfghjklmnpqrstvwxz]e$/i.test(rem))){
-    const take=cLen>=2?Math.floor(cLen/2):0;
-    for(let k=0;k<take;k++){i++;cur+=w[i];}
-    parts.push(cur);cur="";
-   }
-  }
-  i++;
- }
- if(cur)parts.push(cur);
- return parts.length?parts:[w];
+const PH_PAT_RE=/(tion|igh|ee|ea|oo|ai|ay|oa|ou|ow|ar|er|ir|or|ur|sh|ch|th|ph|wh|ck|ng)/gi;
+function highlightPhonicsWord(word){
+ return escapeHtml(word).replace(PH_PAT_RE,'<span class="ph-hl">$1</span>');
 }
-function formatEnHTML(text){
+function autoRespellWord(w){
+ const low=w.toLowerCase();
+ if(PHON_DICT[low])return PHON_DICT[low];
+ // 簡易自然發音規則推估（讓美語班自訂新單字也能顯示怎麼唸！）
+ let s=low
+  .replace(/tion$/,"shun").replace(/sion$/,"zhun")
+  .replace(/igh/g,"ye").replace(/ph/g,"f").replace(/ck/g,"k")
+  .replace(/ee|ea/g,"ee").replace(/ai|ay/g,"ay").replace(/oa/g,"oh")
+  .replace(/([bcdfghjklmnpqrstvwxz])a([bcdfghjklmnpqrstvwxz])e$/,"$1ay$2")
+  .replace(/([bcdfghjklmnpqrstvwxz])i([bcdfghjklmnpqrstvwxz])e$/,"$1y$2")
+  .replace(/([bcdfghjklmnpqrstvwxz])o([bcdfghjklmnpqrstvwxz])e$/,"$1oh$2")
+  .replace(/([bcdfghjklmnpqrstvwxz])u([bcdfghjklmnpqrstvwxz])e$/,"$1yoo$2")
+  .replace(/y$/,"ee");
+ // 若長字做簡易音節切分並大寫第一節作重音提示
+ const segs=s.length>=5?s.match(/[^aeiou]*[aeiou]+(?:[^aeiou](?![aeiou]))?/g)||[s]:[s];
+ const resp=segs.map((p,i)=>i===0?p.toUpperCase():p).join("-");
+ return [resp,""];
+}
+function enGuideBadge(text){
+ const toks=String(text||"").trim().split(/\s+/).filter(Boolean);
+ const spArr=[],kkArr=[];
+ toks.forEach(tok=>{
+  const clean=tok.replace(/[^A-Za-z']/g,"");
+  if(!clean)return;
+  const [sp,kk]=autoRespellWord(clean);
+  if(sp)spArr.push(sp);
+  if(kk)kkArr.push(kk.replace(/^\/|\/$/g,""));
+ });
+ if(!spArr.length)return "";
+ return `<span class="ph-guide"><span class="ph-sp">🗣️ ${escapeHtml(spArr.join(" "))}</span>${kkArr.length?`<span class="ph-kk">/${escapeHtml(kkArr.join(" "))}/</span>`:""}</span>`;
+}
+function formatEnHTML(text,inlineMode){
  if(!sylOn)return escapeHtml(text);
- return String(text).split(/(\s+)/).map(tok=>{
-  if(!/^[A-Za-z]+$/.test(tok))return escapeHtml(tok);
-  const segs=splitWordSyl(tok);
-  if(segs.length<=1)return escapeHtml(tok);
-  return `<span class="syl-word">`+segs.map((s,idx)=>`<span class="syl-s${idx%2}">${escapeHtml(s)}</span>`).join(`<span class="syl-dot">·</span>`)+`</span>`;
- }).join("");
+ const wordHtml=String(text).split(/(\s+)/).map(tok=>/^[A-Za-z]+$/.test(tok)?highlightPhonicsWord(tok):escapeHtml(tok)).join("");
+ const badge=enGuideBadge(text);
+ return inlineMode?`${wordHtml} ${badge}`:`${wordHtml}${badge?`<div style="margin-top:4px">${badge}</div>`:""}`;
 }
 function sylApply(){
- document.querySelectorAll(".syl-btn").forEach(b=>{b.textContent=sylOn?"🔤 音節切分:開":"🔤 音節切分:關";});
+ document.querySelectorAll(".syl-btn").forEach(b=>{b.textContent=sylOn?"🗣️ 發音提示:開":"🗣️ 發音提示:關";});
  try{showCard();}catch(e){}
  try{renderMiniList();}catch(e){}
  try{
@@ -3809,7 +3856,7 @@ async function playAbcAll(){
 function renderMiniList(){
  const box=document.getElementById("miniList");if(!box)return;
  const list=filterWords();
- box.innerHTML=list.length?list.map(w=>`<div class="wordrow"><span>${emojiFor(w.en)} <b>${formatEnHTML(w.en)}</b> — ${escapeHtml(w.zh)}</span><button onclick="speakText('${w.en.replace(/'/g,"\\'")}')">🔊</button></div>`).join(""):'<p class="small">目前篩選沒有單字。</p>';
+ box.innerHTML=list.length?list.map(w=>`<div class="wordrow"><span>${emojiFor(w.en)} <b>${formatEnHTML(w.en,true)}</b> — ${escapeHtml(w.zh)}</span><button onclick="speakText('${w.en.replace(/'/g,"\\'")}')">🔊</button></div>`).join(""):'<p class="small">目前篩選沒有單字。</p>';
 }
 
 /* 自然發音 + 子音／母音互動小遊戲 */
@@ -11020,7 +11067,7 @@ function bossGenQ(subj,grade){
   const en2zh=Math.random()<.55;
   const tagNote=isCustomWord(w)?"⭐美語班新字":GRADE_NM[g]+"年級";
   if(en2zh){
-   return {subj,tag:`🔤 破英文盾（${tagNote}）`,html:`<div style="font-size:34px;font-weight:bold">${emojiFor(w.en)} ${escapeHtml(w.en)}</div><div class="small">選出正確的中文意思</div>`,opts:shuffle([w,...others]).map(x=>({v:x.zh,l:escapeHtml(x.zh)})),ans:w.zh,sayEn:w.en};
+   return {subj,tag:`🔤 破英文盾（${tagNote}）`,html:`<div style="font-size:34px;font-weight:bold">${emojiFor(w.en)} ${formatEnHTML(w.en)}</div><div class="small">選出正確的中文意思</div>`,opts:shuffle([w,...others]).map(x=>({v:x.zh,l:escapeHtml(x.zh)})),ans:w.zh,sayEn:w.en};
   }
   return {subj,tag:`🔤 破英文盾（${tagNote}）`,html:`<div style="font-size:32px;font-weight:bold">${emojiFor(w.en)} ${escapeHtml(w.zh)}</div><div class="small">選出正確的英文單字</div>`,opts:shuffle([w,...others]).map(x=>({v:x.en,l:escapeHtml(x.en)})),ans:w.en,sayEn:w.en};
  }
