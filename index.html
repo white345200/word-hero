@@ -733,6 +733,9 @@ button.go-next::before{content:"👉 "}
 .pdoll-slot .sm{font-size:11px;color:var(--muted)}
 .pdoll-mid{text-align:center;padding:8px 6px;background:var(--panel);border:2px solid var(--border);border-radius:14px}
 .pdoll-fig{font-size:52px;line-height:1.2;margin:4px 0}
+.pdoll-svg{width:170px;height:215px;display:block;margin:2px auto;overflow:visible}
+@keyframes auraSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.pdoll-aura{transform-origin:100px 115px;animation:auraSpin 14s linear infinite}
 .pdoll-beast{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:99px;background:linear-gradient(120deg,#ffe07d,#ff9f43);color:#3a2a08;font-size:12px;font-weight:bold}
 .eq-t0{border-color:var(--border)!important}
 .eq-t1{border-color:#3498db!important;box-shadow:inset 0 0 0 1px rgba(52,152,219,.25)}
@@ -1591,7 +1594,7 @@ html.kid main>footer{order:99}
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
 <div id="updBar" class="nozy">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v42</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v43</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -11017,38 +11020,47 @@ const EQUIP_TIERS=[
  {nm:"傳說",cls:"eq-t3",mul:3.2}
 ];
 const EQUIP_SETS={
- forest:{nm:"🌲 森林遊俠套裝",b4:"零件與拼圖掉落率 +10%",beast:{em:"🦌",nm:"森林聖鹿",ds:"全套 8 件召喚！答題額外金幣與掉寶幸運加持"}},
- flame:{nm:"🔥 烈焰騎士套裝",b4:"總戰力 +30・連擊更猛",beast:{em:"🐦‍🔥",nm:"不死鳳凰",ds:"全套 8 件召喚！浴火展翅陪你征戰各科魔王"}},
- star:{nm:"🌟 星光法師套裝",b4:"寵物經驗 +20%・總戰力 +60",beast:{em:"🦄",nm:"星辰天馬",ds:"全套 8 件召喚！終極傳說神獸降臨陪你冒險"}}
+ forest:{nm:"🌲 勇者皮甲套裝",reqLv:3,color:"#2e8b57",accent:"#a8e6cf",glow:"#52b788",b4:"零件與拼圖掉落率 +10%",beast:{em:"🦌",nm:"森林聖鹿",ds:"全套 8 件召喚！全身翡翠發光＋隱藏聖鹿陪你出戰"}},
+ flame:{nm:"🔥 烈焰騎士套裝",reqLv:8,color:"#c0392b",accent:"#ffb703",glow:"#ff6b35",b4:"總戰力 +40・連擊更猛",beast:{em:"🐦‍🔥",nm:"不死鳳凰",ds:"全套 8 件召喚！全身烈焰發光＋不死鳳凰展翅相伴"}},
+ star:{nm:"🌟 星辰傳說套裝",reqLv:15,color:"#5e35b1",accent:"#ffd76b",glow:"#b388ff",b4:"寵物經驗 +25%・總戰力 +80",beast:{em:"🦄",nm:"星辰天馬",ds:"全套 8 件召喚！全身星光魔法陣＋傳說天馬降臨"}}
 };
 const EQUIP_DB=[
- // 🌲 森林遊俠套裝（入門～中階，消耗基礎零件）
- {id:"f_head",slot:"head",set:"forest",em:"🧢",nm:"森綠獵帽",pr:80,need:{wood:2},pwr:8},
- {id:"f_neck",slot:"neck",set:"forest",em:"🍀",nm:"四葉草項鍊",pr:90,need:{wood:2,stone:1},pwr:9},
- {id:"f_armor",slot:"armor",set:"forest",em:"🦺",nm:"遊俠皮甲",pr:110,need:{wood:3,brick:1},pwr:12},
- {id:"f_pants",slot:"pants",set:"forest",em:"👖",nm:"敏捷長褲",pr:100,need:{wood:2,screw:2},pwr:10},
- {id:"f_weapon",slot:"weapon",set:"forest",em:"🏹",nm:"精靈長弓",pr:130,need:{wood:3,gear:2},pwr:15},
- {id:"f_wrist",slot:"wrist",set:"forest",em:"🪢",nm:"藤蔓護腕",pr:85,need:{wood:2,screw:1},pwr:8},
- {id:"f_ring",slot:"ring",set:"forest",em:"💚",nm:"翡翠指環",pr:120,need:{stone:2,crystal:1},pwr:11},
- {id:"f_cape",slot:"cape",set:"forest",em:"🍃",nm:"落葉披風",pr:115,need:{wood:2,flag:1},pwr:11},
- // 🔥 烈焰騎士套裝（中～高階，消耗磚石/引擎/齒輪）
- {id:"r_head",slot:"head",set:"flame",em:"⛑️",nm:"赤炎頭盔",pr:180,need:{stone:3,brick:2},pwr:18},
- {id:"r_neck",slot:"neck",set:"flame",em:"🔥",nm:"火核項鍊",pr:200,need:{stone:2,crystal:1},pwr:20},
- {id:"r_armor",slot:"armor",set:"flame",em:"🛡️",nm:"熔岩鎧甲",pr:240,need:{brick:4,stone:3},pwr:25},
- {id:"r_pants",slot:"pants",set:"flame",em:"🥾",nm:"戰焰護腿",pr:210,need:{brick:3,gear:2},pwr:21},
- {id:"r_weapon",slot:"weapon",set:"flame",em:"🗡️",nm:"烈焰大劍",pr:280,need:{stone:4,engine:1,crystal:1},pwr:30},
- {id:"r_wrist",slot:"wrist",set:"flame",em:"🥊",nm:"赤鋼護腕",pr:190,need:{gear:3,screw:3},pwr:19},
- {id:"r_ring",slot:"ring",set:"flame",em:"❤️‍🔥",nm:"炎龍戒指",pr:230,need:{crystal:1,stone:3},pwr:22},
- {id:"r_cape",slot:"cape",set:"flame",em:"🧣",nm:"紅蓮披風",pr:220,need:{flag:2,wing:1},pwr:22},
- // 🌟 星光法師套裝（終極套裝，消耗水晶/翅膀/引擎）
- {id:"s_head",slot:"head",set:"star",em:"👑",nm:"星冠頭飾",pr:340,need:{crystal:2,flag:2},pwr:34},
- {id:"s_neck",slot:"neck",set:"star",em:"🔮",nm:"星河項鍊",pr:360,need:{crystal:2,gear:3},pwr:36},
- {id:"s_armor",slot:"armor",set:"star",em:"👘",nm:"銀河法袍",pr:420,need:{crystal:2,wing:2,flag:2},pwr:44},
- {id:"s_pants",slot:"pants",set:"star",em:"🩳",nm:"流星長褲",pr:350,need:{crystal:1,engine:2,screw:4},pwr:35},
- {id:"s_weapon",slot:"weapon",set:"star",em:"🪄",nm:"蒼穹魔杖",pr:480,need:{crystal:3,engine:2,wing:1},pwr:52},
- {id:"s_wrist",slot:"wrist",set:"star",em:"⌚",nm:"星辰手環",pr:330,need:{crystal:1,gear:4,screw:3},pwr:33},
- {id:"s_ring",slot:"ring",set:"star",em:"💎",nm:"永恆星戒",pr:400,need:{crystal:3,stone:3},pwr:42},
- {id:"s_cape",slot:"cape",set:"star",em:"🌌",nm:"星幕披風",pr:380,need:{wing:2,crystal:2,flag:2},pwr:40}
+ // 🧩 一般散裝（新手入門，無套裝效果，好取得）
+ {id:"n_head",slot:"head",set:null,em:"🧢",nm:"布質頭巾",pr:50,need:{wood:1},pwr:5,col:"#6c8ebf",style:"band"},
+ {id:"n_neck",slot:"neck",set:null,em:"🐚",nm:"貝殼項鍊",pr:55,need:{stone:1},pwr:5,col:"#e0c097",style:"bead"},
+ {id:"n_armor",slot:"armor",set:null,em:"👕",nm:"冒險布衣",pr:65,need:{wood:2},pwr:7,col:"#5dade2",style:"tunic"},
+ {id:"n_pants",slot:"pants",set:null,em:"👖",nm:"牛仔長褲",pr:60,need:{wood:1,screw:1},pwr:6,col:"#3b6998",style:"pants"},
+ {id:"n_weapon",slot:"weapon",set:null,em:"🪵",nm:"練習木劍",pr:70,need:{wood:2},pwr:8,col:"#a0693b",style:"sword"},
+ {id:"n_wrist",slot:"wrist",set:null,em:"🧵",nm:"棉布護腕",pr:50,need:{screw:1},pwr:5,col:"#95a5a6",style:"band"},
+ {id:"n_ring",slot:"ring",set:null,em:"🪙",nm:"銅製指環",pr:60,need:{stone:1,gear:1},pwr:6,col:"#cd7f32",style:"ring"},
+ {id:"n_cape",slot:"cape",set:null,em:"🧣",nm:"旅人披風",pr:65,need:{flag:1},pwr:6,col:"#7f8c8d",style:"cape"},
+ // 🌲 勇者皮甲套裝（需 Lv 3，統一勇者套裝組，集滿 8 件發光＋召喚森林聖鹿！）
+ {id:"f_head",slot:"head",set:"forest",em:"🪖",nm:"勇者皮頭巾",pr:220,need:{wood:5,stone:2},pwr:14,col:"#2e8b57",style:"hood"},
+ {id:"f_neck",slot:"neck",set:"forest",em:"🍀",nm:"勇者翡翠鍊",pr:240,need:{wood:4,crystal:1},pwr:15,col:"#52b788",style:"gem"},
+ {id:"f_armor",slot:"armor",set:"forest",em:"🦺",nm:"勇者皮衣",pr:280,need:{wood:6,brick:3,gear:2},pwr:19,col:"#2d6a4f",style:"leather"},
+ {id:"f_pants",slot:"pants",set:"forest",em:"👖",nm:"勇者皮褲",pr:250,need:{wood:5,screw:4},pwr:16,col:"#1b4332",style:"pants"},
+ {id:"f_weapon",slot:"weapon",set:"forest",em:"🏹",nm:"勇者長弓",pr:320,need:{wood:6,gear:4,crystal:1},pwr:24,col:"#40916c",style:"bow"},
+ {id:"f_wrist",slot:"wrist",set:"forest",em:"🪢",nm:"勇者皮護腕",pr:220,need:{wood:4,screw:3},pwr:14,col:"#52b788",style:"band"},
+ {id:"f_ring",slot:"ring",set:"forest",em:"💚",nm:"勇者綠寶戒",pr:260,need:{stone:4,crystal:1},pwr:17,col:"#2ecc71",style:"ring"},
+ {id:"f_cape",slot:"cape",set:"forest",em:"🍃",nm:"勇者披風",pr:270,need:{wood:5,flag:3},pwr:18,col:"#2e8b57",style:"cape"},
+ // 🔥 烈焰騎士套裝（需 Lv 8，稀有中階套裝，集滿 8 件烈焰發光＋召喚不死鳳凰！）
+ {id:"r_head",slot:"head",set:"flame",em:"⛑️",nm:"烈焰頭盔",pr:460,need:{stone:6,brick:5,crystal:1},pwr:26,col:"#c0392b",style:"helm"},
+ {id:"r_neck",slot:"neck",set:"flame",em:"🔥",nm:"烈焰火核鍊",pr:480,need:{stone:5,crystal:2},pwr:28,col:"#ff6b35",style:"gem"},
+ {id:"r_armor",slot:"armor",set:"flame",em:"🛡️",nm:"烈焰鎧甲",pr:580,need:{brick:8,stone:6,engine:2},pwr:36,col:"#9b2226",style:"plate"},
+ {id:"r_pants",slot:"pants",set:"flame",em:"🥾",nm:"烈焰護腿",pr:500,need:{brick:6,gear:5,crystal:1},pwr:30,col:"#7f1d1d",style:"pants"},
+ {id:"r_weapon",slot:"weapon",set:"flame",em:"🗡️",nm:"烈焰大劍",pr:650,need:{stone:8,engine:2,crystal:2},pwr:42,col:"#e63946",style:"greatsword"},
+ {id:"r_wrist",slot:"wrist",set:"flame",em:"🥊",nm:"烈焰鋼腕",pr:450,need:{gear:6,screw:6,crystal:1},pwr:26,col:"#e76f51",style:"band"},
+ {id:"r_ring",slot:"ring",set:"flame",em:"❤️‍🔥",nm:"烈焰龍戒",pr:520,need:{crystal:2,stone:6},pwr:32,col:"#ff4d4f",style:"ring"},
+ {id:"r_cape",slot:"cape",set:"flame",em:"🧣",nm:"烈焰紅披風",pr:540,need:{flag:4,wing:2,crystal:1},pwr:32,col:"#d62828",style:"cape"},
+ // 🌟 星辰傳說套裝（需 Lv 15，終極稀有套裝，集滿 8 件星光魔法陣＋召喚星辰天馬！）
+ {id:"s_head",slot:"head",set:"star",em:"👑",nm:"星辰皇冠",pr:850,need:{crystal:4,flag:4,wing:2},pwr:46,col:"#ffd76b",style:"crown"},
+ {id:"s_neck",slot:"neck",set:"star",em:"🔮",nm:"星辰星河鍊",pr:880,need:{crystal:4,gear:6,engine:2},pwr:48,col:"#b388ff",style:"gem"},
+ {id:"s_armor",slot:"armor",set:"star",em:"👘",nm:"星辰法袍",pr:1050,need:{crystal:5,wing:3,flag:4},pwr:58,col:"#5e35b1",style:"robe"},
+ {id:"s_pants",slot:"pants",set:"star",em:"🩳",nm:"星辰長褲",pr:860,need:{crystal:3,engine:3,screw:8},pwr:46,col:"#311b92",style:"pants"},
+ {id:"s_weapon",slot:"weapon",set:"star",em:"🪄",nm:"星辰權杖",pr:1200,need:{crystal:6,engine:3,wing:3},pwr:68,col:"#ffd76b",style:"staff"},
+ {id:"s_wrist",slot:"wrist",set:"star",em:"⌚",nm:"星辰手環",pr:820,need:{crystal:3,gear:6,screw:6},pwr:44,col:"#7c4dff",style:"band"},
+ {id:"s_ring",slot:"ring",set:"star",em:"💎",nm:"星辰永恆戒",pr:950,need:{crystal:5,stone:6},pwr:52,col:"#00e5ff",style:"ring"},
+ {id:"s_cape",slot:"cape",set:"star",em:"🌌",nm:"星辰光披風",pr:980,need:{wing:4,crystal:4,flag:4},pwr:54,col:"#4527a0",style:"cape"}
 ];
 let equipData=(()=>{
  try{
@@ -11071,10 +11083,84 @@ function equipSetCounts(){
  });
  return c;
 }
-function equipHiddenBeast(){
+function equipFullSetKey(){
  const c=equipSetCounts();
- for(const k of ["star","flame","forest"])if(c[k]>=8)return EQUIP_SETS[k].beast;
+ for(const k of ["star","flame","forest"])if(c[k]>=8)return k;
  return null;
+}
+function equipHiddenBeast(){
+ const k=equipFullSetKey();
+ return k?EQUIP_SETS[k].beast:null;
+}
+function heroPaperDollSVG(){
+ const wOf=sl=>{const id=(equipData.worn||{})[sl];return id?EQUIP_DB.find(x=>x.id===id):null;};
+ const hd=wOf("head"),nk=wOf("neck"),ar=wOf("armor"),pt=wOf("pants"),wp=wOf("weapon"),wr=wOf("wrist"),rg=wOf("ring"),cp=wOf("cape");
+ const fullK=equipFullSetKey(),setInfo=fullK?EQUIP_SETS[fullK]:null;
+ const prof=curProf()||{},isGirl=prof.gender==="girl";
+ const shirtCol=ar?ar.col:"#e6cfa8",pantsCol=pt?pt.col:"#6b7b8c",shoeCol=pt?"#3a2e28":"#7d6e57";
+ // 全套發光魔法陣
+ const auraSvg=setInfo?`<g class="pdoll-aura">
+  <circle cx="100" cy="115" r="78" fill="none" stroke="${setInfo.glow}" stroke-width="3" stroke-dasharray="10 6" opacity="0.85"/>
+  <circle cx="100" cy="115" r="66" fill="${setInfo.glow}" opacity="0.14"/>
+  <polygon points="100,40 165,152 35,152" fill="none" stroke="${setInfo.accent}" stroke-width="1.8" opacity="0.65"/>
+  <polygon points="100,190 165,78 35,78" fill="none" stroke="${setInfo.accent}" stroke-width="1.8" opacity="0.65"/>
+ </g>`:"";
+ // 披風（背後）
+ const capeSvg=cp?`<path d="M68,94 Q42,140 46,184 Q100,196 154,184 Q158,140 132,94 Z" fill="${cp.col}" stroke="#2c241b" stroke-width="2.2" opacity="0.92"/>`:"";
+ // 頭髮
+ const hairSvg=isGirl
+  ?`<path d="M68,58 Q65,24 100,22 Q135,24 132,58 Q138,76 128,82 Q122,60 116,46 Q100,40 84,46 Q78,60 72,82 Q62,76 68,58 Z" fill="#5c3a21"/>`
+  :`<path d="M70,56 Q72,24 100,24 Q128,24 130,56 Q120,42 100,42 Q80,42 70,56 Z" fill="#4a311a"/>`;
+ // 頭盔／頭巾／皇冠
+ let headSvg="";
+ if(hd){
+  if(hd.style==="crown")headSvg=`<polygon points="74,36 80,14 92,28 100,10 108,28 120,14 126,36" fill="${hd.col}" stroke="#8a5a00" stroke-width="2"/><circle cx="100" cy="24" r="3.5" fill="#e74c3c"/>`;
+  else if(hd.style==="helm")headSvg=`<path d="M68,54 Q70,18 100,18 Q130,18 132,54 Z" fill="${hd.col}" stroke="#2c241b" stroke-width="2.2"/><rect x="96" y="12" width="8" height="24" rx="3" fill="#ffd76b"/>`;
+  else if(hd.style==="hood")headSvg=`<path d="M66,58 Q70,18 100,16 Q130,18 134,58 Q122,42 100,42 Q78,42 66,58 Z" fill="${hd.col}" stroke="#1b4332" stroke-width="2"/>`;
+  else headSvg=`<rect x="70" y="34" width="60" height="11" rx="5" fill="${hd.col}" stroke="#2c241b" stroke-width="1.8"/><path d="M126,39 L142,46 L136,52 L124,44 Z" fill="${hd.col}"/>`;
+ }
+ // 項鍊
+ const neckSvg=nk?`<path d="M84,92 Q100,106 116,92" fill="none" stroke="#ffd76b" stroke-width="2.5"/><circle cx="100" cy="102" r="5" fill="${nk.col}" stroke="#2c241b" stroke-width="1.5"/>`:"";
+ // 衣服細節（鎧甲紋章／皮帶）
+ const armorDeco=ar?`<rect x="76" y="130" width="48" height="8" rx="3" fill="#3a2a08"/><rect x="95" y="128" width="10" height="12" rx="2" fill="#ffd76b"/>${ar.style==="plate"||ar.style==="robe"?`<polygon points="100,104 108,116 100,124 92,116" fill="#ffd76b" opacity=".9"/>`:""}`:"";
+ // 手腕護腕
+ const wristSvg=wr?`<rect x="52" y="122" width="14" height="9" rx="3" fill="${wr.col}" stroke="#2c241b" stroke-width="1.5"/><rect x="134" y="122" width="14" height="9" rx="3" fill="${wr.col}" stroke="#2c241b" stroke-width="1.5"/>`:"";
+ // 戒指（左手閃光寶石）
+ const ringSvg=rg?`<circle cx="57" cy="136" r="5" fill="${rg.col}" stroke="#ffd76b" stroke-width="2"/><circle cx="55" cy="134" r="1.8" fill="#fff"/>`:"";
+ // 武器（右手握持）
+ let weapSvg="";
+ if(wp){
+  if(wp.style==="bow")weapSvg=`<path d="M156,74 Q182,116 156,158" fill="none" stroke="${wp.col}" stroke-width="5" stroke-linecap="round"/><line x1="156" y1="74" x2="156" y2="158" stroke="#eee" stroke-width="1.5"/><line x1="142" y1="116" x2="178" y2="116" stroke="#8b5a2b" stroke-width="2.5"/><polygon points="178,112 186,116 178,120" fill="#ffd76b"/>`;
+  else if(wp.style==="staff")weapSvg=`<line x1="156" y1="62" x2="156" y2="180" stroke="#7c4dff" stroke-width="5" stroke-linecap="round"/><circle cx="156" cy="56" r="11" fill="${wp.col}" stroke="#fff" stroke-width="2"/><text x="156" y="61" text-anchor="middle" font-size="13">✨</text>`;
+  else if(wp.style==="greatsword")weapSvg=`<polygon points="156,42 164,56 162,126 150,126 148,56" fill="${wp.col}" stroke="#ffd76b" stroke-width="2"/><rect x="142" y="124" width="28" height="7" rx="3" fill="#ffd76b"/><rect x="152" y="131" width="8" height="16" rx="2" fill="#4a311a"/>`;
+  else weapSvg=`<polygon points="156,64 161,74 160,126 152,126 151,74" fill="${wp.col}" stroke="#2c241b" stroke-width="1.8"/><rect x="146" y="124" width="20" height="6" rx="2" fill="#8a6534"/><rect x="153" y="130" width="6" height="14" rx="2" fill="#4a311a"/>`;
+ }
+ // 隱藏神獸浮現於左下角
+ const beastSvg=setInfo?`<g><circle cx="34" cy="172" r="22" fill="${setInfo.glow}" opacity="0.28"/><text x="34" y="182" text-anchor="middle" font-size="34">${setInfo.beast.em}</text></g>`:"";
+ return `<svg class="pdoll-svg" viewBox="0 0 200 220" aria-label="勇者全身裝備圖">
+  ${auraSvg}${capeSvg}
+  <!-- 雙腳與褲子 -->
+  <rect x="78" y="140" width="18" height="44" rx="7" fill="${pantsCol}" stroke="#2c241b" stroke-width="2"/>
+  <rect x="104" y="140" width="18" height="44" rx="7" fill="${pantsCol}" stroke="#2c241b" stroke-width="2"/>
+  <ellipse cx="86" cy="188" rx="13" ry="7" fill="${shoeCol}" stroke="#2c241b" stroke-width="2"/>
+  <ellipse cx="114" cy="188" rx="13" ry="7" fill="${shoeCol}" stroke="#2c241b" stroke-width="2"/>
+  <!-- 身體衣服 -->
+  <rect x="72" y="90" width="56" height="54" rx="14" fill="${shirtCol}" stroke="#2c241b" stroke-width="2.2"/>
+  ${armorDeco}
+  <!-- 雙手 -->
+  <rect x="52" y="94" width="16" height="40" rx="8" fill="${shirtCol}" stroke="#2c241b" stroke-width="2"/>
+  <rect x="132" y="94" width="16" height="40" rx="8" fill="${shirtCol}" stroke="#2c241b" stroke-width="2"/>
+  <circle cx="60" cy="136" r="8" fill="#ffd8b0" stroke="#2c241b" stroke-width="1.8"/>
+  <circle cx="140" cy="136" r="8" fill="#ffd8b0" stroke="#2c241b" stroke-width="1.8"/>
+  ${wristSvg}${ringSvg}${neckSvg}
+  <!-- 頭部與表情 -->
+  <circle cx="100" cy="60" r="28" fill="#ffd8b0" stroke="#2c241b" stroke-width="2.2"/>
+  ${hairSvg}${headSvg}
+  <circle cx="90" cy="61" r="3.2" fill="#2c241b"/><circle cx="110" cy="61" r="3.2" fill="#2c241b"/>
+  <circle cx="82" cy="68" r="4" fill="#ff9aa2" opacity=".55"/><circle cx="118" cy="68" r="4" fill="#ff9aa2" opacity=".55"/>
+  <path d="M92,72 Q100,79 108,72" fill="none" stroke="#2c241b" stroke-width="2.2" stroke-linecap="round"/>
+  ${weapSvg}${beastSvg}
+ </svg>`;
 }
 function equipTotalPwr(){
  const hi=heroLevelInfo(),c=equipSetCounts();
@@ -11093,6 +11179,9 @@ function equipHasNeed(need){return Object.entries(need||{}).every(([k,v])=>(part
 function equipNeedStr(need){return Object.entries(need||{}).map(([k,v])=>`${PARTS[k]?.em||k}×${v}(${parts[k]||0})`).join(" ");}
 async function equipCraft(id){
  const it=EQUIP_DB.find(x=>x.id===id);if(!it||equipData.owned[id])return;
+ const setReqLv=it.set&&EQUIP_SETS[it.set]?EQUIP_SETS[it.set].reqLv:1;
+ const hi=heroLevelInfo();
+ if(hi.lv<setReqLv)return niceAlert(`需要勇者等級達到 Lv ${setReqLv} 才能打造稀有套裝【${EQUIP_SETS[it.set].nm}】喔！（目前 Lv ${hi.lv}，多答題累積分數就能升級！）`,{icon:"🔒"});
  if(coins<it.pr)return niceAlert(`金幣不夠喔！還差 ${it.pr-coins} 🪙`,{icon:"🪙"});
  if(!equipHasNeed(it.need))return niceAlert(`零件材料不夠喔！\n需要：${equipNeedStr(it.need)}`,{icon:"🔧"});
  if(!await niceConfirm(`打造【${it.em} ${it.nm}】？\n消耗：${it.pr} 🪙 ＋ ${equipNeedStr(it.need)}`,{icon:it.em,ok:"🔨 打造"}))return;
@@ -11167,7 +11256,7 @@ function renderEquipUI(){
   <div class="pdoll-col">${left4}</div>
   <div class="pdoll-mid">
    <div style="font-weight:bold;color:var(--accent)">${hi.rank.em} ${hi.rank.nm} ・ Lv ${hi.lv}</div>
-   <div class="pdoll-fig">${heroFig()}</div>
+   ${heroPaperDollSVG()}
    <div style="font-size:14px;font-weight:bold">⚔️ 總戰力：${pwr}</div>
    <div class="hbar" style="margin:5px 10px"><div style="width:${hi.pct}%"></div></div>
    <div class="small">距 Lv ${hi.lv+1} 還差 ${hi.need} 分</div>
@@ -11182,18 +11271,20 @@ function renderEquipUI(){
   <div class="eq-list">${items.map(it=>{
    const st=equipData.owned[it.id],worn=equipData.worn[it.slot]===it.id;
    const t=st?EQUIP_TIERS[st.tier||0]:EQUIP_TIERS[0];
-   const setInfo=EQUIP_SETS[it.set];
+   const setInfo=it.set?EQUIP_SETS[it.set]:null;
+   const setLabel=setInfo?`${setInfo.nm}（需 Lv ${setInfo.reqLv}）`:"🧩 一般散裝（無套裝效果）";
    if(!st){
-    const can=coins>=it.pr&&equipHasNeed(it.need);
+    const lvOk=!setInfo||hi.lv>=setInfo.reqLv;
+    const can=lvOk&&coins>=it.pr&&equipHasNeed(it.need);
     return `<div class="eq-card eq-t0">
-     <div class="eh"><span class="ee">${it.em}</span><div><b>${it.nm}</b><div class="small">${setInfo.nm}・基礎戰力 ${it.pwr}</div></div></div>
+     <div class="eh"><span class="ee">${it.em}</span><div><b>${it.nm}</b><div class="small">${setLabel}・基礎戰力 ${it.pwr}</div></div></div>
      <div class="small">打造：🪙 ${it.pr} ＋ ${equipNeedStr(it.need)}</div>
-     <button onclick="equipCraft('${it.id}')" ${can?"":"style='opacity:.75'"}>🔨 打造並裝備</button>
+     <button onclick="equipCraft('${it.id}')" ${can?"":"style='opacity:.75'"}>${lvOk?"🔨 打造並裝備":`🔒 需達 Lv ${setInfo.reqLv}`}</button>
     </div>`;
    }
    const up=equipUpgradeCost(st),adv=equipAdvanceCost(st);
    return `<div class="eq-card ${t.cls}">
-    <div class="eh"><span class="ee">${it.em}</span><div><b>${it.nm} <span class="eq-badge">${t.nm}${st.lv?` +${st.lv}`:""}</span></b><div class="small">${setInfo.nm}・戰力 <b>${equipItemPwr(it,st)}</b></div></div></div>
+    <div class="eh"><span class="ee">${it.em}</span><div><b>${it.nm} <span class="eq-badge">${t.nm}${st.lv?` +${st.lv}`:""}</span></b><div class="small">${setLabel}・戰力 <b>${equipItemPwr(it,st)}</b></div></div></div>
     <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">
      <button onclick="equipWear('${it.id}')" style="margin:0;padding:6px 10px;font-size:13px">${worn?"✅ 裝備中(脫下)":"👕 穿上"}</button>
      ${(st.lv||0)<5?`<button onclick="equipUpgrade('${it.id}')" style="margin:0;padding:6px 10px;font-size:13px;background:var(--btn2);color:var(--btn2-text)">🔨 強化 (🪙${up.coins} ${equipNeedStr(up.need)})</button>`
