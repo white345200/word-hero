@@ -761,18 +761,13 @@ button.go-next::before{content:"👉 "}
 .puz-mini-card:hover{transform:translateY(-2px);border-color:var(--btn)}
 .puz-mini-card.has-new{border-color:var(--btn);box-shadow:0 0 0 2px rgba(217,164,65,.28)}
 .puz-mini-card.done{border-color:var(--ok-text)}
-.puz-thumb{width:100%;aspect-ratio:10/7;border-radius:10px;overflow:hidden;display:grid;background:#262320;border:1px solid var(--border)}
-.puz-thumb .pt{background-repeat:no-repeat;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12)}
-.puz-thumb .pt.fog{background-image:none!important;background-color:rgba(30,26,22,.72)}
-.puz-thumb .pt.rdy{background-image:none!important;background-color:rgba(245,189,72,.55)}
-.puz-thumb.done .pt{box-shadow:none}
-.puz-board{width:100%;max-width:560px;aspect-ratio:10/7;margin:8px auto;border-radius:12px;overflow:hidden;display:grid;background:#262320;border:3px solid var(--accent);box-shadow:0 4px 16px var(--shadow)}
-.puz-tile{position:relative;padding:0;margin:0;border:0;border-radius:0;background-repeat:no-repeat;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);cursor:default}
-.puz-tile.fog{background-image:none!important;background-color:rgba(35,30,26,.82)}
-.puz-tile.rdy{background-image:none!important;background-color:rgba(245,189,72,.82);cursor:pointer;animation:puzGlow 1.3s infinite}
-.puz-tile.rdy::after{content:"✨";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(8px,1.8vw,16px)}
-.puz-board.done .puz-tile{box-shadow:none}
-@keyframes puzGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
+.puz-thumb{width:100%;aspect-ratio:10/7;border-radius:10px;overflow:hidden;background:#262320;border:1px solid var(--border);display:block}
+.puz-thumb svg,.puz-board-svg{width:100%;height:100%;display:block}
+.puz-board-wrap{width:100%;max-width:580px;aspect-ratio:10/7;margin:8px auto;border-radius:14px;overflow:hidden;background:#262320;border:3px solid var(--accent);box-shadow:0 4px 16px var(--shadow)}
+.puz-shape-tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:99px;background:var(--card2);color:var(--accent);font-weight:bold}
+.puz-piece-rdy{cursor:pointer;animation:puzGlow 1.3s infinite}
+.puz-piece-rdy:hover{filter:brightness(1.25)}
+@keyframes puzGlow{0%,100%{opacity:.85}50%{opacity:1}}
 /* ✋ 寵物園子自由拖曳擺放 */
 .garden [data-gk]{cursor:grab;touch-action:none;user-select:none}
 .garden [data-gk].dragging{cursor:grabbing;z-index:50!important;transform:scale(1.16)!important;animation:none!important;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
@@ -1277,7 +1272,7 @@ html.kid main>footer{order:99}
 <!-- 拼圖畫廊 -->
 <section class="panel" id="sec-puzzle">
 <h2>🧩 拼圖畫廊</h2>
-<p class="small">答對題目有機率掉落拼圖碎片（10、25、40、70、100、200 片共 6 幅大圖）！點卡片進入畫布，把<b>發光的碎片 ✨</b> 親手點放上去，拼成完整漂亮的風景插畫！</p>
+<p class="small">共 <b>12 幅</b>不同形狀與片數（10～200 片：不規則凹凸拼圖、彩繪三角、波浪曲線、六角蜂巢）的風景插畫！答題收集碎片，點開畫布把<b>金色發光碎片 ✨</b> 親手拼上去吧！</p>
 <div id="puzzleList" class="puz-gallery nozy"></div>
 </section>
 
@@ -1640,7 +1635,7 @@ html.kid main>footer{order:99}
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
 <div id="updBar" class="nozy">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v54</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v55</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -4851,14 +4846,11 @@ const BUILDS=[
  {id:'ufo',em:'🛸',nm:'飛碟',need:{crystal:3,engine:2,gear:4,screw:4}},
  {id:'tower',em:'🗼',nm:'電波塔',need:{stone:6,screw:4,flag:2,crystal:2}}
 ];
-function puzSvgUrl(inner){
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280">${inner}</svg>`;
- return `url('data:image/svg+xml;utf8,${encodeURIComponent(svg)}')`;
-}
+const PUZ_SHAPE_NM={jigsaw:"🧩 凹凸拼圖",wave:"🌊 波浪曲線",tri:"🔺 彩繪三角",hex:"⬡ 蜂巢六角"};
 const PUZZLES=[
- {id:'rainbow',nm:'🌈 彩虹城堡',cols:5,rows:2,total:10,reward:25,cells:['🌈'],art:puzSvgUrl(`
-  <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6dd5fa"/><stop offset="100%" stop-color="#fff3b0"/></linearGradient></defs>
-  <rect width="400" height="280" fill="url(#g1)"/>
+ {id:'rainbow',nm:'🌈 彩虹城堡',shape:'jigsaw',cols:5,rows:2,total:10,reward:25,cells:['🌈'],raw:`
+  <defs><linearGradient id="pg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6dd5fa"/><stop offset="100%" stop-color="#fff3b0"/></linearGradient></defs>
+  <rect width="400" height="280" fill="url(#pg1)"/>
   <circle cx="330" cy="56" r="28" fill="#ffd166"/><circle cx="330" cy="56" r="38" fill="#ffd166" opacity=".25"/>
   <path d="M30,220 A170,150 0 0,1 370,220" fill="none" stroke="#ff595e" stroke-width="14"/>
   <path d="M44,220 A156,136 0 0,1 356,220" fill="none" stroke="#ffca3a" stroke-width="14"/>
@@ -4872,13 +4864,23 @@ const PUZZLES=[
   <polygon points="138,120 155,88 172,120" fill="#e76f51"/><polygon points="228,120 245,88 262,120" fill="#e76f51"/>
   <polygon points="182,145 200,104 218,145" fill="#457b9d"/>
   <path d="M188,225 L188,190 A12,12 0 0,1 212,190 L212,225 Z" fill="#8a6534"/>
-  <circle cx="80" cy="64" r="18" fill="#fff" opacity=".9"/><circle cx="102" cy="60" r="22" fill="#fff" opacity=".9"/><circle cx="122" cy="66" r="16" fill="#fff" opacity=".9"/>`)},
- {id:'space',nm:'🚀 星空宇宙',cols:5,rows:5,total:25,reward:45,cells:['🚀'],art:puzSvgUrl(`
-  <defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b132b"/><stop offset="60%" stop-color="#1c2541"/><stop offset="100%" stop-color="#3a506b"/></linearGradient></defs>
-  <rect width="400" height="280" fill="url(#g2)"/>
+  <circle cx="80" cy="64" r="18" fill="#fff" opacity=".9"/><circle cx="102" cy="60" r="22" fill="#fff" opacity=".9"/><circle cx="122" cy="66" r="16" fill="#fff" opacity=".9"/>`},
+ {id:'windmill',nm:'🌻 向日葵風車',shape:'wave',cols:5,rows:3,total:15,reward:35,cells:['🌻'],raw:`
+  <defs><linearGradient id="pgw" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#74c0fc"/><stop offset="65%" stop-color="#d0ebff"/><stop offset="100%" stop-color="#ffe066"/></linearGradient></defs>
+  <rect width="400" height="280" fill="url(#pgw)"/>
+  <circle cx="80" cy="54" r="26" fill="#ffd43b"/>
+  <ellipse cx="140" cy="240" rx="200" ry="70" fill="#8ce99a"/><ellipse cx="310" cy="245" rx="180" ry="68" fill="#51cf66"/>
+  <polygon points="230,210 252,96 288,96 310,210" fill="#fffaf0" stroke="#c9a878" stroke-width="3"/>
+  <path d="M246,98 Q270,66 294,98 Z" fill="#e63946"/>
+  <g transform="translate(270,108) rotate(22)"><rect x="-4" y="-66" width="8" height="132" fill="#7f5539"/><rect x="-66" y="-4" width="132" height="8" fill="#7f5539"/><rect x="-14" y="-62" width="10" height="44" fill="#ffd166" opacity=".85"/><rect x="4" y="18" width="10" height="44" fill="#ffd166" opacity=".85"/><rect x="18" y="-14" width="44" height="10" fill="#ffd166" opacity=".85"/><rect x="-62" y="4" width="44" height="10" fill="#ffd166" opacity=".85"/><circle r="8" fill="#e63946"/></g>
+  <circle cx="66" cy="224" r="14" fill="#fcc419"/><circle cx="66" cy="224" r="6" fill="#5c3a21"/>
+  <circle cx="116" cy="236" r="16" fill="#fcc419"/><circle cx="116" cy="236" r="7" fill="#5c3a21"/>
+  <circle cx="168" cy="226" r="13" fill="#fcc419"/><circle cx="168" cy="226" r="5.5" fill="#5c3a21"/>`},
+ {id:'space',nm:'🚀 星空宇宙',shape:'jigsaw',cols:5,rows:5,total:25,reward:45,cells:['🚀'],raw:`
+  <defs><linearGradient id="pg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b132b"/><stop offset="60%" stop-color="#1c2541"/><stop offset="100%" stop-color="#3a506b"/></linearGradient></defs>
+  <rect width="400" height="280" fill="url(#pg2)"/>
   <circle cx="50" cy="40" r="2.5" fill="#fff"/><circle cx="120" cy="30" r="2" fill="#ffd76b"/><circle cx="290" cy="45" r="3" fill="#fff"/>
   <circle cx="360" cy="80" r="2" fill="#a8dadc"/><circle cx="40" cy="180" r="2.5" fill="#ffd76b"/><circle cx="340" cy="230" r="3" fill="#fff"/>
-  <circle cx="220" cy="220" r="2" fill="#ffd76b"/><circle cx="160" cy="90" r="2" fill="#fff"/>
   <circle cx="95" cy="105" r="42" fill="#e76f51"/>
   <ellipse cx="95" cy="105" rx="74" ry="18" fill="none" stroke="#ffd166" stroke-width="7" transform="rotate(-18 95 105)"/>
   <circle cx="315" cy="185" r="56" fill="#2a9d8f"/><path d="M275,165 Q305,150 330,175 Q350,190 340,220 Q300,230 278,200 Z" fill="#52b788"/>
@@ -4888,38 +4890,58 @@ const PUZZLES=[
    <circle cx="0" cy="-2" r="10" fill="#4cc9f0" stroke="#457b9d" stroke-width="3"/>
    <polygon points="-14,16 -28,40 -12,34" fill="#e63946"/><polygon points="14,16 28,40 12,34" fill="#e63946"/>
    <polygon points="-8,34 0,62 8,34" fill="#ffbe0b"/>
-  </g>`)},
- {id:'ocean',nm:'🌊 珊瑚王國',cols:8,rows:5,total:40,reward:70,cells:['🌊'],art:puzSvgUrl(`
-  <defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#48cae4"/><stop offset="55%" stop-color="#0077b6"/><stop offset="100%" stop-color="#023e8a"/></linearGradient></defs>
-  <rect width="400" height="280" fill="url(#g3)"/>
+  </g>`},
+ {id:'butterfly',nm:'🦋 夢幻蝴蝶谷',shape:'tri',cols:5,rows:3,total:30,reward:55,cells:['🦋'],raw:`
+  <defs><linearGradient id="pgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c8b6ff"/><stop offset="55%" stop-color="#ffd6ff"/><stop offset="100%" stop-color="#b8f2e6"/></linearGradient></defs>
+  <rect width="400" height="280" fill="url(#pgb)"/>
+  <ellipse cx="100" cy="250" rx="180" ry="60" fill="#95d5b2"/><ellipse cx="320" cy="255" rx="170" ry="64" fill="#74c69d"/>
+  <g transform="translate(200,126)"><ellipse cx="-42" cy="-24" rx="44" ry="30" fill="#7209b7" opacity=".85"/><ellipse cx="42" cy="-24" rx="44" ry="30" fill="#7209b7" opacity=".85"/><ellipse cx="-32" cy="22" rx="30" ry="24" fill="#4cc9f0" opacity=".9"/><ellipse cx="32" cy="22" rx="30" ry="24" fill="#4cc9f0" opacity=".9"/><circle cx="-46" cy="-26" r="10" fill="#ffd166"/><circle cx="46" cy="-26" r="10" fill="#ffd166"/><rect x="-6" y="-40" width="12" height="82" rx="6" fill="#2b2d42"/><path d="M-4,-38 Q-18,-62 -28,-54 M4,-38 Q18,-62 28,-54" fill="none" stroke="#2b2d42" stroke-width="3"/></g>
+  <circle cx="70" cy="68" r="10" fill="#ff758f" opacity=".75"/><circle cx="330" cy="64" r="12" fill="#ffbe0b" opacity=".75"/>`},
+ {id:'ocean',nm:'🌊 珊瑚王國',shape:'wave',cols:8,rows:5,total:40,reward:70,cells:['🌊'],raw:`
+  <defs><linearGradient id="pg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#48cae4"/><stop offset="55%" stop-color="#0077b6"/><stop offset="100%" stop-color="#023e8a"/></linearGradient></defs>
+  <rect width="400" height="280" fill="url(#pg3)"/>
   <polygon points="80,0 130,0 175,280 35,280" fill="#90e0ef" opacity=".12"/><polygon points="240,0 300,0 360,280 190,280" fill="#90e0ef" opacity=".12"/>
   <ellipse cx="200" cy="272" rx="230" ry="38" fill="#e9c46a"/>
   <path d="M40,260 Q30,210 55,180 Q50,220 70,255" fill="none" stroke="#ff6b6b" stroke-width="10" stroke-linecap="round"/>
   <path d="M330,260 Q345,205 320,175 Q355,205 365,255" fill="none" stroke="#f72585" stroke-width="10" stroke-linecap="round"/>
-  <path d="M120,265 Q110,215 125,185 M138,265 Q150,220 136,190" fill="none" stroke="#52b788" stroke-width="8" stroke-linecap="round"/>
-  <g transform="translate(190,115)">
-   <ellipse cx="0" cy="0" rx="68" ry="36" fill="#00b4d8" stroke="#caf0f8" stroke-width="2"/>
-   <ellipse cx="6" cy="14" rx="46" ry="18" fill="#caf0f8"/>
-   <polygon points="-64,0 -96,-26 -88,0 -96,26" fill="#0096c7"/>
-   <circle cx="42" cy="-6" r="5" fill="#023e8a"/><circle cx="44" cy="-8" r="2" fill="#fff"/>
-  </g>
-  <circle cx="285" cy="70" r="8" fill="#caf0f8" opacity=".5"/><circle cx="305" cy="48" r="5" fill="#caf0f8" opacity=".6"/>
-  <ellipse cx="90" cy="175" rx="18" ry="10" fill="#ffb703"/><polygon points="72,175 58,165 58,185" fill="#fb8500"/>
-  <ellipse cx="310" cy="160" rx="16" ry="9" fill="#ff9f1c"/><polygon points="326,160 340,151 340,169" fill="#e76f51"/>`)},
- {id:'dino',nm:'🦕 恐龍火山島',cols:10,rows:7,total:70,reward:110,cells:['🦕'],art:puzSvgUrl(`
-  <defs><linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff9f1c"/><stop offset="50%" stop-color="#ffbf69"/><stop offset="100%" stop-color="#cbf3f0"/></linearGradient></defs>
-  <rect width="400" height="280" fill="url(#g4)"/>
+  <g transform="translate(190,115)"><ellipse cx="0" cy="0" rx="68" ry="36" fill="#00b4d8" stroke="#caf0f8" stroke-width="2"/><ellipse cx="6" cy="14" rx="46" ry="18" fill="#caf0f8"/><polygon points="-64,0 -96,-26 -88,0 -96,26" fill="#0096c7"/><circle cx="42" cy="-6" r="5" fill="#023e8a"/><circle cx="44" cy="-8" r="2" fill="#fff"/></g>
+  <ellipse cx="90" cy="175" rx="18" ry="10" fill="#ffb703"/><polygon points="72,175 58,165 58,185" fill="#fb8500"/>`},
+ {id:'ferris',nm:'🎡 摩天輪樂園',shape:'jigsaw',cols:10,rows:5,total:50,reward:85,cells:['🎡'],raw:`
+  <defs><linearGradient id="pgf" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff99c8"/><stop offset="55%" stop-color="#fcf6bd"/><stop offset="100%" stop-color="#a9def9"/></linearGradient></defs>
+  <rect width="400" height="280" fill="url(#pgf)"/>
+  <ellipse cx="200" cy="264" rx="230" ry="44" fill="#80ed99"/>
+  <g transform="translate(200,126)"><circle r="76" fill="none" stroke="#e63946" stroke-width="6"/><circle r="54" fill="none" stroke="#ffd166" stroke-width="3"/><line x1="-76" y1="0" x2="76" y2="0" stroke="#457b9d" stroke-width="2.5"/><line x1="0" y1="-76" x2="0" y2="76" stroke="#457b9d" stroke-width="2.5"/><line x1="-54" y1="-54" x2="54" y2="54" stroke="#457b9d" stroke-width="2.5"/><line x1="54" y1="-54" x2="-54" y2="54" stroke="#457b9d" stroke-width="2.5"/><polygon points="-46,116 0,0 46,116" fill="none" stroke="#1d3557" stroke-width="7"/><circle cx="0" cy="-76" r="10" fill="#ffbe0b"/><circle cx="76" cy="0" r="10" fill="#ff595e"/><circle cx="0" cy="76" r="10" fill="#3a86ff"/><circle cx="-76" cy="0" r="10" fill="#8ac926"/><circle cx="54" cy="-54" r="10" fill="#8338ec"/><circle cx="-54" cy="-54" r="10" fill="#fb5607"/><circle cx="54" cy="54" r="10" fill="#06d6a0"/><circle cx="-54" cy="54" r="10" fill="#ff006e"/><circle r="10" fill="#ffd166"/></g>`},
+ {id:'autumn',nm:'🦊 秋日楓葉林',shape:'hex',cols:10,rows:6,total:60,reward:95,cells:['🦊'],raw:`
+  <defs><linearGradient id="pga" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f77f00"/><stop offset="55%" stop-color="#fcbf49"/><stop offset="100%" stop-color="#eae2b7"/></linearGradient></defs>
+  <rect width="400" height="280" fill="url(#pga)"/>
+  <circle cx="320" cy="64" r="32" fill="#fff3b0"/>
+  <path d="M0,210 Q110,140 220,190 Q320,130 400,195 L400,280 L0,280 Z" fill="#d62828" opacity=".65"/>
+  <ellipse cx="200" cy="264" rx="230" ry="44" fill="#bc4749"/>
+  <rect x="66" y="140" width="14" height="90" fill="#5c3a21"/><circle cx="73" cy="126" r="38" fill="#d62828"/><circle cx="50" cy="140" r="24" fill="#f77f00"/>
+  <rect x="314" y="146" width="14" height="86" fill="#5c3a21"/><circle cx="321" cy="132" r="34" fill="#e63946"/><circle cx="344" cy="144" r="22" fill="#fcbf49"/>
+  <g transform="translate(200,206)"><ellipse cx="0" cy="16" rx="26" ry="20" fill="#f77f00"/><circle cx="0" cy="-10" r="20" fill="#f77f00"/><polygon points="-18,-22 -8,-40 0,-22" fill="#d62828"/><polygon points="18,-22 8,-40 0,-22" fill="#d62828"/><polygon points="-16,-6 0,10 16,-6" fill="#fffaf0"/><circle cx="-7" cy="-12" r="2.8" fill="#222"/><circle cx="7" cy="-12" r="2.8" fill="#222"/><circle cx="0" cy="-2" r="3" fill="#222"/></g>`},
+ {id:'dino',nm:'🦕 恐龍火山島',shape:'jigsaw',cols:10,rows:7,total:70,reward:115,cells:['🦕'],raw:`
+  <defs><linearGradient id="pg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff9f1c"/><stop offset="50%" stop-color="#ffbf69"/><stop offset="100%" stop-color="#cbf3f0"/></linearGradient></defs>
+  <rect width="400" height="280" fill="url(#pg4)"/>
   <circle cx="70" cy="58" r="28" fill="#fff3b0"/>
   <polygon points="180,210 275,62 370,210" fill="#6c584c"/><polygon points="256,92 275,62 294,92 282,102 275,86 266,104" fill="#e63946"/>
   <circle cx="275" cy="42" r="16" fill="#adb5bd" opacity=".8"/><circle cx="295" cy="30" r="20" fill="#ced4da" opacity=".75"/>
   <ellipse cx="200" cy="255" rx="230" ry="62" fill="#52b788"/><ellipse cx="120" cy="265" rx="160" ry="44" fill="#40916c"/>
   <path d="M95,215 C95,180 140,178 158,195 C172,175 182,135 194,120 C206,105 224,114 218,128 C212,140 198,142 192,165 C186,192 184,225 184,242 L168,242 L168,220 L118,220 L118,242 L102,242 L102,222 L66,228 Z" fill="#2d6a4f" stroke="#1b4332" stroke-width="2.5"/>
-  <circle cx="208" cy="118" r="3" fill="#fff"/><circle cx="209" cy="118" r="1.5" fill="#000"/>
-  <rect x="38" y="160" width="12" height="65" fill="#7f5539"/><circle cx="44" cy="150" r="24" fill="#2a9d8f"/>
-  <rect x="342" y="168" width="12" height="60" fill="#7f5539"/><circle cx="348" cy="156" r="22" fill="#2a9d8f"/>`)},
- {id:'sakura',nm:'🏯 櫻花魔法城',cols:10,rows:10,total:100,reward:160,cells:['🏯'],art:puzSvgUrl(`
-  <defs><linearGradient id="g5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffafcc"/><stop offset="55%" stop-color="#ffc8dd"/><stop offset="100%" stop-color="#bde0fe"/></linearGradient></defs>
-  <rect width="400" height="280" fill="url(#g5)"/>
+  <circle cx="208" cy="118" r="3" fill="#fff"/><circle cx="209" cy="118" r="1.5" fill="#000"/>`},
+ {id:'aurora',nm:'⛄ 極光雪國',shape:'tri',cols:8,rows:5,total:80,reward:130,cells:['⛄'],raw:`
+  <defs><linearGradient id="pgn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#03045e"/><stop offset="60%" stop-color="#023e8a"/><stop offset="100%" stop-color="#48cae4"/></linearGradient></defs>
+  <rect width="400" height="280" fill="url(#pgn)"/>
+  <path d="M0,78 Q100,26 200,74 T400,62" fill="none" stroke="#80ffdb" stroke-width="22" opacity=".45"/>
+  <path d="M0,100 Q120,44 230,96 T400,82" fill="none" stroke="#c77dff" stroke-width="14" opacity=".4"/>
+  <polygon points="0,235 90,130 185,235" fill="#90e0ef"/><polygon points="210,235 315,118 400,235" fill="#caf0f8"/>
+  <ellipse cx="200" cy="265" rx="230" ry="46" fill="#f8f9fa"/>
+  <circle cx="200" cy="212" r="28" fill="#fff" stroke="#adb5bd" stroke-width="2"/><circle cx="200" cy="172" r="20" fill="#fff" stroke="#adb5bd" stroke-width="2"/>
+  <rect x="184" y="142" width="32" height="14" rx="2" fill="#2b2d42"/><rect x="176" y="154" width="48" height="5" rx="2" fill="#e63946"/>
+  <circle cx="193" cy="168" r="2.5" fill="#222"/><circle cx="207" cy="168" r="2.5" fill="#222"/><polygon points="200,172 214,175 200,178" fill="#ff9f1c"/>`},
+ {id:'sakura',nm:'🏯 櫻花魔法城',shape:'jigsaw',cols:10,rows:10,total:100,reward:160,cells:['🏯'],raw:`
+  <defs><linearGradient id="pg5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffafcc"/><stop offset="55%" stop-color="#ffc8dd"/><stop offset="100%" stop-color="#bde0fe"/></linearGradient></defs>
+  <rect width="400" height="280" fill="url(#pg5)"/>
   <circle cx="200" cy="108" r="46" fill="#fff0f3"/>
   <path d="M0,225 Q110,155 200,195 Q300,145 400,215 L400,280 L0,280 Z" fill="#8e9aaf"/>
   <path d="M0,245 Q130,195 260,235 Q340,205 400,235 L400,280 L0,280 Z" fill="#52b788"/>
@@ -4927,14 +4949,21 @@ const PUZZLES=[
   <path d="M132,168 Q200,146 268,168 Z" fill="#c1121f"/>
   <rect x="166" y="128" width="68" height="38" fill="#fffaf0" stroke="#7f4f24" stroke-width="2.5"/>
   <path d="M150,128 Q200,104 250,128 Z" fill="#c1121f"/>
-  <rect x="196" y="88" width="8" height="22" fill="#ffd166"/>
-  <path d="M0,120 Q50,90 105,115" fill="none" stroke="#5c3a21" stroke-width="8"/>
-  <circle cx="34" cy="92" r="24" fill="#ff758f"/><circle cx="72" cy="84" r="28" fill="#ff8fa3"/><circle cx="102" cy="108" r="20" fill="#ffb3c1"/>
-  <circle cx="345" cy="96" r="28" fill="#ff758f"/><circle cx="378" cy="112" r="24" fill="#ff8fa3"/>
-  <circle cx="140" cy="70" r="4" fill="#fff"/><circle cx="280" cy="64" r="4" fill="#fff"/><circle cx="250" cy="98" r="3.5" fill="#ff758f"/>`)},
- {id:'temple',nm:'🐉 勇者神殿',cols:20,rows:10,total:200,reward:300,cells:['🐉'],art:puzSvgUrl(`
-  <defs><linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#240046"/><stop offset="50%" stop-color="#5a189a"/><stop offset="100%" stop-color="#ff9e00"/></linearGradient></defs>
-  <rect width="400" height="280" fill="url(#g6)"/>
+  <circle cx="34" cy="92" r="24" fill="#ff758f"/><circle cx="72" cy="84" r="28" fill="#ff8fa3"/><circle cx="345" cy="96" r="28" fill="#ff758f"/>`},
+ {id:'pirate',nm:'🏝️ 神秘海盜島',shape:'hex',cols:15,rows:10,total:150,reward:220,cells:['🏝️'],raw:`
+  <defs><linearGradient id="pgp" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#48cae4"/><stop offset="55%" stop-color="#90e0ef"/><stop offset="100%" stop-color="#0077b6"/></linearGradient></defs>
+  <rect width="400" height="280" fill="url(#pgp)"/>
+  <circle cx="330" cy="54" r="28" fill="#ffd166"/>
+  <rect y="184" width="400" height="96" fill="#0096c7"/>
+  <ellipse cx="145" cy="196" rx="108" ry="34" fill="#f4d35e"/>
+  <path d="M120,175 Q110,120 132,88" fill="none" stroke="#7f5539" stroke-width="9" stroke-linecap="round"/>
+  <path d="M132,88 Q95,72 78,96 M132,88 Q170,70 186,96 M132,88 Q125,52 152,58" fill="none" stroke="#2d6a4f" stroke-width="10" stroke-linecap="round"/>
+  <path d="M255,186 L345,186 L332,216 L268,216 Z" fill="#6f4e37"/><line x1="300" y1="186" x2="300" y2="108" stroke="#4a311a" stroke-width="5"/>
+  <polygon points="300,114 344,148 300,174" fill="#fffaf0"/><polygon points="300,114 268,144 300,168" fill="#e63946"/>
+  <rect x="148" y="168" width="32" height="22" rx="4" fill="#b08a5a" stroke="#5c3a21" stroke-width="2.5"/><rect x="148" y="176" width="32" height="5" fill="#ffd166"/>`},
+ {id:'temple',nm:'🐉 勇者神殿',shape:'jigsaw',cols:20,rows:10,total:200,reward:300,cells:['🐉'],raw:`
+  <defs><linearGradient id="pg6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#240046"/><stop offset="50%" stop-color="#5a189a"/><stop offset="100%" stop-color="#ff9e00"/></linearGradient></defs>
+  <rect width="400" height="280" fill="url(#pg6)"/>
   <circle cx="200" cy="120" r="64" fill="#ffd166" opacity=".25"/><circle cx="200" cy="120" r="42" fill="#ffd166" opacity=".45"/>
   <polygon points="0,280 95,145 190,280" fill="#3c096c"/><polygon points="210,280 315,135 400,280" fill="#3c096c"/>
   <rect x="122" y="218" width="156" height="16" fill="#ffd166"/><rect x="110" y="234" width="180" height="18" fill="#e9c46a"/>
@@ -4943,9 +4972,82 @@ const PUZZLES=[
   <polygon points="116,142 200,98 284,142" fill="#ffd166" stroke="#b08a5a" stroke-width="3"/>
   <path d="M55,86 Q115,40 175,78 Q235,112 295,62 Q335,34 362,64" fill="none" stroke="#ffd166" stroke-width="11" stroke-linecap="round"/>
   <path d="M55,86 Q115,40 175,78 Q235,112 295,62 Q335,34 362,64" fill="none" stroke="#ff5400" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="364" cy="60" r="12" fill="#ff5400"/><circle cx="368" cy="57" r="3" fill="#ffd166"/>
-  <circle cx="60" cy="40" r="3" fill="#fff"/><circle cx="150" cy="30" r="2.5" fill="#ffd166"/><circle cx="310" cy="28" r="3" fill="#fff"/>`)}
+  <circle cx="364" cy="60" r="12" fill="#ff5400"/><circle cx="368" cy="57" r="3" fill="#ffd166"/>`}
 ];
+const _puzPathCache={};
+function puzPiecePaths(p){
+ if(_puzPathCache[p.id])return _puzPathCache[p.id];
+ const W=400,H=280,C=p.cols,R=p.rows,cw=W/C,ch=H/R;
+ const paths=[];
+ const sgn=(a,b)=>(((a*37+b*17+C*7)%2)?1:-1);
+ // 1. 彩繪三角形（每個矩形格對角切兩片，共 C*R*2 片）
+ if(p.shape==="tri"){
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+   const x0=c*cw,y0=r*ch,x1=x0+cw,y1=y0+ch;
+   if((r+c)%2===0){
+    paths.push({d:`M${x0},${y0} L${x1},${y0} L${x0},${y1} Z`,cx:x0+cw*.33,cy:y0+ch*.33});
+    paths.push({d:`M${x1},${y0} L${x1},${y1} L${x0},${y1} Z`,cx:x0+cw*.67,cy:y0+ch*.67});
+   }else{
+    paths.push({d:`M${x0},${y0} L${x1},${y0} L${x1},${y1} Z`,cx:x0+cw*.67,cy:y0+ch*.33});
+    paths.push({d:`M${x0},${y0} L${x1},${y1} L${x0},${y1} Z`,cx:x0+cw*.33,cy:y0+ch*.67});
+   }
+  }
+  return _puzPathCache[p.id]=paths;
+ }
+ // 2. 蜂巢六角形（交錯六邊形緊密鑲嵌，共 C*R 片）
+ if(p.shape==="hex"){
+  const dx=cw*0.18;
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+   const x0=c*cw,y0=r*ch,x1=x0+cw,y1=y0+ch,ym=(y0+y1)/2;
+   const lOff=c===0?0:(r%2?dx:-dx),rOff=c===C-1?0:(r%2?dx:-dx);
+   const d=`M${(x0+lOff).toFixed(1)},${y0.toFixed(1)} L${(x1+rOff).toFixed(1)},${y0.toFixed(1)} L${(x1-rOff).toFixed(1)},${ym.toFixed(1)} L${(x1+rOff).toFixed(1)},${y1.toFixed(1)} L${(x0+lOff).toFixed(1)},${y1.toFixed(1)} L${(x0-lOff).toFixed(1)},${ym.toFixed(1)} Z`;
+   paths.push({d,cx:x0+cw/2,cy:ym});
+  }
+  return _puzPathCache[p.id]=paths;
+ }
+ // 3. 真實不規則凹凸拼圖（jigsaw）與波浪曲線（wave）
+ const edgeH=(x0,x1,y,dir)=>{ // dir: 0 平邊, ±1 凹凸
+  if(!dir)return `L${x1.toFixed(1)},${y.toFixed(1)}`;
+  const xm=(x0+x1)/2,w=x1-x0,h=Math.min(Math.abs(w),ch)*0.24*dir;
+  if(p.shape==="wave")return `Q${(x0+w*.25).toFixed(1)},${(y-h).toFixed(1)} ${xm.toFixed(1)},${y.toFixed(1)} T${x1.toFixed(1)},${y.toFixed(1)}`;
+  const n1=x0+w*.36,n2=x0+w*.64;
+  return `L${n1.toFixed(1)},${y.toFixed(1)} C${(n1-w*.08).toFixed(1)},${(y+h*1.15).toFixed(1)} ${(n2+w*.08).toFixed(1)},${(y+h*1.15).toFixed(1)} ${n2.toFixed(1)},${y.toFixed(1)} L${x1.toFixed(1)},${y.toFixed(1)}`;
+ };
+ const edgeV=(x,y0,y1,dir)=>{
+  if(!dir)return `L${x.toFixed(1)},${y1.toFixed(1)}`;
+  const ym=(y0+y1)/2,h=y1-y0,w=Math.min(cw,Math.abs(h))*0.24*dir;
+  if(p.shape==="wave")return `Q${(x-w).toFixed(1)},${(y0+h*.25).toFixed(1)} ${x.toFixed(1)},${ym.toFixed(1)} T${x.toFixed(1)},${y1.toFixed(1)}`;
+  const n1=y0+h*.36,n2=y0+h*.64;
+  return `L${x.toFixed(1)},${n1.toFixed(1)} C${(x+w*1.15).toFixed(1)},${(n1-h*.08).toFixed(1)} ${(x+w*1.15).toFixed(1)},${(n2+h*.08).toFixed(1)} ${x.toFixed(1)},${n2.toFixed(1)} L${x.toFixed(1)},${y1.toFixed(1)}`;
+ };
+ for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+  const x0=c*cw,y0=r*ch,x1=x0+cw,y1=y0+ch;
+  const topD=r===0?0:sgn(r,c),botD=r===R-1?0:sgn(r+1,c);
+  const leftD=c===0?0:sgn(r+99,c),rightD=c===C-1?0:sgn(r+99,c+1);
+  const d=`M${x0.toFixed(1)},${y0.toFixed(1)} ${edgeH(x0,x1,y0,topD)} ${edgeV(x1,y0,y1,rightD)} ${edgeH(x1,x0,y1,-botD)} ${edgeV(x0,y1,y0,-leftD)} Z`;
+  paths.push({d,cx:x0+cw/2,cy:y0+ch/2});
+ }
+ return _puzPathCache[p.id]=paths;
+}
+function puzBoardSVG(p,got,pl,done,interactive){
+ const paths=puzPiecePaths(p);
+ const uid=(interactive?"m":"t")+p.id;
+ if(done){
+  return `<svg class="puz-board-svg" viewBox="0 0 400 280">${p.raw}</svg>`;
+ }
+ const clips=paths.map((pt,i)=>pl.includes(i)?`<clipPath id="pc_${uid}_${i}"><path d="${pt.d}"/></clipPath>`:"").join("");
+ const revealed=pl.length?`<g>${pl.map(i=>`<g clip-path="url(#pc_${uid}_${i})"><use href="#pa_${uid}"/></g>`).join("")}</g>`:"";
+ const overlays=paths.map((pt,i)=>{
+  const isPl=pl.includes(i),isRdy=!isPl&&got.includes(i);
+  if(isPl)return `<path d="${pt.d}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="${p.total>=100?.6:1.1}"/>`;
+  if(isRdy){
+   const star=interactive&&p.total<=100?`<text x="${pt.cx.toFixed(1)}" y="${(pt.cy+4).toFixed(1)}" text-anchor="middle" font-size="${p.total>=70?9:13}" pointer-events="none">✨</text>`:"";
+   return `<g class="puz-piece-rdy" ${interactive?`onclick="placePuzzlePiece('${p.id}',${i})"`:""}><path d="${pt.d}" fill="rgba(245,189,72,.82)" stroke="#fff3b0" stroke-width="${p.total>=100?.8:1.4}"/>${star}</g>`;
+  }
+  return `<path d="${pt.d}" fill="rgba(34,29,25,.82)" stroke="rgba(255,255,255,.14)" stroke-width="${p.total>=100?.5:.9}"/>`;
+ }).join("");
+ return `<svg class="puz-board-svg" viewBox="0 0 400 280"><defs><g id="pa_${uid}">${p.raw}</g>${clips}</defs><rect width="400" height="280" fill="#262320"/>${revealed}${overlays}</svg>`;
+}
 let puzzlePlaced=(()=>{try{return JSON.parse(localStorage.getItem("wh_puzzlePlaced")||"{}")||{};}catch(e){return {};}})();
 function savePuzzlePlaced(){safeSet("wh_puzzlePlaced",JSON.stringify(puzzlePlaced));}
 /* ==================== 🔧 寶物永久加成 Buff ==================== */
@@ -5019,11 +5121,6 @@ function puzEnsureCompat(){
   }
  });
 }
-function puzTileBg(p,i){
- const c=i%p.cols,r=Math.floor(i/p.cols);
- const px=p.cols>1?(c*100/(p.cols-1)):0,py=p.rows>1?(r*100/(p.rows-1)):0;
- return `background-image:${p.art};background-size:${p.cols*100}% ${p.rows*100}%;background-position:${px}% ${py}%`;
-}
 function renderPuzzle(){
  puzEnsureCompat();
  const box=document.getElementById("puzzleList");if(!box)return;
@@ -5031,27 +5128,10 @@ function renderPuzzle(){
   const got=puzzleGot[p.id]||[],pl=puzzlePlaced[p.id]||[];
   const done=puzzleDone.includes(p.id)||pl.length>=p.total;
   const ready=got.filter(i=>!pl.includes(i)).length;
-  // 縮圖為避免 200 格太碎，大於 40 片時用抽樣 5x4 預覽格呈現進度
-  let thumbHtml="";
-  if(p.total<=40){
-   const tiles=Array.from({length:p.total},(_,i)=>{
-    const isPl=done||pl.includes(i),isRdy=!isPl&&got.includes(i);
-    return `<div class="pt ${isPl?"":isRdy?"rdy":"fog"}" style="${isPl?puzTileBg(p,i):""}"></div>`;
-   }).join("");
-   thumbHtml=`<div class="puz-thumb ${done?"done":""}" style="grid-template-columns:repeat(${p.cols},1fr)">${tiles}</div>`;
-  }else{
-   const pc=5,pr=4,tot=20,fakeP={cols:pc,rows:pr,art:p.art};
-   const placedRatio=pl.length/p.total,gotRatio=got.length/p.total;
-   const tiles=Array.from({length:tot},(_,i)=>{
-    const frac=(i+0.5)/tot;
-    const isPl=done||frac<=placedRatio,isRdy=!isPl&&frac<=gotRatio;
-    return `<div class="pt ${isPl?"":isRdy?"rdy":"fog"}" style="${isPl?puzTileBg(fakeP,i):""}"></div>`;
-   }).join("");
-   thumbHtml=`<div class="puz-thumb ${done?"done":""}" style="grid-template-columns:repeat(${pc},1fr)">${tiles}</div>`;
-  }
+  const thumbHtml=`<div class="puz-thumb">${puzBoardSVG(p,got,pl,done,false)}</div>`;
   const status=done?`<span class="okt">🏆 完成！點此欣賞大圖</span>`:ready>0?`<span class="tip">✨ 有 <b>${ready}</b> 片可拼上！點我拼圖</span>`:`<span class="small">已拼 ${pl.length}/${p.total} 片（點開畫布）</span>`;
   return `<div class="puz-mini-card ${done?"done":ready>0?"has-new":""}" onclick="openPuzzleModal('${p.id}')">
-   <div class="puz-head" style="margin:0"><b>${p.nm}</b><span class="small">${pl.length}/${p.total} 片</span></div>
+   <div class="puz-head" style="margin:0"><b>${p.nm}</b><span class="puz-shape-tag">${PUZ_SHAPE_NM[p.shape]||"拼圖"}</span></div>
    ${thumbHtml}
    <div style="text-align:center;font-size:12px">${status}</div>
   </div>`;
@@ -5063,13 +5143,9 @@ function openPuzzleModal(id){
  const got=puzzleGot[id]||[],pl=puzzlePlaced[id]||[];
  const done=puzzleDone.includes(id)||pl.length>=p.total;
  const ready=got.filter(i=>!pl.includes(i));
- const tiles=Array.from({length:p.total},(_,i)=>{
-  const isPl=done||pl.includes(i),isRdy=!isPl&&got.includes(i);
-  return `<button type="button" class="puz-tile ${isPl?"":isRdy?"rdy":"fog"}" style="${isPl?puzTileBg(p,i):""}" ${isRdy?`onclick="placePuzzlePiece('${id}',${i})" title="點我把這片拼上去！"`:""}></button>`;
- }).join("");
- showModal(`<h2 style="margin-bottom:4px">${p.nm}（${p.total} 片）</h2>
-  <p class="small" style="margin:4px 0">${done?"🎉 太棒了！你完成了這幅漂亮的完整圖畫！":ready.length?`✨ 畫面上<b>金色發光（✨）</b>的格子是你已經收集到的拼圖！點一下把它放上去吧（還有 <b>${ready.length}</b> 片待拼）`:"答對英文、國語、數學題目就有機會掉落這幅圖的拼圖碎片！"}</p>
-  <div class="puz-board ${done?"done":""}" style="grid-template-columns:repeat(${p.cols},1fr)">${tiles}</div>
+ showModal(`<h2 style="margin-bottom:4px">${p.nm} <span class="puz-shape-tag">${PUZ_SHAPE_NM[p.shape]||""}・${p.total} 片</span></h2>
+  <p class="small" style="margin:4px 0">${done?"🎉 太棒了！你完成了這幅漂亮的完整圖畫！":ready.length?`✨ 畫面上<b>金色發光（✨）</b>的區塊是你已經收集到的拼圖！點一下把它放上去吧（還有 <b>${ready.length}</b> 片待拼）`:"答對英文、國語、數學題目就有機會掉落這幅圖的拼圖碎片！"}</p>
+  <div class="puz-board-wrap">${puzBoardSVG(p,got,pl,done,true)}</div>
   <div class="small" style="text-align:center;margin:6px 0">收集進度：已得 <b>${got.length}</b> 片｜已拼上 <b>${pl.length} / ${p.total}</b> 片｜完成獎勵：<b>+${p.reward} 🪙</b></div>
   <div style="text-align:center;margin-top:8px">
    ${ready.length>1?`<button onclick="placeAllPuzzle('${id}')">✨ 一鍵拼上全部 ${ready.length} 片</button>`:""}
