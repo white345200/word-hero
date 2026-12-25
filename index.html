@@ -1640,7 +1640,7 @@ html.kid main>footer{order:99}
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
 <div id="updBar" class="nozy">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v51</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v52</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -4853,7 +4853,7 @@ const BUILDS=[
 ];
 function puzSvgUrl(inner){
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280">${inner}</svg>`;
- return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+ return `url('data:image/svg+xml;utf8,${encodeURIComponent(svg)}')`;
 }
 const PUZZLES=[
  {id:'rainbow',nm:'🌈 彩虹城堡',cols:5,rows:2,total:10,reward:25,cells:['🌈'],art:puzSvgUrl(`
@@ -5167,7 +5167,7 @@ function battleRecordWin(monId){
 }
 function btlBgUrl(inner){
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 180" preserveAspectRatio="xMidYMid slice">${inner}</svg>`;
- return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+ return `url('data:image/svg+xml;utf8,${encodeURIComponent(svg)}')`;
 }
 const BTL_BGS={
  forest:btlBgUrl(`<defs><linearGradient id="bf" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#87ceeb"/><stop offset="68%" stop-color="#e0f7fa"/><stop offset="100%" stop-color="#a8e6cf"/></linearGradient></defs>
