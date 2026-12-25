@@ -738,6 +738,24 @@ button.go-next::before{content:"👉 "}
 @keyframes heroBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .pdoll-aura{transform-origin:110px 128px;animation:auraSpin 16s linear infinite}
 .pdoll-body{animation:heroBob 2.6s ease-in-out infinite}
+/* 🧩 緊湊多欄拼圖畫廊與互動拼放畫布 */
+.puz-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+.puz-mini-card{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:transform .15s,border-color .15s}
+.puz-mini-card:hover{transform:translateY(-2px);border-color:var(--btn)}
+.puz-mini-card.has-new{border-color:var(--btn);box-shadow:0 0 0 2px rgba(217,164,65,.28)}
+.puz-mini-card.done{border-color:var(--ok-text)}
+.puz-thumb{width:100%;aspect-ratio:10/7;border-radius:10px;overflow:hidden;display:grid;background:#262320;border:1px solid var(--border)}
+.puz-thumb .pt{background-repeat:no-repeat;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12)}
+.puz-thumb .pt.fog{background-image:none!important;background-color:rgba(30,26,22,.72)}
+.puz-thumb .pt.rdy{background-image:none!important;background-color:rgba(245,189,72,.55)}
+.puz-thumb.done .pt{box-shadow:none}
+.puz-board{width:100%;max-width:560px;aspect-ratio:10/7;margin:8px auto;border-radius:12px;overflow:hidden;display:grid;background:#262320;border:3px solid var(--accent);box-shadow:0 4px 16px var(--shadow)}
+.puz-tile{position:relative;padding:0;margin:0;border:0;border-radius:0;background-repeat:no-repeat;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);cursor:default}
+.puz-tile.fog{background-image:none!important;background-color:rgba(35,30,26,.82)}
+.puz-tile.rdy{background-image:none!important;background-color:rgba(245,189,72,.82);cursor:pointer;animation:puzGlow 1.3s infinite}
+.puz-tile.rdy::after{content:"✨";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(8px,1.8vw,16px)}
+.puz-board.done .puz-tile{box-shadow:none}
+@keyframes puzGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
 .pdoll-beast{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:99px;background:linear-gradient(120deg,#ffe07d,#ff9f43);color:#3a2a08;font-size:12px;font-weight:bold}
 .eq-t0{border-color:var(--border)!important}
 .eq-t1{border-color:#3498db!important;box-shadow:inset 0 0 0 1px rgba(52,152,219,.25)}
@@ -1232,8 +1250,8 @@ html.kid main>footer{order:99}
 <!-- 拼圖畫廊 -->
 <section class="panel" id="sec-puzzle">
 <h2>🧩 拼圖畫廊</h2>
-<p class="small">答對題目有機率(約 15%)掉落拼圖碎片,集齊 9 片就能完成一張拼圖!</p>
-<div id="puzzleList"></div>
+<p class="small">答對題目有機率掉落拼圖碎片（10、25、40、70、100、200 片共 6 幅大圖）！點卡片進入畫布，把<b>發光的碎片 ✨</b> 親手點放上去，拼成完整漂亮的風景插畫！</p>
+<div id="puzzleList" class="puz-gallery nozy"></div>
 </section>
 
 <!-- 限時挑戰 -->
@@ -1596,7 +1614,7 @@ html.kid main>footer{order:99}
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
 <div id="updBar" class="nozy">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v44</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v45</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -1618,7 +1636,7 @@ html.kid main>footer{order:99}
 
 <script>
 /* ==================== 帳號系統 ==================== */
-const PROFILE_KEYS=['wh_mem','wh_bank_v1','wh_bank_v2','wh_zh','wh_autoNext','wh_focusLog','wh_focusCfg','wh_focusSeed','wh_today','wh_todayOnly','wh_zy','wh_words','wh_review','wh_unlocked','wh_score','wh_coins','wh_bestiary','wh_badges','wh_inv','wh_stats','wh_daily','wh_streak','wh_parts','wh_built','wh_puzzleGot','wh_puzzleDone','wh_pet','wh_grade1_seeded_v2','wh_rushRec','wh_mathRec','wh_avatar','wh_storyRead','wh_kidCfg','wh_kidDay','wh_exam','wh_mathSr','wh_pets','wh_cnt','wh_est','wh_prize','wh_wrong','wh_chest','wh_mathRush','wh_equip'];
+const PROFILE_KEYS=['wh_mem','wh_bank_v1','wh_bank_v2','wh_zh','wh_autoNext','wh_focusLog','wh_focusCfg','wh_focusSeed','wh_today','wh_todayOnly','wh_zy','wh_words','wh_review','wh_unlocked','wh_score','wh_coins','wh_bestiary','wh_badges','wh_inv','wh_stats','wh_daily','wh_streak','wh_parts','wh_built','wh_puzzleGot','wh_puzzleDone','wh_puzzlePlaced','wh_pet','wh_grade1_seeded_v2','wh_rushRec','wh_mathRec','wh_avatar','wh_storyRead','wh_kidCfg','wh_kidDay','wh_exam','wh_mathSr','wh_pets','wh_cnt','wh_est','wh_prize','wh_wrong','wh_chest','wh_mathRush','wh_equip'];
 let profiles=JSON.parse(localStorage.getItem("wh_profiles")||'null');
 if(!profiles){profiles={list:[{id:"default",name:"小勇者",emoji:"🧒"}]};localStorage.setItem("wh_profiles",JSON.stringify(profiles));}
 let currentProfile=localStorage.getItem("wh_current_profile")||"default";
@@ -4720,13 +4738,103 @@ const BUILDS=[
  {id:'ufo',em:'🛸',nm:'飛碟',need:{crystal:3,engine:2,gear:4,screw:4}},
  {id:'tower',em:'🗼',nm:'電波塔',need:{stone:6,screw:4,flag:2,crystal:2}}
 ];
+function puzSvgUrl(inner){
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280">${inner}</svg>`;
+ return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+}
 const PUZZLES=[
- {id:'rainbow',nm:'🌈 彩虹國',cells:['❤️','🧡','💛','💚','💙','💜','🤍','🤎','⭐']},
- {id:'space',nm:'🚀 宇宙探險',cells:['🌞','🌙','⭐','🪐','🌍','🛸','👽','☄️','🚀']},
- {id:'ocean',nm:'🌊 海底世界',cells:['🐳','🐟','🐠','🦈','🐙','🦀','🐚','🏖️','🌊']},
- {id:'farm',nm:'🌻 快樂農場',cells:['🐄','🐖','🐑','🐔','🌽','🍅','🥕','🌻','🚜']},
- {id:'festival',nm:'🎉 歡樂派對',cells:['🎂','🎁','🎈','🎊','🎉','🍰','🎵','🎆','🎇']}
+ {id:'rainbow',nm:'🌈 彩虹城堡',cols:5,rows:2,total:10,reward:25,cells:['🌈'],art:puzSvgUrl(`
+  <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6dd5fa"/><stop offset="100%" stop-color="#fff3b0"/></linearGradient></defs>
+  <rect width="400" height="280" fill="url(#g1)"/>
+  <circle cx="330" cy="56" r="28" fill="#ffd166"/><circle cx="330" cy="56" r="38" fill="#ffd166" opacity=".25"/>
+  <path d="M30,220 A170,150 0 0,1 370,220" fill="none" stroke="#ff595e" stroke-width="14"/>
+  <path d="M44,220 A156,136 0 0,1 356,220" fill="none" stroke="#ffca3a" stroke-width="14"/>
+  <path d="M58,220 A142,122 0 0,1 342,220" fill="none" stroke="#8ac926" stroke-width="14"/>
+  <path d="M72,220 A128,108 0 0,1 328,220" fill="none" stroke="#1982c4" stroke-width="14"/>
+  <path d="M86,220 A114,94 0 0,1 314,220" fill="none" stroke="#6a4c93" stroke-width="14"/>
+  <ellipse cx="90" cy="260" rx="140" ry="60" fill="#52b788"/><ellipse cx="310" cy="265" rx="150" ry="65" fill="#40916c"/>
+  <rect x="160" y="145" width="80" height="80" fill="#fffaf0" stroke="#c9a878" stroke-width="3"/>
+  <rect x="142" y="120" width="26" height="105" fill="#f7ede2" stroke="#c9a878" stroke-width="2.5"/>
+  <rect x="232" y="120" width="26" height="105" fill="#f7ede2" stroke="#c9a878" stroke-width="2.5"/>
+  <polygon points="138,120 155,88 172,120" fill="#e76f51"/><polygon points="228,120 245,88 262,120" fill="#e76f51"/>
+  <polygon points="182,145 200,104 218,145" fill="#457b9d"/>
+  <path d="M188,225 L188,190 A12,12 0 0,1 212,190 L212,225 Z" fill="#8a6534"/>
+  <circle cx="80" cy="64" r="18" fill="#fff" opacity=".9"/><circle cx="102" cy="60" r="22" fill="#fff" opacity=".9"/><circle cx="122" cy="66" r="16" fill="#fff" opacity=".9"/>`)},
+ {id:'space',nm:'🚀 星空宇宙',cols:5,rows:5,total:25,reward:45,cells:['🚀'],art:puzSvgUrl(`
+  <defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b132b"/><stop offset="60%" stop-color="#1c2541"/><stop offset="100%" stop-color="#3a506b"/></linearGradient></defs>
+  <rect width="400" height="280" fill="url(#g2)"/>
+  <circle cx="50" cy="40" r="2.5" fill="#fff"/><circle cx="120" cy="30" r="2" fill="#ffd76b"/><circle cx="290" cy="45" r="3" fill="#fff"/>
+  <circle cx="360" cy="80" r="2" fill="#a8dadc"/><circle cx="40" cy="180" r="2.5" fill="#ffd76b"/><circle cx="340" cy="230" r="3" fill="#fff"/>
+  <circle cx="220" cy="220" r="2" fill="#ffd76b"/><circle cx="160" cy="90" r="2" fill="#fff"/>
+  <circle cx="95" cy="105" r="42" fill="#e76f51"/>
+  <ellipse cx="95" cy="105" rx="74" ry="18" fill="none" stroke="#ffd166" stroke-width="7" transform="rotate(-18 95 105)"/>
+  <circle cx="315" cy="185" r="56" fill="#2a9d8f"/><path d="M275,165 Q305,150 330,175 Q350,190 340,220 Q300,230 278,200 Z" fill="#52b788"/>
+  <g transform="translate(215,115) rotate(32)">
+   <path d="M0,-58 C18,-36 20,10 14,34 L-14,34 C-20,10 -18,-36 0,-58 Z" fill="#f8f9fa" stroke="#adb5bd" stroke-width="2"/>
+   <path d="M0,-58 C10,-44 13,-30 14,-20 L-14,-20 C-13,-30 -10,-44 0,-58 Z" fill="#e63946"/>
+   <circle cx="0" cy="-2" r="10" fill="#4cc9f0" stroke="#457b9d" stroke-width="3"/>
+   <polygon points="-14,16 -28,40 -12,34" fill="#e63946"/><polygon points="14,16 28,40 12,34" fill="#e63946"/>
+   <polygon points="-8,34 0,62 8,34" fill="#ffbe0b"/>
+  </g>`)},
+ {id:'ocean',nm:'🌊 珊瑚王國',cols:8,rows:5,total:40,reward:70,cells:['🌊'],art:puzSvgUrl(`
+  <defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#48cae4"/><stop offset="55%" stop-color="#0077b6"/><stop offset="100%" stop-color="#023e8a"/></linearGradient></defs>
+  <rect width="400" height="280" fill="url(#g3)"/>
+  <polygon points="80,0 130,0 175,280 35,280" fill="#90e0ef" opacity=".12"/><polygon points="240,0 300,0 360,280 190,280" fill="#90e0ef" opacity=".12"/>
+  <ellipse cx="200" cy="272" rx="230" ry="38" fill="#e9c46a"/>
+  <path d="M40,260 Q30,210 55,180 Q50,220 70,255" fill="none" stroke="#ff6b6b" stroke-width="10" stroke-linecap="round"/>
+  <path d="M330,260 Q345,205 320,175 Q355,205 365,255" fill="none" stroke="#f72585" stroke-width="10" stroke-linecap="round"/>
+  <path d="M120,265 Q110,215 125,185 M138,265 Q150,220 136,190" fill="none" stroke="#52b788" stroke-width="8" stroke-linecap="round"/>
+  <g transform="translate(190,115)">
+   <ellipse cx="0" cy="0" rx="68" ry="36" fill="#00b4d8" stroke="#caf0f8" stroke-width="2"/>
+   <ellipse cx="6" cy="14" rx="46" ry="18" fill="#caf0f8"/>
+   <polygon points="-64,0 -96,-26 -88,0 -96,26" fill="#0096c7"/>
+   <circle cx="42" cy="-6" r="5" fill="#023e8a"/><circle cx="44" cy="-8" r="2" fill="#fff"/>
+  </g>
+  <circle cx="285" cy="70" r="8" fill="#caf0f8" opacity=".5"/><circle cx="305" cy="48" r="5" fill="#caf0f8" opacity=".6"/>
+  <ellipse cx="90" cy="175" rx="18" ry="10" fill="#ffb703"/><polygon points="72,175 58,165 58,185" fill="#fb8500"/>
+  <ellipse cx="310" cy="160" rx="16" ry="9" fill="#ff9f1c"/><polygon points="326,160 340,151 340,169" fill="#e76f51"/>`)},
+ {id:'dino',nm:'🦕 恐龍火山島',cols:10,rows:7,total:70,reward:110,cells:['🦕'],art:puzSvgUrl(`
+  <defs><linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff9f1c"/><stop offset="50%" stop-color="#ffbf69"/><stop offset="100%" stop-color="#cbf3f0"/></linearGradient></defs>
+  <rect width="400" height="280" fill="url(#g4)"/>
+  <circle cx="70" cy="58" r="28" fill="#fff3b0"/>
+  <polygon points="180,210 275,62 370,210" fill="#6c584c"/><polygon points="256,92 275,62 294,92 282,102 275,86 266,104" fill="#e63946"/>
+  <circle cx="275" cy="42" r="16" fill="#adb5bd" opacity=".8"/><circle cx="295" cy="30" r="20" fill="#ced4da" opacity=".75"/>
+  <ellipse cx="200" cy="255" rx="230" ry="62" fill="#52b788"/><ellipse cx="120" cy="265" rx="160" ry="44" fill="#40916c"/>
+  <path d="M95,215 C95,180 140,178 158,195 C172,175 182,135 194,120 C206,105 224,114 218,128 C212,140 198,142 192,165 C186,192 184,225 184,242 L168,242 L168,220 L118,220 L118,242 L102,242 L102,222 L66,228 Z" fill="#2d6a4f" stroke="#1b4332" stroke-width="2.5"/>
+  <circle cx="208" cy="118" r="3" fill="#fff"/><circle cx="209" cy="118" r="1.5" fill="#000"/>
+  <rect x="38" y="160" width="12" height="65" fill="#7f5539"/><circle cx="44" cy="150" r="24" fill="#2a9d8f"/>
+  <rect x="342" y="168" width="12" height="60" fill="#7f5539"/><circle cx="348" cy="156" r="22" fill="#2a9d8f"/>`)},
+ {id:'sakura',nm:'🏯 櫻花魔法城',cols:10,rows:10,total:100,reward:160,cells:['🏯'],art:puzSvgUrl(`
+  <defs><linearGradient id="g5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffafcc"/><stop offset="55%" stop-color="#ffc8dd"/><stop offset="100%" stop-color="#bde0fe"/></linearGradient></defs>
+  <rect width="400" height="280" fill="url(#g5)"/>
+  <circle cx="200" cy="108" r="46" fill="#fff0f3"/>
+  <path d="M0,225 Q110,155 200,195 Q300,145 400,215 L400,280 L0,280 Z" fill="#8e9aaf"/>
+  <path d="M0,245 Q130,195 260,235 Q340,205 400,235 L400,280 L0,280 Z" fill="#52b788"/>
+  <rect x="150" y="168" width="100" height="58" fill="#fffaf0" stroke="#7f4f24" stroke-width="2.5"/>
+  <path d="M132,168 Q200,146 268,168 Z" fill="#c1121f"/>
+  <rect x="166" y="128" width="68" height="38" fill="#fffaf0" stroke="#7f4f24" stroke-width="2.5"/>
+  <path d="M150,128 Q200,104 250,128 Z" fill="#c1121f"/>
+  <rect x="196" y="88" width="8" height="22" fill="#ffd166"/>
+  <path d="M0,120 Q50,90 105,115" fill="none" stroke="#5c3a21" stroke-width="8"/>
+  <circle cx="34" cy="92" r="24" fill="#ff758f"/><circle cx="72" cy="84" r="28" fill="#ff8fa3"/><circle cx="102" cy="108" r="20" fill="#ffb3c1"/>
+  <circle cx="345" cy="96" r="28" fill="#ff758f"/><circle cx="378" cy="112" r="24" fill="#ff8fa3"/>
+  <circle cx="140" cy="70" r="4" fill="#fff"/><circle cx="280" cy="64" r="4" fill="#fff"/><circle cx="250" cy="98" r="3.5" fill="#ff758f"/>`)},
+ {id:'temple',nm:'🐉 勇者神殿',cols:20,rows:10,total:200,reward:300,cells:['🐉'],art:puzSvgUrl(`
+  <defs><linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#240046"/><stop offset="50%" stop-color="#5a189a"/><stop offset="100%" stop-color="#ff9e00"/></linearGradient></defs>
+  <rect width="400" height="280" fill="url(#g6)"/>
+  <circle cx="200" cy="120" r="64" fill="#ffd166" opacity=".25"/><circle cx="200" cy="120" r="42" fill="#ffd166" opacity=".45"/>
+  <polygon points="0,280 95,145 190,280" fill="#3c096c"/><polygon points="210,280 315,135 400,280" fill="#3c096c"/>
+  <rect x="122" y="218" width="156" height="16" fill="#ffd166"/><rect x="110" y="234" width="180" height="18" fill="#e9c46a"/>
+  <rect x="136" y="142" width="16" height="76" fill="#fffaf0"/><rect x="172" y="142" width="16" height="76" fill="#fffaf0"/>
+  <rect x="212" y="142" width="16" height="76" fill="#fffaf0"/><rect x="248" y="142" width="16" height="76" fill="#fffaf0"/>
+  <polygon points="116,142 200,98 284,142" fill="#ffd166" stroke="#b08a5a" stroke-width="3"/>
+  <path d="M55,86 Q115,40 175,78 Q235,112 295,62 Q335,34 362,64" fill="none" stroke="#ffd166" stroke-width="11" stroke-linecap="round"/>
+  <path d="M55,86 Q115,40 175,78 Q235,112 295,62 Q335,34 362,64" fill="none" stroke="#ff5400" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="364" cy="60" r="12" fill="#ff5400"/><circle cx="368" cy="57" r="3" fill="#ffd166"/>
+  <circle cx="60" cy="40" r="3" fill="#fff"/><circle cx="150" cy="30" r="2.5" fill="#ffd166"/><circle cx="310" cy="28" r="3" fill="#fff"/>`)}
 ];
+let puzzlePlaced=(()=>{try{return JSON.parse(localStorage.getItem("wh_puzzlePlaced")||"{}")||{};}catch(e){return {};}})();
+function savePuzzlePlaced(){safeSet("wh_puzzlePlaced",JSON.stringify(puzzlePlaced));}
 /* ==================== 🔧 寶物永久加成 Buff ==================== */
 function buffCalc(){
  const skyAndVeh=['boat','car','train','plane','ship','rocket','ufo'];
@@ -4788,24 +4896,106 @@ async function buildItem(id){
  coins+=15;score+=20;
  save();showDrop(`🎉 組裝完成!獲得 ${b.em} ${b.nm} ×1(+20分 +15🪙)`);
 }
-/* ==================== 拼圖畫廊 ==================== */
+function puzEnsureCompat(){
+ // 舊版已完成拼圖自動標為全數拼放
+ (puzzleDone||[]).forEach(id=>{
+  const p=PUZZLES.find(x=>x.id===id);
+  if(p&&(!puzzlePlaced[id]||puzzlePlaced[id].length<p.total)){
+   const all=Array.from({length:p.total},(_,i)=>i);
+   puzzleGot[id]=all.slice();puzzlePlaced[id]=all.slice();
+  }
+ });
+}
+function puzTileBg(p,i){
+ const c=i%p.cols,r=Math.floor(i/p.cols);
+ const px=p.cols>1?(c*100/(p.cols-1)):0,py=p.rows>1?(r*100/(p.rows-1)):0;
+ return `background-image:${p.art};background-size:${p.cols*100}% ${p.rows*100}%;background-position:${px}% ${py}%`;
+}
 function renderPuzzle(){
- document.getElementById("puzzleList").innerHTML=PUZZLES.map(p=>{
-  const got=puzzleGot[p.id]||[];
-  const done=puzzleDone.includes(p.id);
-  const grid=p.cells.map((em,i)=>{
-   const g=got.includes(i);
-   return `<div class="puz-cell ${done?'done':(g?'got':'')}">${g||done?em:'❓'}</div>`;
-  }).join("");
-  return `<div class="puz-card"><div class="puz-head"><b>${p.nm}</b><span>${got.length}/9 ${done?'✅':''}</span></div><div class="puzzle-grid">${grid}</div></div>`;
+ puzEnsureCompat();
+ const box=document.getElementById("puzzleList");if(!box)return;
+ box.innerHTML=PUZZLES.map(p=>{
+  const got=puzzleGot[p.id]||[],pl=puzzlePlaced[p.id]||[];
+  const done=puzzleDone.includes(p.id)||pl.length>=p.total;
+  const ready=got.filter(i=>!pl.includes(i)).length;
+  // 縮圖為避免 200 格太碎，大於 40 片時用抽樣 5x4 預覽格呈現進度
+  let thumbHtml="";
+  if(p.total<=40){
+   const tiles=Array.from({length:p.total},(_,i)=>{
+    const isPl=done||pl.includes(i),isRdy=!isPl&&got.includes(i);
+    return `<div class="pt ${isPl?"":isRdy?"rdy":"fog"}" style="${isPl?puzTileBg(p,i):""}"></div>`;
+   }).join("");
+   thumbHtml=`<div class="puz-thumb ${done?"done":""}" style="grid-template-columns:repeat(${p.cols},1fr)">${tiles}</div>`;
+  }else{
+   const pc=5,pr=4,tot=20,fakeP={cols:pc,rows:pr,art:p.art};
+   const placedRatio=pl.length/p.total,gotRatio=got.length/p.total;
+   const tiles=Array.from({length:tot},(_,i)=>{
+    const frac=(i+0.5)/tot;
+    const isPl=done||frac<=placedRatio,isRdy=!isPl&&frac<=gotRatio;
+    return `<div class="pt ${isPl?"":isRdy?"rdy":"fog"}" style="${isPl?puzTileBg(fakeP,i):""}"></div>`;
+   }).join("");
+   thumbHtml=`<div class="puz-thumb ${done?"done":""}" style="grid-template-columns:repeat(${pc},1fr)">${tiles}</div>`;
+  }
+  const status=done?`<span class="okt">🏆 完成！點此欣賞大圖</span>`:ready>0?`<span class="tip">✨ 有 <b>${ready}</b> 片可拼上！點我拼圖</span>`:`<span class="small">已拼 ${pl.length}/${p.total} 片（點開畫布）</span>`;
+  return `<div class="puz-mini-card ${done?"done":ready>0?"has-new":""}" onclick="openPuzzleModal('${p.id}')">
+   <div class="puz-head" style="margin:0"><b>${p.nm}</b><span class="small">${pl.length}/${p.total} 片</span></div>
+   ${thumbHtml}
+   <div style="text-align:center;font-size:12px">${status}</div>
+  </div>`;
  }).join("");
+}
+function openPuzzleModal(id){
+ puzEnsureCompat();
+ const p=PUZZLES.find(x=>x.id===id);if(!p)return;
+ const got=puzzleGot[id]||[],pl=puzzlePlaced[id]||[];
+ const done=puzzleDone.includes(id)||pl.length>=p.total;
+ const ready=got.filter(i=>!pl.includes(i));
+ const tiles=Array.from({length:p.total},(_,i)=>{
+  const isPl=done||pl.includes(i),isRdy=!isPl&&got.includes(i);
+  return `<button type="button" class="puz-tile ${isPl?"":isRdy?"rdy":"fog"}" style="${isPl?puzTileBg(p,i):""}" ${isRdy?`onclick="placePuzzlePiece('${id}',${i})" title="點我把這片拼上去！"`:""}></button>`;
+ }).join("");
+ showModal(`<h2 style="margin-bottom:4px">${p.nm}（${p.total} 片）</h2>
+  <p class="small" style="margin:4px 0">${done?"🎉 太棒了！你完成了這幅漂亮的完整圖畫！":ready.length?`✨ 畫面上<b>金色發光（✨）</b>的格子是你已經收集到的拼圖！點一下把它放上去吧（還有 <b>${ready.length}</b> 片待拼）`:"答對英文、國語、數學題目就有機會掉落這幅圖的拼圖碎片！"}</p>
+  <div class="puz-board ${done?"done":""}" style="grid-template-columns:repeat(${p.cols},1fr)">${tiles}</div>
+  <div class="small" style="text-align:center;margin:6px 0">收集進度：已得 <b>${got.length}</b> 片｜已拼上 <b>${pl.length} / ${p.total}</b> 片｜完成獎勵：<b>+${p.reward} 🪙</b></div>
+  <div style="text-align:center;margin-top:8px">
+   ${ready.length>1?`<button onclick="placeAllPuzzle('${id}')">✨ 一鍵拼上全部 ${ready.length} 片</button>`:""}
+   <button style="background:var(--btn2);color:var(--btn2-text)" onclick="closeModal()">關閉</button>
+  </div>`);
+}
+function placePuzzlePiece(id,idx){
+ const p=PUZZLES.find(x=>x.id===id);if(!p)return;
+ const got=puzzleGot[id]||[],pl=puzzlePlaced[id]||[];
+ if(!got.includes(idx)||pl.includes(idx))return;
+ pl.push(idx);puzzlePlaced[id]=pl;
+ sfx("ok",2);
+ checkPuzzleFinish(p);
+ savePuzzlePlaced();save();renderPuzzle();openPuzzleModal(id);
+}
+function placeAllPuzzle(id){
+ const p=PUZZLES.find(x=>x.id===id);if(!p)return;
+ const got=puzzleGot[id]||[],pl=puzzlePlaced[id]||[];
+ const add=got.filter(i=>!pl.includes(i));if(!add.length)return;
+ puzzlePlaced[id]=[...pl,...add];
+ sfx("ok",4);
+ checkPuzzleFinish(p);
+ savePuzzlePlaced();save();renderPuzzle();openPuzzleModal(id);
+}
+function checkPuzzleFinish(p){
+ const pl=puzzlePlaced[p.id]||[];
+ if(pl.length>=p.total&&!puzzleDone.includes(p.id)){
+  puzzleDone.push(p.id);coins+=p.reward;score+=p.total*2;
+  if(p.total>=70)chestAddKey(1,`完成 ${p.total} 片拼圖`);
+  sfx("win");
+  showDrop(`🏆 拼圖「${p.nm}」全部拼完！獲得 +${p.reward} 🪙！`);
+ }
 }
 /* 掉落 */
 function tryDrop(){
  let msg=[];
  const b=buffCalc();
  const pRate=Math.min(0.8,0.3+b.dropPct/100);
- const zRate=Math.min(0.5,0.15+b.dropPct/200);
+ const zRate=Math.min(0.65,0.22+b.dropPct/180);
  if(Math.random()<pRate){
   const keys=Object.keys(PARTS);
   const k=keys[Math.floor(Math.random()*keys.length)];
@@ -4813,16 +5003,16 @@ function tryDrop(){
   msg.push(`${PARTS[k].em} ${PARTS[k].nm}`);
  }
  if(Math.random()<zRate){
-  const inc=PUZZLES.filter(p=>!puzzleDone.includes(p.id));
+  const inc=PUZZLES.filter(p=>(puzzleGot[p.id]||[]).length<p.total);
   if(inc.length){
-   const pz=inc[Math.floor(Math.random()*inc.length)];
+   // 稍微偏向片數較小的未完成拼圖，讓小孩先嘗到完成 10/25 片的成就感，同時也會掉大圖碎片
+   const pz=Math.random()<0.55?inc[0]:pick(inc);
    const got=puzzleGot[pz.id]||[];
-   const miss=[];for(let i=0;i<9;i++)if(!got.includes(i))miss.push(i);
+   const miss=[];for(let i=0;i<pz.total;i++)if(!got.includes(i))miss.push(i);
    if(miss.length){
     const cell=miss[Math.floor(Math.random()*miss.length)];
     puzzleGot[pz.id]=[...got,cell];
-    msg.push(`${pz.cells[cell]} ${pz.nm} 碎片`);
-    if(puzzleGot[pz.id].length>=9){puzzleDone.push(pz.id);coins+=25;score+=50;msg.push(`✨ 拼圖完成!+25🪙`);}
+    msg.push(`🧩 ${pz.nm} 碎片(${puzzleGot[pz.id].length}/${pz.total})`);
    }
   }
  }
