@@ -1637,7 +1637,7 @@ html.kid main>footer{order:99}
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
 <div id="updBar" class="nozy">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v48</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v49</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -8933,6 +8933,7 @@ function zhHome(box){
  </div>
  <div class="unit-grid">
   <button onclick="zhStart('adv')"><span class="ue">🚀</span>國語綜合進階練習<span class="us">${stars(zhData.rec.adv||0)}</span><span class="small">改錯字・形近・同音・標點・手寫</span></button>
+  <button onclick="zhStart('hw')"><span class="ue">✍️</span>圈詞手寫挑戰<span class="us">${stars(zhData.rec.hw||0)}</span><span class="small">專門聽寫／手寫整組圈詞與語詞</span></button>
   <button onclick="zhStart('typo')"><span class="ue">🔍</span>改錯字偵探<span class="us">${stars(zhData.rec.typo||0)}</span><span class="small">找出句子裡的錯字</span></button>
   <button onclick="zhStart('shape')"><span class="ue">👀</span>形近字<span class="us">${stars(zhData.rec.shape||0)}</span><span class="small">長得像的字</span></button>
   <button onclick="zhStart('homo')"><span class="ue">👂</span>同音字<span class="us">${stars(zhData.rec.homo||0)}</span><span class="small">聲音一樣的字</span></button>
@@ -8954,6 +8955,7 @@ function zhLessonPage(box){
   <button onclick="zhGo('text',{id:'${l.id}'})"><span class="ue">📖</span>課文<span class="small">${zhTx(l.id)?`已圈 ${zhTxWords(l.id).length} 個詞`:"貼上課文、圈詞出題"}</span></button>
   <button onclick="zhGo('card',{id:'${l.id}',i:0})"><span class="ue">🃏</span>生字卡<span class="small">看字、聽音、讀語詞</span></button>
   <button onclick="zhStart('${l.id}',{composite:true})"><span class="ue">🎮</span>綜合闖關<span class="small">${zhTxWords(l.id).length?`含 ${zhTxWords(l.id).length} 個圈詞全手寫・混合題型`:"選擇・是非・寫字・朗誦・詞語手寫"}</span></button>
+  <button onclick="zhStart('hw:${l.id}')"><span class="ue">✍️</span>圈詞手寫闖關<span class="small">${zhTxWords(l.id).length?`專攻本課 ${zhTxWords(l.id).length} 個圈詞手寫打怪`:"專攻本課全部語詞手寫打怪"}</span></button>
   <button onclick="zhStart('${l.id}',{composite:false})"><span class="ue">🔘</span>純選擇題 10 題<span class="small">快速練習：聽音、注音、填空</span></button>
   <button onclick="zhGo('wq',{id:'${l.id}',i:0})"><span class="ue">📝</span>寫圈詞／語詞(批改)<span class="small">整組詞語手寫，寫完打星星</span></button>
   <button onclick="zhGo('write',{id:'${l.id}',i:0})"><span class="ue">✍️</span>單字筆順描寫<span class="small">筆順動畫、田字格描寫</span></button>
@@ -10126,6 +10128,26 @@ function zhStart(id,opt){
  const all=zhLessons().filter(l=>l.custom||l.b===zhCurBook()).flatMap(l=>l.chars).filter(c=>c.r);
  if(id==="bpmf"){items=shuffle(ZH_BPMF.slice()).slice(0,10);title="👂 聽音找注音";}
  else if(id==="tone"){items=zhPickItems(all.filter(c=>zhLevel(c.c)>0).length>=10?all.filter(c=>zhLevel(c.c)>0):all,10);title="🎵 聲調練習";}
+ else if(id==="hw"||String(id).startsWith("hw:")){
+  // ✍️ 專門「圈詞手寫挑戰」：整組圈詞／語詞田字格手寫批改＋勇者打怪！
+  const lid=String(id).startsWith("hw:")?id.slice(3):null;
+  const targetLessons=lid?[zhLesson(lid)].filter(Boolean):zhLessons().filter(l=>l.custom||l.b===zhCurBook());
+  const txWords=[...new Set(targetLessons.flatMap(l=>zhTxWords(l.id)).filter(w=>/^[\u3400-\u9fff]{1,4}$/.test(w)))];
+  const fallbackWords=[...new Set(targetLessons.flatMap(l=>zhWqItems(l)).filter(w=>/^[\u3400-\u9fff]{2,4}$/.test(w)))];
+  const rawPool=txWords.length?txWords:fallbackWords;
+  if(!rawPool.length){showDrop("這範圍還沒有圈詞或語詞可以手寫喔！");return;}
+  const maxN=lid?rawPool.length:Math.min(rawPool.length,Math.max(8,zhLenCfg||12));
+  const pickedWs=shuffle(rawPool.slice()).slice(0,maxN);
+  const cm=zhCharMap(),allChars=targetLessons.flatMap(l=>l.chars);
+  const deck=pickedWs.map(w=>{
+   const c=allChars.find(x=>w.includes(x.c))||cm.get([...w][0])||{c:[...w][0],r:zyReadings(w)[0]||"",w:[w]};
+   return {it:c,qtype:"hwWord",word:w};
+  });
+  const lTitle=lid&&targetLessons[0]?`✍️ ${targetLessons[0].title} 圈詞手寫 (${deck.length}題)`:`✍️ ${ZH_BOOK_NM[zhCurBook()]||""}圈詞手寫挑戰 (${deck.length}題)`;
+  const mon=ZH_MONSTERS[3];
+  zhQ={id,kind:"hw",title:lTitle,items:deck.map(x=>x.it),i:0,ok:0,combo:0,mon,q:null,answered:false,first:true,composite:true,qPlan:deck.map(x=>({qtype:x.qtype,word:x.word})),lessonRef:lid?targetLessons[0]:null,readPool:[],usedWords:new Set()};
+  zhView={page:"quiz"};zhNext();document.getElementById("sec-zh").scrollIntoView({behavior:"smooth"});return;
+ }
  else if(id==="typo"){const tn=Math.min(ZH_TYPO.length,zhLenCfg);items=shuffle(ZH_TYPO.slice()).slice(0,tn).map(r=>({t:"typo",row:r}));title=`🔍 改錯字小偵探 (${tn}題)`;len=items.length;}
  else if(id==="adv"){
   // 🚀 國語綜合進階練習：依自選題數（10/12/20/30 題）等比例混合各進階題型！
