@@ -721,6 +721,35 @@ button.go-next::before{content:"👉 "}
 .chest-it.lock{opacity:.5}
 .ult-btn{background:linear-gradient(120deg,#ff9800,#f44336)!important;color:#fff!important;animation:ultPulse 1.2s infinite}
 @keyframes ultPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+/* ⚔️ 勇者全身8格裝備紙娃娃・品質邊框・音節・自然發音遊戲 */
+.pdoll-wrap{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:8px;align-items:center;background:var(--card);border:2px solid var(--border);border-radius:16px;padding:12px;margin:8px 0}
+@media (max-width:560px){.pdoll-wrap{grid-template-columns:1fr 1fr;gap:6px}.pdoll-mid{grid-column:1 / -1;order:-1}}
+.pdoll-col{display:grid;gap:6px}
+.pdoll-slot{display:flex;align-items:center;gap:6px;background:var(--panel);border:2px solid var(--border);border-radius:12px;padding:6px 8px;cursor:pointer;text-align:left;margin:0;width:100%;color:var(--text)}
+.pdoll-slot.on{border-color:var(--btn);box-shadow:0 0 0 2px rgba(217,164,65,.3)}
+.pdoll-slot .se{font-size:24px;flex:none}
+.pdoll-slot .si{min-width:0;flex:1;line-height:1.25}
+.pdoll-slot .sn{font-size:12px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdoll-slot .sm{font-size:11px;color:var(--muted)}
+.pdoll-mid{text-align:center;padding:8px 6px;background:var(--panel);border:2px solid var(--border);border-radius:14px}
+.pdoll-fig{font-size:52px;line-height:1.2;margin:4px 0}
+.pdoll-beast{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:99px;background:linear-gradient(120deg,#ffe07d,#ff9f43);color:#3a2a08;font-size:12px;font-weight:bold}
+.eq-t0{border-color:var(--border)!important}
+.eq-t1{border-color:#3498db!important;box-shadow:inset 0 0 0 1px rgba(52,152,219,.25)}
+.eq-t2{border-color:#9b59b6!important;box-shadow:inset 0 0 0 1px rgba(155,89,182,.3)}
+.eq-t3{border-color:#f39c12!important;box-shadow:0 0 10px rgba(243,156,18,.4)}
+.eq-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:8px}
+.eq-card{background:var(--card);border:2px solid var(--border);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.eq-card .eh{display:flex;align-items:center;gap:8px}
+.eq-card .ee{font-size:30px}
+.eq-badge{display:inline-block;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:bold;background:var(--card2);color:var(--accent)}
+.syl-word{letter-spacing:.5px}
+.syl-s0{color:var(--text)}
+.syl-s1{color:var(--accent)}
+.syl-dot{color:var(--btn);margin:0 2px;font-weight:bold}
+.ph-game{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:12px;margin:8px 0 14px;text-align:center}
+.ph-tiles{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.ph-tile{display:inline-block;padding:8px 14px;border-radius:10px;background:var(--panel);border:2px solid var(--btn);font-size:26px;font-weight:bold}
 .ocr-chips button{margin:0;padding:6px 10px;font-size:16px;background:var(--card2);color:var(--muted);border:2px dashed var(--border);border-radius:10px;text-decoration:line-through}
 .ocr-chips button.on{background:var(--card);color:var(--text);border:2px solid var(--btn);text-decoration:none}
 .ocr-chips button small{font-weight:normal;opacity:.7}
@@ -1025,15 +1054,19 @@ html.kid main>footer{order:99}
 
 <!-- 勇者衣櫥 -->
 <section class="panel" id="sec-wardrobe">
-<h2>🧥 勇者衣櫥</h2>
-<p class="small">用金幣買造型、武器和配件,換上之後冒險時會顯示你的勇者樣子。</p>
-<div class="hero-card"><div class="hero-fig" id="heroFigBig"></div><div class="small" id="heroDesc"></div></div>
+<h2>🧥 勇者裝備與衣櫥</h2>
+<p class="small">全身 <b>8 格裝備</b>（頭、項鍊、衣服、披風、武器、手腕、戒指、褲子）都能打造、強化與進階合成！穿滿同套裝 8 件就能召喚專屬<b>隱藏神獸</b>一起出戰！</p>
+<div id="heroPaperDoll" class="nozy"></div>
+<div id="equipSlotPanel" class="nozy"></div>
+<details style="margin-top:10px"><summary class="small"><b>🎨 外觀造型衣櫥（角色外觀・一般武器與配件・寶箱限定）</b></summary>
+<div class="hero-card" style="margin-top:8px"><div class="hero-fig" id="heroFigBig"></div><div class="small" id="heroDesc"></div></div>
 <div class="tabbar">
 <button class="wtab active" data-w="body" onclick="setWardTab('body')">🧒 角色</button>
 <button class="wtab" data-w="weapon" onclick="setWardTab('weapon')">🗡️ 武器</button>
 <button class="wtab" data-w="acc" onclick="setWardTab('acc')">👑 配件</button>
 </div>
 <div class="ward-grid" id="wardGrid"></div>
+</details>
 </section>
 
 <!-- 每日挑戰 -->
@@ -1079,7 +1112,8 @@ html.kid main>footer{order:99}
 <div id="lcLvNote" class="tip lc-lvnote"></div>
 <div class="speedrow"><span>🐢 語速</span>
 <input id="speed" type="range" min="0.5" max="1.3" step="0.1" value="0.9" oninput="document.getElementById('speedVal').textContent=this.value">
-<span>🐇 <b id="speedVal">0.9</b></span></div>
+<span>🐇 <b id="speedVal">0.9</b></span>
+<button type="button" class="syl-btn nozy" onclick="toggleSyl()" style="margin-left:auto;padding:5px 10px;font-size:13px">🔤 音節:關</button></div>
 <div class="cardcount" id="cardCount">0 / 0</div>
 <div class="flashcard" id="flashcard" onclick="flipCard()">
 <div class="flashcard-inner">
@@ -1113,6 +1147,7 @@ html.kid main>footer{order:99}
 </div>
 
 <div id="tab-phonics" class="hidden">
+<div class="ph-game nozy" id="phGameBox"></div>
 <p class="small">短母音與常用子音發音練習(點按鈕聽發音)。</p>
 <h3>短母音 (Short Vowels)</h3>
 <div class="phonics" id="pVowel"></div>
@@ -1394,6 +1429,7 @@ html.kid main>footer{order:99}
 <option value="hand">E. 手寫英文填答</option>
 </select>
 <div class="diff-row" id="diffRow"></div>
+<div style="text-align:center;margin:4px 0"><button type="button" class="syl-btn nozy" onclick="toggleSyl()" style="padding:5px 12px;font-size:13px;background:var(--btn2);color:var(--btn2-text)">🔤 音節切分:關</button></div>
 <div id="game">
 <div class="stats">
 <div class="stat">👾 怪獸<b id="monster">森林史萊姆</b></div>
@@ -1542,7 +1578,7 @@ html.kid main>footer{order:99}
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
 <div id="updBar" class="nozy">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v40</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v41</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -1564,7 +1600,7 @@ html.kid main>footer{order:99}
 
 <script>
 /* ==================== 帳號系統 ==================== */
-const PROFILE_KEYS=['wh_mem','wh_bank_v1','wh_bank_v2','wh_zh','wh_autoNext','wh_focusLog','wh_focusCfg','wh_focusSeed','wh_today','wh_todayOnly','wh_zy','wh_words','wh_review','wh_unlocked','wh_score','wh_coins','wh_bestiary','wh_badges','wh_inv','wh_stats','wh_daily','wh_streak','wh_parts','wh_built','wh_puzzleGot','wh_puzzleDone','wh_pet','wh_grade1_seeded_v2','wh_rushRec','wh_mathRec','wh_avatar','wh_storyRead','wh_kidCfg','wh_kidDay','wh_exam','wh_mathSr','wh_pets','wh_cnt','wh_est','wh_prize','wh_wrong','wh_chest','wh_mathRush'];
+const PROFILE_KEYS=['wh_mem','wh_bank_v1','wh_bank_v2','wh_zh','wh_autoNext','wh_focusLog','wh_focusCfg','wh_focusSeed','wh_today','wh_todayOnly','wh_zy','wh_words','wh_review','wh_unlocked','wh_score','wh_coins','wh_bestiary','wh_badges','wh_inv','wh_stats','wh_daily','wh_streak','wh_parts','wh_built','wh_puzzleGot','wh_puzzleDone','wh_pet','wh_grade1_seeded_v2','wh_rushRec','wh_mathRec','wh_avatar','wh_storyRead','wh_kidCfg','wh_kidDay','wh_exam','wh_mathSr','wh_pets','wh_cnt','wh_est','wh_prize','wh_wrong','wh_chest','wh_mathRush','wh_equip'];
 let profiles=JSON.parse(localStorage.getItem("wh_profiles")||'null');
 if(!profiles){profiles={list:[{id:"default",name:"小勇者",emoji:"🧒"}]};localStorage.setItem("wh_profiles",JSON.stringify(profiles));}
 let currentProfile=localStorage.getItem("wh_current_profile")||"default";
@@ -3618,6 +3654,81 @@ function lcGoLevel(n){
 }
 function rebuildDeck(){lcCatFill();deck=filterWords();deckIdx=0;showCard();lcLvNote();}
 function shuffleDeck(){for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}deckIdx=0;showCard();}
+/* ==================== 🔤 英文音節切分 (Syllable Breakdown) ==================== */
+let sylOn=localStorage.getItem("wh_syl")==="1";
+const SYL_DICT={
+ apple:"ap·ple",banana:"ba·na·na",orange:"or·ange",elephant:"el·e·phant",computer:"com·pu·ter",
+ umbrella:"um·brel·la",watermelon:"wa·ter·mel·on",butterfly:"but·ter·fly",beautiful:"beau·ti·ful",
+ family:"fam·i·ly",library:"li·brar·y",chocolate:"choc·o·late",different:"dif·fer·ent",
+ interesting:"in·ter·est·ing",yesterday:"yes·ter·day",tomorrow:"to·mor·row",classroom:"class·room",
+ teacher:"teach·er",student:"stu·dent",morning:"morn·ing",afternoon:"af·ter·noon",evening:"eve·ning",
+ kitchen:"kitch·en",bedroom:"bed·room",homework:"home·work",basketball:"bas·ket·ball",
+ strawberry:"straw·ber·ry",hamburger:"ham·bur·ger",hospital:"hos·pi·tal",supermarket:"su·per·mar·ket",
+ animal:"an·i·mal",monkey:"mon·key",rabbit:"rab·bit",tiger:"ti·ger",pencil:"pen·cil",eraser:"e·ras·er",
+ ruler:"ru·ler",paper:"pa·per",window:"win·dow",table:"ta·ble",water:"wa·ter",mother:"moth·er",
+ father:"fa·ther",sister:"sis·ter",brother:"broth·er",grandma:"grand·ma",grandpa:"grand·pa",
+ happy:"hap·py",sunny:"sun·ny",rainy:"rain·y",cloudy:"cloud·y",windy:"wind·y",yellow:"yel·low",
+ purple:"pur·ple",seven:"sev·en",eleven:"e·lev·en",twelve:"twelve",thirteen:"thir·teen",
+ fourteen:"four·teen",fifteen:"fif·teen",twenty:"twen·ty",thirty:"thir·ty",hundred:"hun·dred",
+ hello:"hel·lo",goodbye:"good·bye",sorry:"sor·ry",welcome:"wel·come",birthday:"birth·day",
+ holiday:"hol·i·day",weekend:"week·end",monday:"Mon·day",tuesday:"Tues·day",wednesday:"Wednes·day",
+ thursday:"Thurs·day",friday:"Fri·day",saturday:"Sat·ur·day",sunday:"Sun·day",
+ doctor:"doc·tor",police:"po·lice",driver:"dri·ver",singer:"sing·er",farmer:"farm·er",
+ bicycle:"bi·cy·cle",scooter:"scoo·ter",airplane:"air·plane",station:"sta·tion",museum:"mu·se·um",
+ restaurant:"res·tau·rant",vegetable:"veg·e·ta·ble",pineapple:"pine·ap·ple",sandwich:"sand·wich",
+ noodles:"noo·dles",chicken:"chick·en",coffee:"cof·fee",pizza:"piz·za",cookie:"cook·ie",
+ sweater:"sweat·er",jacket:"jack·et",glasses:"glass·es",sneakers:"sneak·ers",trousers:"trou·sers",
+ baseball:"base·ball",football:"foot·ball",swimming:"swim·ming",drawing:"draw·ing",singing:"sing·ing",
+ dancing:"danc·ing",reading:"read·ing",writing:"writ·ing",running:"run·ning",jumping:"jump·ing"
+};
+function splitWordSyl(w){
+ const low=w.toLowerCase();
+ if(SYL_DICT[low])return SYL_DICT[low].split("·");
+ if(w.length<=3||!/[aeiouy]/i.test(w))return [w];
+ // 簡易自然發音音節切分規則（母音群之間切分）
+ const parts=[];
+ let cur="",i=0;
+ const isV=c=>/[aeiouy]/i.test(c);
+ while(i<w.length){
+  cur+=w[i];
+  if(isV(w[i])){
+   while(i+1<w.length&&isV(w[i+1])){i++;cur+=w[i];}
+   // 看後面還有幾個子音才到下一個母音
+   let cLen=0;while(i+1+cLen<w.length&&!isV(w[i+1+cLen]))cLen++;
+   const hasNextV=(i+1+cLen<w.length);
+   const rem=w.slice(i+1);
+   if(hasNextV&&!(rem.toLowerCase()==="e"||/^[bcdfghjklmnpqrstvwxz]e$/i.test(rem))){
+    const take=cLen>=2?Math.floor(cLen/2):0;
+    for(let k=0;k<take;k++){i++;cur+=w[i];}
+    parts.push(cur);cur="";
+   }
+  }
+  i++;
+ }
+ if(cur)parts.push(cur);
+ return parts.length?parts:[w];
+}
+function formatEnHTML(text){
+ if(!sylOn)return escapeHtml(text);
+ return String(text).split(/(\s+)/).map(tok=>{
+  if(!/^[A-Za-z]+$/.test(tok))return escapeHtml(tok);
+  const segs=splitWordSyl(tok);
+  if(segs.length<=1)return escapeHtml(tok);
+  return `<span class="syl-word">`+segs.map((s,idx)=>`<span class="syl-s${idx%2}">${escapeHtml(s)}</span>`).join(`<span class="syl-dot">·</span>`)+`</span>`;
+ }).join("");
+}
+function sylApply(){
+ document.querySelectorAll(".syl-btn").forEach(b=>{b.textContent=sylOn?"🔤 音節切分:開":"🔤 音節切分:關";});
+ try{showCard();}catch(e){}
+ try{renderMiniList();}catch(e){}
+ try{
+  if(current&&document.getElementById("mode").value==="en"){
+   const qEl=document.getElementById("question");
+   if(qEl&&qEl.textContent.includes("請選出:"))qEl.innerHTML="請選出: "+formatEnHTML(current.en)+" 的中文意思";
+  }
+ }catch(e){}
+}
+function toggleSyl(){sylOn=!sylOn;safeSet("wh_syl",sylOn?"1":"0");sylApply();}
 function showCard(){
  document.getElementById("flashcard").classList.remove("flipped");
  const cnt=document.getElementById("cardCount");
@@ -3625,7 +3736,7 @@ function showCard(){
  const w=deck[deckIdx];
  document.getElementById("cardEmoji").textContent=emojiFor(w.en);
  document.getElementById("cardEmoji2").textContent=emojiFor(w.en);
- document.getElementById("cardWord").textContent=w.en;
+ document.getElementById("cardWord").innerHTML=formatEnHTML(w.en);
  document.getElementById("cardZh").textContent=w.zh;
  document.getElementById("cardMeta").textContent=`${w.grade||1}年級・${w.category||"其他"}・第${w.level}關`;
  cnt.textContent=`${deckIdx+1} / ${deck.length}`;
@@ -3657,22 +3768,80 @@ async function playAbcAll(){
 function renderMiniList(){
  const box=document.getElementById("miniList");if(!box)return;
  const list=filterWords();
- box.innerHTML=list.length?list.map(w=>`<div class="wordrow"><span>${emojiFor(w.en)} <b>${escapeHtml(w.en)}</b> — ${escapeHtml(w.zh)}</span><button onclick="speakText('${w.en.replace(/'/g,"\\'")}')">🔊</button></div>`).join(""):'<p class="small">目前篩選沒有單字。</p>';
+ box.innerHTML=list.length?list.map(w=>`<div class="wordrow"><span>${emojiFor(w.en)} <b>${formatEnHTML(w.en)}</b> — ${escapeHtml(w.zh)}</span><button onclick="speakText('${w.en.replace(/'/g,"\\'")}')">🔊</button></div>`).join(""):'<p class="small">目前篩選沒有單字。</p>';
 }
 
-/* 自然發音 */
+/* 自然發音 + 子音／母音互動小遊戲 */
 const phonicsData={
  vowel:[["a","apple 🍎","ae"],["e","egg 🥚","eh"],["i","ink 🖋️","ih"],["o","octopus 🐙","ah"],["u","umbrella ☂️","uh"]],
  cons:[["b","ball ⚽"],["c","cat 🐱"],["d","dog 🐶"],["f","fish 🐟"],["g","goat 🐐"],["h","hat 🎩"],["j","jam 🍓"],["k","key 🔑"],["l","lion 🦁"],["m","moon 🌙"],["n","nest 🪺"],["p","pig 🐷"],["r","run 🏃"],["s","sun ☀️"],["t","toy 🧸"],["v","van 🚐"],["w","water 💧"],["y","yes ✅"],["z","zoo 🦓"]],
- blend:[["ch","chair"],["sh","shoe"],["th","three"],["ph","phone"],["wh","what"],["ck","duck"],["ng","sing"],["st","star"],["sp","spoon"],["tr","train"],["gr","green"],["bl","blue"]]
+ blend:[["ch","chair 🪑"],["sh","shoe 👟"],["th","three 3️⃣"],["ph","phone 📱"],["wh","what ❓"],["ck","duck 🦆"],["ng","sing 🎤"],["st","star ⭐"],["sp","spoon 🥄"],["tr","train 🚂"],["gr","green 🟢"],["bl","blue 🔵"]]
 };
+const PH_VOWEL_WORDS=[
+ {w:"cat",em:"🐱",v:"a",seg:["c","a","t"]},{w:"hat",em:"🎩",v:"a",seg:["h","a","t"]},{w:"bag",em:"🎒",v:"a",seg:["b","a","g"]},
+ {w:"bed",em:"🛏️",v:"e",seg:["b","e","d"]},{w:"pen",em:"🖊️",v:"e",seg:["p","e","n"]},{w:"red",em:"🔴",v:"e",seg:["r","e","d"]},
+ {w:"pig",em:"🐷",v:"i",seg:["p","i","g"]},{w:"fish",em:"🐟",v:"i",seg:["f","i","sh"]},{w:"milk",em:"🥛",v:"i",seg:["m","i","lk"]},
+ {w:"dog",em:"🐶",v:"o",seg:["d","o","g"]},{w:"box",em:"📦",v:"o",seg:["b","o","x"]},{w:"hot",em:"🔥",v:"o",seg:["h","o","t"]},
+ {w:"sun",em:"☀️",v:"u",seg:["s","u","n"]},{w:"bus",em:"🚌",v:"u",seg:["b","u","s"]},{w:"duck",em:"🦆",v:"u",seg:["d","u","ck"]}
+];
+let phG={mode:"cons",q:null,ok:0,streak:0,answered:false};
 function renderPhonics(){
  const v=document.getElementById("pVowel"),c=document.getElementById("pCons"),b=document.getElementById("pBlend");
- if(v.dataset.ready)return;
- v.innerHTML=phonicsData.vowel.map(x=>`<button onclick="speakText('${x[0]}... ${x[1].split(' ')[0]}')">${x[0]} — ${x[1]}</button>`).join("");
- c.innerHTML=phonicsData.cons.map(x=>`<button onclick="speakText('${x[0]}... ${x[1].split(' ')[0]}')">${x[0]} — ${x[1]}</button>`).join("");
- b.innerHTML=phonicsData.blend.map(x=>`<button onclick="speakText('${x[0]}... ${x[1]}')">${x[0]} — ${x[1]}</button>`).join("");
- v.dataset.ready=c.dataset.ready=b.dataset.ready="1";
+ if(!v.dataset.ready){
+  v.innerHTML=phonicsData.vowel.map(x=>`<button onclick="speakText('${x[0]}... ${x[1].split(' ')[0]}')">${x[0]} — ${x[1]}</button>`).join("");
+  c.innerHTML=phonicsData.cons.map(x=>`<button onclick="speakText('${x[0]}... ${x[1].split(' ')[0]}')">${x[0]} — ${x[1]}</button>`).join("");
+  b.innerHTML=phonicsData.blend.map(x=>`<button onclick="speakText('${x[0]}... ${x[1].split(' ')[0]}')">${x[0]} — ${x[1]}</button>`).join("");
+  v.dataset.ready=c.dataset.ready=b.dataset.ready="1";
+ }
+ if(!phG.q)phGameNext();
+ else phGameDraw();
+}
+function phGameSetMode(m){phG.mode=m;phG.streak=0;phGameNext();}
+function phGameNext(){
+ phG.answered=false;
+ if(phG.mode==="cons"){
+  const pool=[...phonicsData.cons,...phonicsData.blend.filter(x=>!["ck","ng"].includes(x[0]))];
+  const ans=pick(pool),word=ans[1].split(" ")[0],em=ans[1].split(" ")[1]||"🔊";
+  const others=shuffle(pool.filter(x=>x[0]!==ans[0])).slice(0,3);
+  phG.q={say:word,prompt:`${em} 聽一聽，這個字的<b>開頭子音</b>是哪一個？`,opts:shuffle([ans[0],...others.map(x=>x[0])]),ans:ans[0],reveal:`${ans[0]} — ${ans[1]}`};
+ }else if(phG.mode==="vowel"){
+  const it=pick(PH_VOWEL_WORDS);
+  phG.q={say:it.w,prompt:`${it.em} 聽一聽「<b>${it.w.replace(it.v,"_")}</b>」，中間的<b>短母音</b>是哪一個？`,opts:["a","e","i","o","u"],ans:it.v,reveal:`${it.w} (${it.seg.join(" · ")})`};
+ }else{
+  const it=pick(PH_VOWEL_WORDS);
+  const others=shuffle(PH_VOWEL_WORDS.filter(x=>x.w!==it.w)).slice(0,3);
+  phG.q={say:it.w,tiles:it.seg,prompt:`🧩 把音素拼起來唸唸看，是哪一個字？`,opts:shuffle([it,...others]).map(x=>`${x.em} ${x.w}`),ans:`${it.em} ${it.w}`,reveal:`${it.seg.join(" + ")} = ${it.em} ${it.w}`};
+ }
+ phGameDraw();
+ setTimeout(()=>{if(phG.q)speakText(phG.q.say);},200);
+}
+function phGameDraw(fbHtml){
+ const box=document.getElementById("phGameBox");if(!box||!phG.q)return;
+ const q=phG.q;
+ const mb=(m,t)=>`<button class="${phG.mode===m?"":"sec2"}" style="${phG.mode===m?"":"background:var(--btn2);color:var(--btn2-text)"}" onclick="phGameSetMode('${m}')">${t}</button>`;
+ box.innerHTML=`<div style="font-weight:bold;margin-bottom:6px">🎮 自然發音互動遊戲 <span class="small">（答對 ${phG.ok} 題｜🔥 連勝 ${phG.streak}）</span></div>
+  <div style="margin-bottom:8px">${mb("cons","👂 聽音找子音")}${mb("vowel","👂 聽音找短母音")}${mb("blend","🧩 拼讀組合")}</div>
+  <div style="font-size:18px;margin:6px 0">${q.prompt}</div>
+  ${q.tiles?`<div class="ph-tiles">${q.tiles.map(t=>`<span class="ph-tile">${escapeHtml(t)}</span>`).join("")}</div>`:""}
+  <div style="margin:6px 0"><button onclick="speakText(phG.q.say)">🔊 再聽一次</button> <button style="background:var(--btn2);color:var(--btn2-text)" onclick="sayEn(phG.q.say,0.6)">🐢 慢慢聽</button></div>
+  <div class="math-a" style="${q.opts.length===5?"grid-template-columns:repeat(5,1fr)":""}">${q.opts.map((o,i)=>`<button ${phG.answered?"disabled":""} onclick="phGamePick(${i},this)" style="font-size:22px">${escapeHtml(o)}</button>`).join("")}</div>
+  <div id="phFb" style="min-height:24px;margin:6px 0">${fbHtml||""}</div>
+  ${phG.answered?`<button class="go-next" onclick="phGameNext()">下一題 ➜</button>`:""}`;
+}
+function phGamePick(i,btn){
+ if(phG.answered||!phG.q)return;
+ const q=phG.q,ok=q.opts[i]===q.ans;
+ if(ok){
+  phG.answered=true;phG.ok++;phG.streak++;coins+=2;score+=5;petOnCorrect();save();
+  phGameDraw(`<span class="okt">🎉 答對了！<b>${escapeHtml(q.reveal)}</b> (+2 🪙)</span>`);
+  speakText(q.say);
+ }else{
+  phG.streak=0;petOnWrong();
+  if(btn){btn.disabled=true;btn.style.background="var(--ng)";}
+  const fb=document.getElementById("phFb");
+  if(fb)fb.innerHTML=`<span class="ngt">🤔 差一點！再聽一次想想看~</span>`;
+  speakText(q.say);
+ }
 }
 
 /* 字母拼排 */
@@ -4549,7 +4718,9 @@ function buffCalc(){
  Object.entries(rentBuilds).forEach(([id,v])=>{if((built[id]||0)>0)rent+=v;});
  const puzPct=(puzzleDone||[]).length*3;
  const petLootPct=pet&&pet.type&&petSkillKey(pet)==="loot"?(petIsLegend(pet)?20:12):0;
- return {xpPct:Math.min(70,xpPct),rent,dropPct:puzPct+petLootPct,puzPct,petLootPct};
+ const eqSets=typeof equipSetCounts==="function"?equipSetCounts():{forest:0,flame:0,star:0};
+ const eqDrop=eqSets.forest>=4?10:0,eqXp=eqSets.star>=4?20:0;
+ return {xpPct:Math.min(90,xpPct+eqXp),rent,dropPct:puzPct+petLootPct+eqDrop,puzPct,petLootPct};
 }
 function claimBuildRent(){
  const b=buffCalc();if(!b.rent)return;
@@ -5015,7 +5186,7 @@ function nextQuestion(){
  if(wrong.length&&Math.random()<0.4)current=pickWeightedWord(wrong);
  else current=pickWeightedWord(pool);
  let mode=document.getElementById("mode").value;
- if(mode==="en"){document.getElementById("question").textContent="請選出:"+current.en+" 的中文意思";choices("zh");}
+ if(mode==="en"){document.getElementById("question").innerHTML="請選出: "+formatEnHTML(current.en)+" 的中文意思";choices("zh");}
  else if(mode==="zh"){document.getElementById("question").textContent="「"+current.zh+"」的英文是?";choices("en");}
  else if(mode==="listen"){
   document.getElementById("question").textContent="🔊 聽發音選英文!";
@@ -7312,7 +7483,10 @@ function wItem(slot,id){
  const v=slot==="body"&&GENDER_BODY[it.id]&&GENDER_BODY[it.id][g];
  return v?{...it,em:v}:it;
 }
-function heroFig(){return wItem("acc",avatar.acc).em+wItem("body",avatar.body).em+wItem("weapon",avatar.weapon).em;}
+function heroFig(){
+ const beast=typeof equipHiddenBeast==="function"?equipHiddenBeast():null;
+ return wItem("acc",avatar.acc).em+wItem("body",avatar.body).em+wItem("weapon",avatar.weapon).em+(beast?beast.em:"");
+}
 function renderWardrobe(){
  const fig=heroFig();
  document.getElementById("heroFigBig").textContent=fig;
@@ -10610,15 +10784,238 @@ function chestOpen(useKey){
  sfx("win");saveChest();save();renderChest();renderWardrobe();
  niceAlert(body,{icon,title,ok:"太棒了！"});
 }
+/* ==================== ⚔️ 勇者等級晉升 & 全身 8 格裝備強化／進階／套裝神獸 ==================== */
+const HERO_RANKS=[
+ {lv:1,em:"🥉",nm:"見習勇者"},
+ {lv:5,em:"⚔️",nm:"鐵劍戰士"},
+ {lv:10,em:"🛡️",nm:"銀甲騎士"},
+ {lv:18,em:"🌟",nm:"黃金聖騎"},
+ {lv:28,em:"👑",nm:"傳說勇者"},
+ {lv:40,em:"🌌",nm:"知識之王"}
+];
+function heroLevelInfo(){
+ const sc=Math.max(0,Number(score)||0);
+ const lv=Math.floor(Math.sqrt(sc/25))+1;
+ const curBase=(lv-1)*(lv-1)*25,nextBase=lv*lv*25;
+ const pct=Math.min(100,Math.round((sc-curBase)*100/Math.max(1,nextBase-curBase)));
+ let rank=HERO_RANKS[0];
+ HERO_RANKS.forEach(r=>{if(lv>=r.lv)rank=r;});
+ return {lv,rank,pct,sc,need:nextBase-sc};
+}
+const EQUIP_SLOTS=[
+ {id:"head",em:"🎩",nm:"頭部"},
+ {id:"neck",em:"📿",nm:"項鍊"},
+ {id:"armor",em:"👕",nm:"衣服"},
+ {id:"pants",em:"👖",nm:"褲子"},
+ {id:"weapon",em:"⚔️",nm:"武器"},
+ {id:"wrist",em:"⌚",nm:"手腕"},
+ {id:"ring",em:"💍",nm:"戒指"},
+ {id:"cape",em:"🧥",nm:"披風"}
+];
+const EQUIP_TIERS=[
+ {nm:"普通",cls:"eq-t0",mul:1},
+ {nm:"精良",cls:"eq-t1",mul:1.5},
+ {nm:"史詩",cls:"eq-t2",mul:2.2},
+ {nm:"傳說",cls:"eq-t3",mul:3.2}
+];
+const EQUIP_SETS={
+ forest:{nm:"🌲 森林遊俠套裝",b4:"零件與拼圖掉落率 +10%",beast:{em:"🦌",nm:"森林聖鹿",ds:"全套 8 件召喚！答題額外金幣與掉寶幸運加持"}},
+ flame:{nm:"🔥 烈焰騎士套裝",b4:"總戰力 +30・連擊更猛",beast:{em:"🐦‍🔥",nm:"不死鳳凰",ds:"全套 8 件召喚！浴火展翅陪你征戰各科魔王"}},
+ star:{nm:"🌟 星光法師套裝",b4:"寵物經驗 +20%・總戰力 +60",beast:{em:"🦄",nm:"星辰天馬",ds:"全套 8 件召喚！終極傳說神獸降臨陪你冒險"}}
+};
+const EQUIP_DB=[
+ // 🌲 森林遊俠套裝（入門～中階，消耗基礎零件）
+ {id:"f_head",slot:"head",set:"forest",em:"🧢",nm:"森綠獵帽",pr:80,need:{wood:2},pwr:8},
+ {id:"f_neck",slot:"neck",set:"forest",em:"🍀",nm:"四葉草項鍊",pr:90,need:{wood:2,stone:1},pwr:9},
+ {id:"f_armor",slot:"armor",set:"forest",em:"🦺",nm:"遊俠皮甲",pr:110,need:{wood:3,brick:1},pwr:12},
+ {id:"f_pants",slot:"pants",set:"forest",em:"👖",nm:"敏捷長褲",pr:100,need:{wood:2,screw:2},pwr:10},
+ {id:"f_weapon",slot:"weapon",set:"forest",em:"🏹",nm:"精靈長弓",pr:130,need:{wood:3,gear:2},pwr:15},
+ {id:"f_wrist",slot:"wrist",set:"forest",em:"🪢",nm:"藤蔓護腕",pr:85,need:{wood:2,screw:1},pwr:8},
+ {id:"f_ring",slot:"ring",set:"forest",em:"💚",nm:"翡翠指環",pr:120,need:{stone:2,crystal:1},pwr:11},
+ {id:"f_cape",slot:"cape",set:"forest",em:"🍃",nm:"落葉披風",pr:115,need:{wood:2,flag:1},pwr:11},
+ // 🔥 烈焰騎士套裝（中～高階，消耗磚石/引擎/齒輪）
+ {id:"r_head",slot:"head",set:"flame",em:"⛑️",nm:"赤炎頭盔",pr:180,need:{stone:3,brick:2},pwr:18},
+ {id:"r_neck",slot:"neck",set:"flame",em:"🔥",nm:"火核項鍊",pr:200,need:{stone:2,crystal:1},pwr:20},
+ {id:"r_armor",slot:"armor",set:"flame",em:"🛡️",nm:"熔岩鎧甲",pr:240,need:{brick:4,stone:3},pwr:25},
+ {id:"r_pants",slot:"pants",set:"flame",em:"🥾",nm:"戰焰護腿",pr:210,need:{brick:3,gear:2},pwr:21},
+ {id:"r_weapon",slot:"weapon",set:"flame",em:"🗡️",nm:"烈焰大劍",pr:280,need:{stone:4,engine:1,crystal:1},pwr:30},
+ {id:"r_wrist",slot:"wrist",set:"flame",em:"🥊",nm:"赤鋼護腕",pr:190,need:{gear:3,screw:3},pwr:19},
+ {id:"r_ring",slot:"ring",set:"flame",em:"❤️‍🔥",nm:"炎龍戒指",pr:230,need:{crystal:1,stone:3},pwr:22},
+ {id:"r_cape",slot:"cape",set:"flame",em:"🧣",nm:"紅蓮披風",pr:220,need:{flag:2,wing:1},pwr:22},
+ // 🌟 星光法師套裝（終極套裝，消耗水晶/翅膀/引擎）
+ {id:"s_head",slot:"head",set:"star",em:"👑",nm:"星冠頭飾",pr:340,need:{crystal:2,flag:2},pwr:34},
+ {id:"s_neck",slot:"neck",set:"star",em:"🔮",nm:"星河項鍊",pr:360,need:{crystal:2,gear:3},pwr:36},
+ {id:"s_armor",slot:"armor",set:"star",em:"👘",nm:"銀河法袍",pr:420,need:{crystal:2,wing:2,flag:2},pwr:44},
+ {id:"s_pants",slot:"pants",set:"star",em:"🩳",nm:"流星長褲",pr:350,need:{crystal:1,engine:2,screw:4},pwr:35},
+ {id:"s_weapon",slot:"weapon",set:"star",em:"🪄",nm:"蒼穹魔杖",pr:480,need:{crystal:3,engine:2,wing:1},pwr:52},
+ {id:"s_wrist",slot:"wrist",set:"star",em:"⌚",nm:"星辰手環",pr:330,need:{crystal:1,gear:4,screw:3},pwr:33},
+ {id:"s_ring",slot:"ring",set:"star",em:"💎",nm:"永恆星戒",pr:400,need:{crystal:3,stone:3},pwr:42},
+ {id:"s_cape",slot:"cape",set:"star",em:"🌌",nm:"星幕披風",pr:380,need:{wing:2,crystal:2,flag:2},pwr:40}
+];
+let equipData=(()=>{
+ try{
+  const o=JSON.parse(localStorage.getItem("wh_equip")||"null");
+  if(o&&typeof o==="object")return Object.assign({owned:{},worn:{}},o);
+ }catch(e){}
+ return {owned:{},worn:{}};
+})();
+let equipSelSlot="weapon";
+function saveEquip(){safeSet("wh_equip",JSON.stringify(equipData));}
+function equipItemPwr(it,st){
+ const t=EQUIP_TIERS[st.tier||0]||EQUIP_TIERS[0];
+ return Math.round(it.pwr*t.mul*(1+(st.lv||0)*0.15));
+}
+function equipSetCounts(){
+ const c={forest:0,flame:0,star:0};
+ Object.values(equipData.worn||{}).forEach(id=>{
+  const it=EQUIP_DB.find(x=>x.id===id);
+  if(it&&c[it.set]!==undefined)c[it.set]++;
+ });
+ return c;
+}
+function equipHiddenBeast(){
+ const c=equipSetCounts();
+ for(const k of ["star","flame","forest"])if(c[k]>=8)return EQUIP_SETS[k].beast;
+ return null;
+}
+function equipTotalPwr(){
+ const hi=heroLevelInfo(),c=equipSetCounts();
+ let pwr=hi.lv*10;
+ Object.values(equipData.worn||{}).forEach(id=>{
+  const it=EQUIP_DB.find(x=>x.id===id),st=equipData.owned[id];
+  if(it&&st)pwr+=equipItemPwr(it,st);
+ });
+ if(c.flame>=4)pwr+=30;
+ if(c.star>=4)pwr+=60;
+ if(equipHiddenBeast())pwr+=100;
+ return pwr;
+}
+function equipSelectSlot(sl){equipSelSlot=sl;renderEquipUI();}
+function equipHasNeed(need){return Object.entries(need||{}).every(([k,v])=>(parts[k]||0)>=v);}
+function equipNeedStr(need){return Object.entries(need||{}).map(([k,v])=>`${PARTS[k]?.em||k}×${v}(${parts[k]||0})`).join(" ");}
+async function equipCraft(id){
+ const it=EQUIP_DB.find(x=>x.id===id);if(!it||equipData.owned[id])return;
+ if(coins<it.pr)return niceAlert(`金幣不夠喔！還差 ${it.pr-coins} 🪙`,{icon:"🪙"});
+ if(!equipHasNeed(it.need))return niceAlert(`零件材料不夠喔！\n需要：${equipNeedStr(it.need)}`,{icon:"🔧"});
+ if(!await niceConfirm(`打造【${it.em} ${it.nm}】？\n消耗：${it.pr} 🪙 ＋ ${equipNeedStr(it.need)}`,{icon:it.em,ok:"🔨 打造"}))return;
+ coins-=it.pr;
+ Object.entries(it.need).forEach(([k,v])=>{parts[k]-=v;if(parts[k]<=0)delete parts[k];});
+ equipData.owned[id]={lv:0,tier:0};
+ equipData.worn[it.slot]=id;
+ sfx("win");saveEquip();save();renderEquipUI();renderWardrobe();
+ const beast=equipHiddenBeast();
+ showDrop(beast?`🌟 打造並穿滿全套！召喚隱藏神獸 ${beast.em} ${beast.nm}！`:`🔨 打造成功並已穿上 ${it.em} ${it.nm}！`);
+}
+function equipWear(id){
+ const it=EQUIP_DB.find(x=>x.id===id);if(!it||!equipData.owned[id])return;
+ if(equipData.worn[it.slot]===id){delete equipData.worn[it.slot];}
+ else{equipData.worn[it.slot]=id;sfx("ok",2);}
+ saveEquip();save();renderEquipUI();renderWardrobe();
+}
+function equipUpgradeCost(st){
+ const lv=st.lv||0;
+ return {coins:60+lv*40,need:{gear:1+Math.floor(lv/2),screw:1+Math.floor(lv/2)}};
+}
+function equipAdvanceCost(st){
+ const t=st.tier||0;
+ return {coins:200+t*150,need:{crystal:1+t,engine:1}};
+}
+async function equipUpgrade(id){
+ const it=EQUIP_DB.find(x=>x.id===id),st=equipData.owned[id];if(!it||!st)return;
+ if((st.lv||0)>=5)return niceAlert("已強化到 +5 滿級！可以按「✨ 進階合成」提升品質！",{icon:"✨"});
+ const cost=equipUpgradeCost(st);
+ if(coins<cost.coins)return niceAlert(`金幣不夠喔！強化需要 ${cost.coins} 🪙`,{icon:"🪙"});
+ if(!equipHasNeed(cost.need))return niceAlert(`零件不夠喔！需要：${equipNeedStr(cost.need)}`,{icon:"🔧"});
+ coins-=cost.coins;
+ Object.entries(cost.need).forEach(([k,v])=>{parts[k]-=v;if(parts[k]<=0)delete parts[k];});
+ st.lv=(st.lv||0)+1;
+ sfx("ok",st.lv+1);saveEquip();save();renderEquipUI();
+ showDrop(`🔨 ${it.nm} 強化成功！目前 +${st.lv}`);
+}
+async function equipAdvance(id){
+ const it=EQUIP_DB.find(x=>x.id===id),st=equipData.owned[id];if(!it||!st)return;
+ if((st.lv||0)<5)return niceAlert("請先將裝備強化到 +5 才能進階合成！",{icon:"🔨"});
+ if((st.tier||0)>=3)return niceAlert("這件裝備已經是最高品質【傳說】了！",{icon:"👑"});
+ const cost=equipAdvanceCost(st),nextT=EQUIP_TIERS[(st.tier||0)+1];
+ if(coins<cost.coins)return niceAlert(`金幣不夠喔！進階需要 ${cost.coins} 🪙`,{icon:"🪙"});
+ if(!equipHasNeed(cost.need))return niceAlert(`稀有零件不夠喔！需要：${equipNeedStr(cost.need)}`,{icon:"💎"});
+ if(!await niceConfirm(`把【${it.em} ${it.nm} +5】進階合成為【${nextT.nm}】品質？\n消耗：${cost.coins} 🪙 ＋ ${equipNeedStr(cost.need)}`,{icon:"✨",ok:"✨ 進階合成"}))return;
+ coins-=cost.coins;
+ Object.entries(cost.need).forEach(([k,v])=>{parts[k]-=v;if(parts[k]<=0)delete parts[k];});
+ st.tier=(st.tier||0)+1;st.lv=0;
+ sfx("win");saveEquip();save();renderEquipUI();
+ showDrop(`✨ 進階成功！${it.nm} 晉升為【${nextT.nm}】品質！`);
+}
+function renderEquipUI(){
+ const doll=document.getElementById("heroPaperDoll"),panel=document.getElementById("equipSlotPanel");
+ if(!doll||!panel)return;
+ const hi=heroLevelInfo(),pwr=equipTotalPwr(),sc=equipSetCounts(),beast=equipHiddenBeast();
+ const slotBtn=sl=>{
+  const wid=equipData.worn[sl.id],it=wid?EQUIP_DB.find(x=>x.id===wid):null,st=wid?equipData.owned[wid]:null;
+  const tCls=st?EQUIP_TIERS[st.tier||0].cls:"eq-t0";
+  const tNm=st?EQUIP_TIERS[st.tier||0].nm:"";
+  return `<button type="button" class="pdoll-slot ${tCls} ${equipSelSlot===sl.id?"on":""}" onclick="equipSelectSlot('${sl.id}')">
+   <span class="se">${it?it.em:sl.em}</span>
+   <span class="si"><div class="sn">${sl.nm}${it?`：${it.nm}`:""}</div><div class="sm">${it?`${tNm}${st.lv?` +${st.lv}`:""}・戰力${equipItemPwr(it,st)}`:"尚未裝備（點此打造）"}</div></span>
+  </button>`;
+ };
+ const left4=EQUIP_SLOTS.slice(0,4).map(slotBtn).join("");
+ const right4=EQUIP_SLOTS.slice(4,8).map(slotBtn).join("");
+ const setLines=Object.entries(EQUIP_SETS).map(([k,v])=>{
+  const n=sc[k]||0;
+  return `<span class="eq-badge">${v.nm.split(" ")[0]} ${n}/8${n>=8?` ✨${v.beast.em}`:n>=4?" ✅4件":""}</span>`;
+ }).join(" ");
+ doll.innerHTML=`<div class="pdoll-wrap">
+  <div class="pdoll-col">${left4}</div>
+  <div class="pdoll-mid">
+   <div style="font-weight:bold;color:var(--accent)">${hi.rank.em} ${hi.rank.nm} ・ Lv ${hi.lv}</div>
+   <div class="pdoll-fig">${heroFig()}</div>
+   <div style="font-size:14px;font-weight:bold">⚔️ 總戰力：${pwr}</div>
+   <div class="hbar" style="margin:5px 10px"><div style="width:${hi.pct}%"></div></div>
+   <div class="small">距 Lv ${hi.lv+1} 還差 ${hi.need} 分</div>
+   ${beast?`<div class="pdoll-beast">✨ 隱藏神獸出戰：${beast.em} ${beast.nm}</div>`:`<div class="small" style="margin-top:4px">穿滿任一套裝 8 件可召喚隱藏神獸！</div>`}
+   <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${setLines}</div>
+  </div>
+  <div class="pdoll-col">${right4}</div>
+ </div>`;
+ const curSl=EQUIP_SLOTS.find(x=>x.id===equipSelSlot)||EQUIP_SLOTS[0];
+ const items=EQUIP_DB.filter(x=>x.slot===curSl.id);
+ panel.innerHTML=`<h3>${curSl.em} ${curSl.nm}裝備（點左／右裝備格切換部位）</h3>
+  <div class="eq-list">${items.map(it=>{
+   const st=equipData.owned[it.id],worn=equipData.worn[it.slot]===it.id;
+   const t=st?EQUIP_TIERS[st.tier||0]:EQUIP_TIERS[0];
+   const setInfo=EQUIP_SETS[it.set];
+   if(!st){
+    const can=coins>=it.pr&&equipHasNeed(it.need);
+    return `<div class="eq-card eq-t0">
+     <div class="eh"><span class="ee">${it.em}</span><div><b>${it.nm}</b><div class="small">${setInfo.nm}・基礎戰力 ${it.pwr}</div></div></div>
+     <div class="small">打造：🪙 ${it.pr} ＋ ${equipNeedStr(it.need)}</div>
+     <button onclick="equipCraft('${it.id}')" ${can?"":"style='opacity:.75'"}>🔨 打造並裝備</button>
+    </div>`;
+   }
+   const up=equipUpgradeCost(st),adv=equipAdvanceCost(st);
+   return `<div class="eq-card ${t.cls}">
+    <div class="eh"><span class="ee">${it.em}</span><div><b>${it.nm} <span class="eq-badge">${t.nm}${st.lv?` +${st.lv}`:""}</span></b><div class="small">${setInfo.nm}・戰力 <b>${equipItemPwr(it,st)}</b></div></div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">
+     <button onclick="equipWear('${it.id}')" style="margin:0;padding:6px 10px;font-size:13px">${worn?"✅ 裝備中(脫下)":"👕 穿上"}</button>
+     ${(st.lv||0)<5?`<button onclick="equipUpgrade('${it.id}')" style="margin:0;padding:6px 10px;font-size:13px;background:var(--btn2);color:var(--btn2-text)">🔨 強化 (🪙${up.coins} ${equipNeedStr(up.need)})</button>`
+      :(st.tier||0)<3?`<button onclick="equipAdvance('${it.id}')" style="margin:0;padding:6px 10px;font-size:13px">✨ 進階${EQUIP_TIERS[st.tier+1].nm} (🪙${adv.coins} ${equipNeedStr(adv.need)})</button>`
+      :`<button disabled style="margin:0;padding:6px 10px;font-size:13px">👑 傳說滿階</button>`}
+    </div>
+   </div>`;
+  }).join("")}</div>`;
+}
 const _origRender=render;
 render=function(){
  _origRender();
  try{renderChest();}catch(e){}
+ try{renderEquipUI();}catch(e){}
  const eu=document.getElementById("enUltSlot");if(eu)eu.innerHTML=petUltBtnHTML("en");
 };
 
 render();
 sfxApply();
+sylApply();
 maRushRenderBest();
 applyGentle();
 ["wordGrade","todayGrade"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=String(childGrade());});
