@@ -750,6 +750,19 @@ button.go-next::before{content:"👉 "}
 .ph-game{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:12px;margin:8px 0 14px;text-align:center}
 .ph-tiles{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}
 .ph-tile{display:inline-block;padding:8px 14px;border-radius:10px;background:var(--panel);border:2px solid var(--btn);font-size:26px;font-weight:bold}
+/* 🍽️ 數學評量圖形題專用樣式 */
+.mv-plates{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:8px 0}
+.mv-plate{background:var(--panel);border:3px solid var(--accent);border-radius:50%/40%;padding:12px 16px;min-width:130px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mv-plate .mi{font-size:22px;line-height:1.25;letter-spacing:2px;max-width:120px;word-break:break-all}
+.mv-plate .ml{font-size:13px;font-weight:bold;color:var(--accent);margin-top:4px}
+.mv-queue{display:flex;justify-content:center;align-items:flex-end;gap:6px;flex-wrap:wrap;background:var(--card);border:2px solid var(--border);border-radius:14px;padding:10px 8px;margin:8px 0}
+.mv-qitem{display:flex;flex-direction:column;align-items:center;min-width:42px}
+.mv-qitem .qe{font-size:32px;line-height:1.1}
+.mv-qitem .qn{font-size:11px;color:var(--muted)}
+.mv-shelf{display:inline-flex;flex-direction:column;border:3px solid var(--accent);border-radius:12px;background:var(--panel);overflow:hidden;min-width:140px;margin:6px auto}
+.mv-srow{border-bottom:2px solid var(--border);padding:6px 14px;font-size:28px;text-align:center}
+.mv-srow:last-child{border-bottom:0}
+.mv-svg{max-width:100%;height:auto;background:var(--panel);border:2px solid var(--border);border-radius:14px;padding:6px;margin:6px auto;display:block}
 .ocr-chips button{margin:0;padding:6px 10px;font-size:16px;background:var(--card2);color:var(--muted);border:2px dashed var(--border);border-radius:10px;text-decoration:line-through}
 .ocr-chips button.on{background:var(--card);color:var(--text);border:2px solid var(--btn);text-decoration:none}
 .ocr-chips button small{font-weight:normal;opacity:.7}
@@ -1578,7 +1591,7 @@ html.kid main>footer{order:99}
 <div id="focus"><div class="fs-top" id="fsTop"></div><div class="fs-body" id="fsBody"></div></div>
 <div id="bossArena" class="nozy"></div>
 <div id="updBar" class="nozy">🆕 有新版本了!<button onclick="location.reload()">馬上更新</button></div>
-<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v41</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
+<footer>Word Hero 英文勇者學習冒險 © 2026 版權所有・禁止轉載・<span id="appVer">版本 v42</span><br><button class="pz-mini" onclick="aboutShow()">ℹ️ 關於・版權聲明</button></footer>
 <section class="panel nozy" id="sec-parent">
 <h2>👨‍👩‍👧 家長專區</h2>
 <div class="plock-card nozy">🔒 <b>家長專區</b><br><span class="small">孩子的設定、今天的任務內容、配色、家長鎖都在這裡。</span><br><button onclick="parentGate()">🔓 家長解鎖</button></div>
@@ -7105,13 +7118,192 @@ const MATH_MORE=[
  {id:"g6solve2",g:6,sem:2,em:"🧠",nm:"怎樣解題(二)",gen:genSolve6b},
  {id:"g6prism",g:6,sem:2,em:"🛢️",nm:"角柱與圓柱",gen:genPrism6}
 ];
+/* ==================== 🍽️ 數學多元圖形題（分合盤子・組合圖形・動物排隊・上下左右） ==================== */
+function genPlateSplit(){
+ const fruits=[["🍎","蘋果"],["🍊","橘子"],["🍓","草莓"],["🍪","餅乾"],["🍬","糖果"]];
+ const [em,nm]=pick(fruits);
+ const total=rand(5,10),left=rand(1,total-1),right=total-left;
+ const askLeft=Math.random()<.35;
+ const ans=askLeft?left:right;
+ const opts=new Set([ans]);
+ while(opts.size<4){const v=Math.max(0,ans+pick([-2,-1,1,2,3]));if(v<=total)opts.add(v);}
+ const plate=(who,n,hide)=>`<div class="mv-plate"><div class="mi">${hide?"<span style='font-size:32px;color:var(--accent)'>❓</span>":em.repeat(n)}</div><div class="ml">${who}</div></div>`;
+ return {
+  numeric:true,
+  html:`<div style="margin-bottom:4px"><span class="zh-qtag">🍽️ 盤子分與合</span></div>
+   <div>媽媽把 <b>${total}</b> 個${nm}分給哥哥和妹妹，<b>${askLeft?"哥哥":"妹妹"}</b>可以分到幾個？</div>
+   <div class="mv-plates">${plate("👦 哥哥",left,askLeft)}${plate("👧 妹妹",right,!askLeft)}</div>`,
+  say:`媽媽把${total}個${nm}分給哥哥和妹妹，${askLeft?"妹妹":"哥哥"}已經有${askLeft?right:left}個，${askLeft?"哥哥":"妹妹"}可以分到幾個？`,
+  opts:shuffle([...opts]).map(String),
+  ans:String(ans),
+  explain:`${total} 個分成 ${left} 個和 ${right} 個（${left} + ${right} = ${total}）！`
+ };
+}
+function genCompShape(){
+ // 4 組可愛 SVG 組合圖形，精確統計每種形狀數量！
+ const scenes=[
+  {
+   nm:"太陽公公",
+   counts:{sq:0,rect:0,tri:8,cir:1},
+   svg:`<svg class="mv-svg" width="220" height="170" viewBox="0 0 220 170">
+    <circle cx="110" cy="85" r="34" fill="#6fb3d2" stroke="#2c3e50" stroke-width="2.5"/>
+    <polygon points="110,16 98,42 122,42" fill="#7ec8e3" stroke="#2c3e50" stroke-width="2"/>
+    <polygon points="110,154 98,128 122,128" fill="#7ec8e3" stroke="#2c3e50" stroke-width="2"/>
+    <polygon points="41,85 67,73 67,97" fill="#7ec8e3" stroke="#2c3e50" stroke-width="2"/>
+    <polygon points="179,85 153,73 153,97" fill="#7ec8e3" stroke="#2c3e50" stroke-width="2"/>
+    <polygon points="62,37 84,48 73,63" fill="#7ec8e3" stroke="#2c3e50" stroke-width="2"/>
+    <polygon points="158,37 136,48 147,63" fill="#7ec8e3" stroke="#2c3e50" stroke-width="2"/>
+    <polygon points="62,133 84,122 73,107" fill="#7ec8e3" stroke="#2c3e50" stroke-width="2"/>
+    <polygon points="158,133 136,122 147,107" fill="#7ec8e3" stroke="#2c3e50" stroke-width="2"/>
+   </svg>`
+  },
+  {
+   nm:"小火箭房子",
+   counts:{sq:4,rect:1,tri:1,cir:0},
+   svg:`<svg class="mv-svg" width="220" height="170" viewBox="0 0 220 170">
+    <polygon points="110,14 78,56 142,56" fill="#7ec8e3" stroke="#2c3e50" stroke-width="2.5"/>
+    <rect x="92" y="64" width="36" height="92" fill="#4f98ca" stroke="#2c3e50" stroke-width="2.5"/>
+    <rect x="44" y="68" width="34" height="34" fill="#a2d5f2" stroke="#2c3e50" stroke-width="2.5"/>
+    <rect x="142" y="68" width="34" height="34" fill="#a2d5f2" stroke="#2c3e50" stroke-width="2.5"/>
+    <rect x="44" y="114" width="34" height="34" fill="#a2d5f2" stroke="#2c3e50" stroke-width="2.5"/>
+    <rect x="142" y="114" width="34" height="34" fill="#a2d5f2" stroke="#2c3e50" stroke-width="2.5"/>
+   </svg>`
+  },
+  {
+   nm:"可愛小花",
+   counts:{sq:0,rect:1,tri:2,cir:6},
+   svg:`<svg class="mv-svg" width="220" height="170" viewBox="0 0 220 170">
+    <rect x="103" y="92" width="14" height="68" fill="#52b788" stroke="#2c3e50" stroke-width="2.5"/>
+    <polygon points="103,146 68,128 84,158" fill="#74c69d" stroke="#2c3e50" stroke-width="2.5"/>
+    <polygon points="117,146 152,128 136,158" fill="#74c69d" stroke="#2c3e50" stroke-width="2.5"/>
+    <circle cx="110" cy="64" r="17" fill="#ffd166" stroke="#2c3e50" stroke-width="2.5"/>
+    <circle cx="110" cy="30" r="14" fill="#ff9f9f" stroke="#2c3e50" stroke-width="2"/>
+    <circle cx="142" cy="52" r="14" fill="#ff9f9f" stroke="#2c3e50" stroke-width="2"/>
+    <circle cx="132" cy="86" r="14" fill="#ff9f9f" stroke="#2c3e50" stroke-width="2"/>
+    <circle cx="88" cy="86" r="14" fill="#ff9f9f" stroke="#2c3e50" stroke-width="2"/>
+    <circle cx="78" cy="52" r="14" fill="#ff9f9f" stroke="#2c3e50" stroke-width="2"/>
+   </svg>`
+  },
+  {
+   nm:"幾何小火車",
+   counts:{sq:2,rect:2,tri:1,cir:3},
+   svg:`<svg class="mv-svg" width="260" height="150" viewBox="0 0 260 150">
+    <rect x="28" y="54" width="90" height="52" fill="#f4a261" stroke="#2c3e50" stroke-width="2.5"/>
+    <rect x="132" y="62" width="84" height="44" fill="#e9c46a" stroke="#2c3e50" stroke-width="2.5"/>
+    <rect x="44" y="22" width="32" height="32" fill="#2a9d8f" stroke="#2c3e50" stroke-width="2.5"/>
+    <rect x="158" y="30" width="32" height="32" fill="#2a9d8f" stroke="#2c3e50" stroke-width="2.5"/>
+    <polygon points="216,106 248,106 216,74" fill="#e76f51" stroke="#2c3e50" stroke-width="2.5"/>
+    <circle cx="56" cy="118" r="16" fill="#6fb3d2" stroke="#2c3e50" stroke-width="2.5"/>
+    <circle cx="102" cy="118" r="16" fill="#6fb3d2" stroke="#2c3e50" stroke-width="2.5"/>
+    <circle cx="174" cy="118" r="16" fill="#6fb3d2" stroke="#2c3e50" stroke-width="2.5"/>
+   </svg>`
+  }
+ ];
+ const sc=pick(scenes);
+ const names={sq:"正方形",rect:"長方形",tri:"三角形",cir:"圓形"};
+ const nonZero=Object.entries(sc.counts).filter(([,v])=>v>0);
+ const mode=Math.random();
+ if(mode<0.65){
+  const [k,ans]=pick(nonZero);
+  const opts=new Set([ans]);
+  while(opts.size<4){const v=Math.max(0,ans+pick([-2,-1,1,2,3]));opts.add(v);}
+  return {
+   numeric:true,
+   html:`<div style="margin-bottom:4px"><span class="zh-qtag">🔷 組合圖形數一數</span></div>${sc.svg}<div>數一數，這張「${sc.nm}」裡有幾個<b>${names[k]}</b>？</div>`,
+   say:`數一數，這張${sc.nm}裡面有幾個${names[k]}？`,
+   opts:shuffle([...opts]).map(String),
+   ans:String(ans),
+   explain:`仔細數一數，${names[k]}共有 ${ans} 個！`
+  };
+ }
+ // 問哪一種形狀數量最多
+ const sorted=nonZero.slice().sort((a,b)=>b[1]-a[1]);
+ const maxK=sorted[0][0];
+ return {
+  html:`<div style="margin-bottom:4px"><span class="zh-qtag">🔷 組合圖形比多少</span></div>${sc.svg}<div>這張「${sc.nm}」裡，<b>哪一種形狀</b>的數量最多？</div>`,
+  say:`這張${sc.nm}裡面，哪一種形狀的數量最多？`,
+  opts:shuffle(["sq","rect","tri","cir"]),
+  labels:names,
+  ans:maxK,
+  explain:`${names[maxK]}有 ${sc.counts[maxK]} 個，數量最多！`
+ };
+}
+function genAnimalQueue(){
+ const animals=[["🐭","小老鼠"],["🐘","大象"],["🐯","老虎"],["🐵","猴子"],["🐑","綿羊"],["🐰","兔子"],["🐷","小豬"],["🐻","小熊"],["🐶","小狗"]];
+ const n=rand(6,8);
+ const row=shuffle(animals).slice(0,n);
+ const idx=rand(1,n-2); // 避開最頭尾，前後題更好玩
+ const target=row[idx];
+ const qKind=pick(["total","nth","front","back"]);
+ const visual=`<div class="mv-queue"><div class="small" style="width:100%;text-align:left;margin-bottom:2px">⬅️ <b>第 1 個（前面）</b></div>`+
+  row.map(([em],i)=>`<div class="mv-qitem"><span class="qe">${em}</span><span class="qn">${i===0?"第1個":""}</span></div>`).join("")+`</div>`;
+ let prompt="",say="",ans=0,explain="";
+ if(qKind==="total"){
+  prompt=`全部有<b>幾隻</b>動物在排隊？`;say=`數一數，全部有幾隻動物在排隊？`;ans=n;explain=`從左數到右，全部共有 ${n} 隻動物！`;
+ }else if(qKind==="nth"){
+  prompt=`${target[0]} <b>${target[1]}</b> 排在<b>第幾個</b>？`;say=`從左邊數起，${target[1]}排在第幾個？`;ans=idx+1;explain=`從第 1 個開始數，${target[1]}排在第 ${idx+1} 個！`;
+ }else if(qKind==="front"){
+  prompt=`排在 ${target[0]} <b>${target[1]}前面</b>的有幾隻動物？`;say=`排在${target[1]}前面的有幾隻動物？`;ans=idx;explain=`${target[1]}排在第 ${idx+1} 個，所以前面有 ${idx} 隻動物！`;
+ }else{
+  const bk=n-1-idx;
+  prompt=`排在 ${target[0]} <b>${target[1]}後面</b>的有幾隻動物？`;say=`排在${target[1]}後面的有幾隻動物？`;ans=bk;explain=`全部 ${n} 隻，${target[1]}排在第 ${idx+1} 個，後面還有 ${bk} 隻！`;
+ }
+ const opts=new Set([ans]);
+ while(opts.size<4){const v=Math.max(1,ans+pick([-2,-1,1,2,3]));opts.add(v);}
+ return {
+  numeric:true,
+  html:`<div style="margin-bottom:4px"><span class="zh-qtag">🐾 動物排隊順序</span></div>${visual}<div>${prompt}</div>`,
+  say,opts:shuffle([...opts]).map(String),ans:String(ans),explain
+ };
+}
+function genShelfChair(){
+ if(Math.random()<.5){
+  // 🧁 甜點櫃子：從上往下數／從下往上數
+  const foods=shuffle([["🍩","甜甜圈"],["🍰","蛋糕"],["🧁","杯子蛋糕"],["🍔","漢堡"],["🍮","布丁"]]).slice(0,4);
+  const idx=rand(0,3),fromTop=Math.random()<.5;
+  const ans=fromTop?(idx+1):(4-idx);
+  const shelf=`<div style="display:flex;justify-content:center;align-items:center;gap:10px;margin:6px 0">
+   <div class="small">⬆️ 上<br><br><br><br>⬇️ 下</div>
+   <div class="mv-shelf">${foods.map(([em])=>`<div class="mv-srow">${em}</div>`).join("")}</div>
+  </div>`;
+  return {
+   numeric:true,
+   html:`<div style="margin-bottom:4px"><span class="zh-qtag">🧁 上下順序數一數</span></div>${shelf}<div>${foods[idx][0]} <b>${foods[idx][1]}</b> 是從<b>${fromTop?"上往下數":"下往上數"}</b>的第幾個？</div>`,
+   say:`${foods[idx][1]}是從${fromTop?"上往下數":"下往上數"}的第幾個？`,
+   opts:["1","2","3","4"],
+   ans:String(ans),
+   explain:`從${fromTop?"最上面":"最下面"}當第 1 個開始數，${foods[idx][1]}是第 ${ans} 個！`
+  };
+ }
+ // 🪑 一排椅子：左邊／右邊數起第幾張沒有人坐
+ const total=rand(5,6),emptyIdx=rand(0,total-1),fromRight=Math.random()<.5;
+ const kids=["👧","👦","🧒","👧","👦","🧒"];
+ const ans=fromRight?(total-emptyIdx):(emptyIdx+1);
+ const row=`<div class="mv-queue"><div style="width:100%;display:flex;justify-content:space-between;font-size:12px;color:var(--accent);font-weight:bold"><span>⬅️ 左邊</span><span>右邊 ➡️</span></div>`+
+  Array.from({length:total},(_,i)=>`<div class="mv-qitem"><span class="qe">${i===emptyIdx?"🪑":kids[i]}</span><span class="qn">${i===emptyIdx?"空椅":"有人"}</span></div>`).join("")+`</div>`;
+ const opts=new Set([ans]);
+ while(opts.size<4){const v=rand(1,total);opts.add(v);}
+ return {
+  numeric:true,
+  html:`<div style="margin-bottom:4px"><span class="zh-qtag">🪑 左右座位數一數</span></div>${row}<div>從<b>${fromRight?"右邊":"左邊"}</b>數起，第幾張椅子沒有人坐？</div>`,
+  say:`從${fromRight?"右邊":"左邊"}數起，第幾張椅子沒有人坐？`,
+  opts:shuffle([...opts]).map(String),
+  ans:String(ans),
+  explain:`從${fromRight?"右邊":"左邊"}第 1 張開始數，空椅子在第 ${ans} 張！`
+ };
+}
+
 const MATH_UNITS=[
  {id:"count10",sem:1,em:"🍎",nm:"數一數 1~10",gen:genCount10},
  {id:"cmp10",sem:1,em:"⚖️",nm:"比大小",gen:genCmp10},
+ {id:"plate",sem:1,em:"🍽️",nm:"盤子分與合",gen:genPlateSplit},
  {id:"add10",sem:1,em:"➕",nm:"10 以內加法",gen:()=>genAdd(10)},
  {id:"sub10",sem:1,em:"➖",nm:"10 以內減法",gen:()=>genSub(10)},
  {id:"make10",sem:1,em:"🔟",nm:"10 的合成分解",gen:genMake10},
  {id:"shape",sem:1,em:"🔺",nm:"認識形狀",gen:genShape},
+ {id:"compShape",sem:1,em:"🔷",nm:"組合圖形數一數",gen:genCompShape},
+ {id:"queue",sem:1,em:"🐾",nm:"動物排隊順序",gen:genAnimalQueue},
+ {id:"posGrid",sem:1,em:"🧁",nm:"上下左右數一數",gen:genShelfChair},
  {id:"long",sem:1,em:"📏",nm:"比長短",gen:genLong},
  {id:"seq20",sem:2,em:"🔢",nm:"20 以內的數",gen:genSeq20},
  {id:"add20",sem:2,em:"➕",nm:"20 以內加法",gen:()=>genAdd(20)},
@@ -7761,15 +7953,18 @@ const OCR_STOP=new Set("a an the of to in on at is are am be it and or for with 
 let ocrSt=null;
 function ocrOpen(target){
  const T=OCR_T[target];if(!T||!document.getElementById(T.box))return;
- ocrSt={target,items:[],busy:false,img:null,rot:0,crop:null,prep:"adapt",langMode:(T.mode==="pair"?"eng":T.lang),raw:""};
+ const isZhText=(T.mode==="tx"||T.mode==="zh");
+ ocrSt={target,items:[],busy:false,img:null,rot:0,crop:null,prep:"adapt",langMode:(T.mode==="pair"?"eng":T.mode==="tx"?"chi_tra_vert":T.lang),raw:""};
  showModal(`<h2>📷 拍照匯入${T.nm}</h2>
- ${T.mode==="pair"?`<p class="small">💡 <b>小技巧：</b>拍照後請先用手指<b>框選單字那一塊</b>再按辨識，避開插圖與背景會準很多！<br>預設用「只認英文（最準）」並自動從單字庫補中文；若單字表很多新字，可改選「英中同時辨識」。</p>`:`<p class="small">拍照後可以先<b>旋轉</b>或用手指<b>框選要辨識的區域</b>再按辨識，準確率會高很多。</p>`}
+ ${T.mode==="pair"?`<p class="small">💡 <b>小技巧：</b>拍照後請先用手指<b>框選單字那一塊</b>再按辨識，避開插圖與背景會準很多！<br>預設用「只認英文（最準）」並自動從單字庫補中文；若單字表很多新字，可改選「英中同時辨識」。</p>`
+  :T.mode==="tx"?`<p class="small">💡 <b>國小直書課本小技巧：</b>請選擇「📜 直書課本」並<b>只框選純課文文字區</b>（避開下方生字欄與插圖）。若課本有彩色背景或鉛筆圈詞干擾，也可以直接用手機相簿（iPhone 原況文字 / Google 鏡頭）複製文字貼進課文框會更準！</p>`
+  :`<p class="small">拍照後可以先<b>旋轉</b>或用手指<b>框選要辨識的區域</b>再按辨識，準確率會高很多。</p>`}
  <div style="text-align:center">
   <label class="ocr-pick">📸 拍照<input type="file" accept="image/*" capture="environment" onchange="ocrFile(this)" hidden></label>
   <label class="ocr-pick">🖼️ 選照片<input type="file" accept="image/*" onchange="ocrFile(this)" hidden></label>
  </div>
  <div id="ocrStage" class="ocr-stage hidden">
-  <p class="small" style="margin:4px 0">👆 在照片上拖拉框選「單字區域」（不框則辨識整張）</p>
+  <p class="small" style="margin:4px 0">👆 在照片上拖拉框選「文字區域」（不框則辨識整張）</p>
   <div class="ocr-canvas-wrap"><canvas id="ocrPreview"></canvas></div>
   <div class="ocr-bar">
    <button type="button" class="sec2" onclick="ocrRotate()">🔄 旋轉 90°</button>
@@ -7781,6 +7976,9 @@ function ocrOpen(target){
    ${T.mode==="pair"?`<select id="ocrLangSel" onchange="if(ocrSt)ocrSt.langMode=this.value">
     <option value="eng" selected>🔤 只認英文（最準・自動配中文）</option>
     <option value="eng+chi_tra">🔤+中 英中同時辨識</option>
+   </select>`:isZhText?`<select id="ocrLangSel" onchange="if(ocrSt)ocrSt.langMode=this.value">
+    <option value="chi_tra_vert" ${T.mode==="tx"?"selected":""}>📜 直書課本（由上往下）</option>
+    <option value="chi_tra" ${T.mode!=="tx"?"selected":""}>📄 橫書文字（由左往右）</option>
    </select>`:""}
   </div>
   <button type="button" id="ocrRunBtn" onclick="ocrRun()">🔍 開始辨識這個區域</button>
@@ -7989,7 +8187,7 @@ async function ocrRun(){
  msg.textContent="⏳ 處理影像並辨識中…";
  try{
   const cv=ocrPrep(ocrSt.img,ocrSt.rot,ocrSt.crop,ocrSt.prep||"adapt");
-  const lang=T.mode==="pair"?(ocrSt.langMode||"eng"):T.lang;
+  const lang=(T.mode==="pair"||T.mode==="tx"||T.mode==="zh")?(ocrSt.langMode||T.lang):T.lang;
   const r=await Tesseract.recognize(cv,lang,{logger:m=>{const el=document.getElementById("ocrMsg");if(el&&m&&m.status)el.textContent=`⏳ ${m.status==="recognizing text"?"辨識中":"下載辨識資料"}… ${Math.round((m.progress||0)*100)}%`;}});
   if(!ocrSt)return;
   ocrSt.raw=(r&&r.data&&r.data.text||"").trim();
